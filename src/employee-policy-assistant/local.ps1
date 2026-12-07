@@ -7,7 +7,7 @@ param(
     [ValidateSet('win-x64', 'linux-x64', 'linux-arm64', 'osx-x64', 'osx-arm64')][string]$Runtime = 'win-x64'
 )
 $ErrorActionPreference = 'Stop'
-if ($Project -notmatch '^policy-[a-z0-9-]+$') { throw 'Use a dedicated policy- project name with lowercase letters, digits, and hyphens.' }
+if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?policy-[a-z0-9-]+$') { throw 'Use a dedicated policy- project name with lowercase letters, digits, and hyphens.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     if (($Action -eq 'cloud' -or ($Action -eq 'desktop' -and $Provider -ne 'fixture')) -and $fixtureProfile -ne 'default') { throw 'Online qualification uses the default corpus' }

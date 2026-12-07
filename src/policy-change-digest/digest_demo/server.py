@@ -29,8 +29,8 @@ def ready() -> None:
         try:
             with client("digest-rw", "bootstrap") as ops:
                 version = ops.server_version()
-                if (version.name, version.version) != ("munarium-server", "1.3.0"):
-                    raise ValueError("This demo requires Munarium Server 1.3.0")
+                if (version.name, version.version) != ("munarium-server", "1.5.2"):
+                    raise ValueError("This demo requires Munarium Server 1.5.2")
                 return
         except ValueError:
             raise
@@ -70,12 +70,12 @@ def bootstrap(
     else:
         spec["credentialRef"] = {"env": provider.upper() + "_API_KEY"}
     report = {
-        "server_version": "1.3.0",
+        "server_version": "1.5.2",
         "fixture_manifest": manifest,
         "provider": provider,
         "model": model,
         "namespace": namespace,
-        "client_revision": "eaa04ac6da25cb332b674c6535013a19b87fa0e7",
+        "client_revision": "1d21c9a9f8583de82ada355447960363a393ae53",
         "runs": {},
         "runbooks": {},
         "revision_runbooks": {},
@@ -158,7 +158,7 @@ def bootstrap(
             report["runs"][folder.name] = run.run_id
             report["runbooks"][folder.name] = name + "@1"
             save(work / "bootstrap.json", report)
-            remaining = {"cutover:" + c["name"] for c in collections}
+            remaining = {f"cutover:{collection['name']}" for collection in collections}
             while remaining:
                 status = ops.runbooks.get_run(run.run_id)
                 save(work / (folder.name + "-index-run.json"), status.model_dump(mode="json"))
@@ -181,7 +181,7 @@ def bootstrap(
         grant = issuer.tokens.mint(
             uid="digest-reviewer",
             scopes=["query"],
-            # Server 1.3.0 checks the metadata name; sessions still pin name@version.
+            # Server 1.5.2 checks the metadata name; sessions still pin name@version.
             runbook_refs=[
                 ref.rsplit("@", 1)[0]
                 for ref in list(report["runbooks"].values())

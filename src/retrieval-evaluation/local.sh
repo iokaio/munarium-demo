@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 action=${1:-test}; project=${2:-bench-wave2}
-case "$project" in bench-?*) ;; *) exit 2 ;; esac
+case "$project" in bench-?*|demo-[a-z0-9]*-bench-?*) ;; *) exit 2 ;; esac
 case "$project" in *[!a-z0-9-]*) exit 2 ;; esac
 case "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" in unix://*|npipe://*) ;; *) echo 'Select a local Docker context'; exit 2 ;; esac
 test "$(docker info --format '{{.OSType}}')" = linux
@@ -25,7 +25,7 @@ sh ../../tools/demo_preflight.sh retrieval-evaluation "${DEMO_PROFILE:-default}"
 compose build tests
 docker image inspect munarium-bench-runner:local --format '{{.Id}} {{.Size}}' > "$local_report/runner.txt"
 compose run --rm --no-deps unit unit --work "$report/unit"
-compose up -d server provider-fixture sdk-fixture faults
+compose up -d server provider-fixture sdk-fixture semantic-fixture faults
 compose run --rm --no-deps generator
 if [ "$action" = cloud ]; then
   failed=0

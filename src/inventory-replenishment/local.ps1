@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('test','cloud','stop')][string]$Action='test',[string]$Project='inventory-wave3')
 $ErrorActionPreference='Stop'
-if ($Project -notmatch '^inventory-[a-z0-9-]+$') { throw 'Use an isolated inventory- project name.' }
+if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?inventory-[a-z0-9-]+$') { throw 'Use an isolated inventory- project name.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     & (Join-Path $PSScriptRoot '../../tools/demo_preflight.ps1') -Demo 'inventory-replenishment' -Profile $fixtureProfile
@@ -26,13 +26,11 @@ try {
     git rev-parse HEAD | Set-Content "$local/demo-revision.txt"
     docker info --format '{{.OSType}} {{.Architecture}} {{.NCPU}} {{.MemTotal}}' | Set-Content "$local/host.txt"
     "PowerShell local.ps1 -Action $Action -Project $Project; $([Environment]::OSVersion)" | Set-Content "$local/command.txt"
-    docker build -t munarium-inventory-matrix:local 'https://github.com/iokaio/munarium.git#eaa04ac6da25cb332b674c6535013a19b87fa0e7:matrix'
-    if ($LASTEXITCODE -ne 0) { throw 'Pinned Matrix build failed.' }
-    docker image inspect munarium-inventory-matrix:local --format '{{.Id}} {{.Size}}' | Set-Content "$local/matrix-image.txt"
     Invoke-Inventory @('build','tests')
     docker image inspect munarium-inventory-runner:local --format '{{.Id}} {{.Size}}' | Set-Content "$local/runner.txt"
     Invoke-Inventory @('run','--rm','--no-deps','unit','unit','--work',"$report/unit")
-    Invoke-Inventory @('up','-d','server','matrix','provider-fixture','sdk-fixture','faults')
+    Invoke-Inventory @('up','-d','server','matrix','provider-fixture','sdk-fixture','semantic-fixture','faults')
+    Invoke-Inventory @('images','matrix') | Set-Content "$local/matrix-image.txt"
     Invoke-Inventory @('run','--rm','--no-deps','generator')
     Invoke-Inventory @('run','--rm','--no-deps','seed')
     if ($Action -eq 'cloud') {

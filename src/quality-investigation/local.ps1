@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('test','cloud','stop')][string]$Action = 'test', [string]$Project = 'quality-wave2')
 $ErrorActionPreference = 'Stop'
-if ($Project -notmatch '^quality-[a-z0-9-]+$') { throw 'Use an isolated quality- project name.' }
+if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?quality-[a-z0-9-]+$') { throw 'Use an isolated quality- project name.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     & (Join-Path $PSScriptRoot '../../tools/demo_preflight.ps1') -Demo 'quality-investigation' -Profile $fixtureProfile

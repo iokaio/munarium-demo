@@ -9,7 +9,7 @@ desktop_provider=fixture
 if [ "$action" = desktop ]; then desktop_provider=${2:-fixture}; fi
 if [ "${DEMO_PROFILE:-default}" != default ] && { [ "$action" = cloud ] || [ "$desktop_provider" != fixture ]; }; then echo 'Online qualification uses the default corpus' >&2; exit 2; fi
 case "$desktop_provider" in fixture|openai|anthropic|openrouter) ;; *) echo 'Unsupported provider' >&2; exit 2 ;; esac
-case "$project" in policy-*) ;; *) echo 'Use a dedicated policy- project' >&2; exit 2 ;; esac
+case "$project" in policy-*|demo-[a-z0-9]*-policy-*) ;; *) echo 'Use a dedicated policy- project' >&2; exit 2 ;; esac
 case "$project" in *[!a-z0-9-]*) echo 'Invalid project name' >&2; exit 2 ;; esac
 case "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" in unix://*|npipe://*) ;; *) echo 'Select a local Docker context' >&2; exit 2 ;; esac
 test "$(docker info --format '{{.OSType}}')" = linux

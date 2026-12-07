@@ -14,7 +14,7 @@ public static class Bootstrap
         await using var api = Reader();
         for (var attempt = 0; attempt < 60; attempt++)
         {
-            try { Storage.Require((await api.ServerVersionAsync()).Version == "1.3.0", "Server 1.3.0 required"); return; }
+            try { Storage.Require((await api.ServerVersionAsync()).Version == "1.5.2", "Server 1.5.2 required"); return; }
             catch (MunariumException) { await Task.Delay(1000); }
         }
         throw new InvalidOperationException("Server not ready");

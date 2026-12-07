@@ -7,6 +7,7 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 
 def integer(value: object, field: str) -> int:
@@ -22,7 +23,7 @@ def load_cases(inputs: Path) -> list[dict]:
     cases = []
     for folder in sorted(inputs.glob("case-*")):
         pairs = [line.split("=", 1) for line in (folder / "invoice.txt").read_text().splitlines()]
-        invoice = dict(pairs)
+        invoice: dict[str, Any] = dict(pairs)
         if (
             len(pairs) != len(invoice)
             or invoice.get("fictional") != "true"

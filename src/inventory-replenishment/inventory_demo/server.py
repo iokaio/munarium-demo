@@ -31,8 +31,8 @@ def ready_server():
     while True:
         try:
             with client("inventory-rw", "bootstrap") as api:
-                if api.server_version().version != "1.3.0":
-                    raise ValueError("Expected Server 1.3.0")
+                if api.server_version().version != "1.5.2":
+                    raise ValueError("Expected Server 1.5.2")
                 return
         except MunariumError:
             if time.monotonic() > deadline:
@@ -45,8 +45,8 @@ def ready():
     while True:
         try:
             with client("inventory-rw", "bootstrap") as api, matrix() as mx:
-                if api.server_version().version != "1.3.0":
-                    raise ValueError("Expected Server 1.3.0")
+                if api.server_version().version != "1.5.2":
+                    raise ValueError("Expected Server 1.5.2")
                 if not mx.version().lockstep_ok:
                     raise ValueError("Matrix must report exact Server compatibility")
                 return
@@ -94,7 +94,7 @@ def bootstrap(inputs, credentials, work, provider, model):
     with matrix() as mx:
         report["matrix_version"] = dataclasses.asdict(mx.version())
         mx.apply(Path("/app/matrix/datasource.yaml").read_text())
-        report["introspection"] = mx.introspect("inventory")
+        # Contract verification selects a class credential and checks its database posture.
         contract = yaml.safe_load(Path("/app/matrix/contract.yaml").read_text())
         mx.apply(yaml.safe_dump(contract))
         verified = mx.verify("below-threshold")

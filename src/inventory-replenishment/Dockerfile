@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 FROM python:3.12-slim@sha256:78387bc3881b8273120a12ebe6c1ab22b018ccc2c9adf565ae1ac9b536e184ea
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
-ARG MUNARIUM_REV=eaa04ac6da25cb332b674c6535013a19b87fa0e7
+ARG MUNARIUM_REV=1d21c9a9f8583de82ada355447960363a393ae53
 RUN git init /opt/munarium && cd /opt/munarium && git remote add origin https://github.com/iokaio/munarium.git && git fetch --depth 1 origin ${MUNARIUM_REV} && git checkout --detach FETCH_HEAD
+RUN git init /opt/munarium-matrix && cd /opt/munarium-matrix && git remote add origin https://github.com/iokaio/munarium-matrix.git && git fetch --depth 1 origin 8e6d43dd9e409c3ff4b3762d51c3b94499278fdb && git checkout --detach FETCH_HEAD
 COPY requirements.lock /tmp/requirements.lock
-RUN pip install --no-cache-dir -r /tmp/requirements.lock && pip install --no-deps --no-build-isolation /opt/munarium/clients/python /opt/munarium/clients/matrix-python
+RUN pip install --no-cache-dir -r /tmp/requirements.lock && pip install --no-deps --no-build-isolation /opt/munarium/clients/python /opt/munarium-matrix/clients/python
 RUN apt-get update && apt-get install -y --no-install-recommends python3-pil fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app
 WORKDIR /app

@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, fs, io::Write, path::Path};
-pub const REVISION: &str = "eaa04ac6da25cb332b674c6535013a19b87fa0e7";
+pub const REVISION: &str = "1d21c9a9f8583de82ada355447960363a393ae53";
 pub fn hash(bytes: impl AsRef<[u8]>) -> String {
     hex::encode(Sha256::digest(bytes.as_ref()))
 }

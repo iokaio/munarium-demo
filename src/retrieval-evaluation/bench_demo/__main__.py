@@ -13,6 +13,20 @@ from .fixtures import SETTINGS, generate, read, save
 CLOUD_CASES = {"openai": (1, 3, 5), "anthropic": (2, 4, 6), "openrouter": (7, 8)}
 
 
+# These upstream cases need kernel chronology, the optional Office extra,
+# or a locally built Server binary with its own platform deployment.
+SDK_SKIP_PREFIXES = (
+    "test_gates_chronology_certain_only[",
+    "test_office_round_trip_passive_and_byte_identical",
+    "test_spreadsheet_preserves_formula_prefixes_as_quoted_text",
+    "test_office_sanitizes_status_and_keeps_spaceless_preview",
+    "test_server_activation_transport_and_current_authority[",
+    "test_action_records_require_governed_roles_and_current_principals[",
+    "test_platform_records_require_current_principals_and_keep_reserved_custody[",
+    "test_platform_authority_over_real_mtls_and_both_transports[",
+)
+
+
 def check_report(path, sdk=False):
     cases = ET.parse(path).findall(".//testcase")
     skipped = [c for c in cases if c.find("skipped") is not None]
@@ -20,13 +34,10 @@ def check_report(path, sdk=False):
     if (
         not cases
         or failed
-        or any(
-            not sdk or not c.get("name", "").startswith("test_gates_chronology_certain_only[")
-            for c in skipped
-        )
+        or any(not sdk or not c.get("name", "").startswith(SDK_SKIP_PREFIXES) for c in skipped)
     ):
         raise RuntimeError("Missing, failed or unexpected skipped tests")
-    if sdk and len(cases) - len(skipped) != 231:
+    if sdk and (len(cases), len(skipped)) != (331, 15):
         raise RuntimeError("Unexpected SDK test count")
     save(
         path.with_suffix(".json"),

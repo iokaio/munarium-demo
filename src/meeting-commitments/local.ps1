@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('test','cloud','stop')][string]$Action = 'test', [string]$Project = 'meetings-wave2')
 $ErrorActionPreference = 'Stop'
-if ($Project -notmatch '^meetings-[a-z0-9-]+$') { throw 'Use an isolated meetings- project name.' }
+if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?meetings-[a-z0-9-]+$') { throw 'Use an isolated meetings- project name.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     & (Join-Path $PSScriptRoot '../../tools/demo_preflight.ps1') -Demo 'meeting-commitments' -Profile $fixtureProfile

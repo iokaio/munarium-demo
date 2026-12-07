@@ -2,12 +2,11 @@
 
 The thirteen applications have isolated Docker workflows. Their recorded results establish the tested fixture, application, client, service and host combination. A successful default workload does not establish stress capacity or native desktop behavior.
 
-The checked-in stacks use Server **1.3.0** and official SDK source
-`eaa04ac6da25cb332b674c6535013a19b87fa0e7` (Server client packages 1.2.0).
-See [local upgrade qualification](releases/server-1.3.0.md)
-for the current controlled runs. The September 11 measurements below retain
-their original Server 1.1.1 and SDK baseline; they are not new 1.3.0 resource,
-real-model or host-platform measurements.
+The checked-in stacks use Server **1.5.2** and official SDK source packages
+**1.5.2**. Inventory also uses Matrix **1.5.2**. See the
+[1.5.2 compatibility record](releases/server-1.5.2.md) for current controlled runs.
+The September 11 measurements below describe the original Server 1.1.1 and SDK
+baseline.
 
 ## Capacity preflight
 
@@ -24,7 +23,9 @@ These are conservative operational guardrails, not measured minimum requirements
 
 ## Measure a complete workload
 
-The [PowerShell recorder](../tools/measure_demo.ps1) and [POSIX recorder](../tools/measure_demo.sh) execute the existing complete keyless test command in a fresh project. Use the demo's required project-name prefix:
+The [PowerShell recorder](../tools/measure_demo.ps1) and [POSIX recorder](../tools/measure_demo.sh) execute the existing complete keyless test command in a fresh project. Use the demo's required project-name prefix. The local test wrappers also
+accept a leading `demo-<namespace>-` before that prefix, for example
+`demo-a-invoice-measured`:
 
 ```powershell
 ./tools/measure_demo.ps1 -Demo invoice-exception -Project invoice-measured -Profile default
@@ -53,7 +54,7 @@ The first recorded default invoice measurements passed the complete 29 applicati
 | Temurin JDK 21 | 230,080,573 |
 | Rust 1.98 | 592,953,245 |
 
-These are per-image cold layer-transfer sizes before shared-layer caching, not total initial downloads. Application builds additionally fetch their pinned source checkout, packages and compiler dependencies. The measured workflow uses cached dependencies; its local unpacked image sizes and disk measurements are separate quantities. The inventory briefing builds Matrix from its unchanged pinned upstream Dockerfile, which currently selects Linux/AMD64 explicitly; its image is measured in that demo's report.
+These are per-image cold layer-transfer sizes before shared-layer caching, not total initial downloads. Application builds additionally fetch their pinned source checkout, packages and compiler dependencies. The measured workflow uses cached dependencies; its local unpacked image sizes and disk measurements are separate quantities. The historical inventory report measured a source-built Matrix image. The current wrapper records the identity of the published Matrix image it runs.
 
 ## Host and architecture qualification
 

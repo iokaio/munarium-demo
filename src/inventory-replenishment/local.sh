@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 action=${1:-test}; project=${2:-inventory-wave3}
-case "$project" in inventory-?*) ;; *) exit 2 ;; esac
+case "$project" in inventory-?*|demo-[a-z0-9]*-inventory-?*) ;; *) exit 2 ;; esac
 case "$project" in *[!a-z0-9-]*) exit 2 ;; esac
 case "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" in unix://*|npipe://*) ;; *) echo 'Select a local Docker context'; exit 2 ;; esac
 test "$(docker info --format '{{.OSType}}')" = linux
@@ -22,12 +22,11 @@ git rev-parse HEAD > "$local_report/demo-revision.txt"
 docker info --format '{{.OSType}} {{.Architecture}} {{.NCPU}} {{.MemTotal}}' > "$local_report/host.txt"
 echo "POSIX local.sh $action $project; $(uname -s -m)" > "$local_report/command.txt"
 sh ../../tools/demo_preflight.sh inventory-replenishment "${DEMO_PROFILE:-default}"
-docker build -t munarium-inventory-matrix:local 'https://github.com/iokaio/munarium.git#eaa04ac6da25cb332b674c6535013a19b87fa0e7:matrix'
-docker image inspect munarium-inventory-matrix:local --format '{{.Id}} {{.Size}}' > "$local_report/matrix-image.txt"
 compose build tests
 docker image inspect munarium-inventory-runner:local --format '{{.Id}} {{.Size}}' > "$local_report/runner.txt"
 compose run --rm --no-deps unit unit --work "$report/unit"
-compose up -d server matrix provider-fixture sdk-fixture faults
+compose up -d server matrix provider-fixture sdk-fixture semantic-fixture faults
+compose images matrix > "$local_report/matrix-image.txt"
 compose run --rm --no-deps generator
 compose run --rm --no-deps seed
 if [ "$action" = cloud ]; then

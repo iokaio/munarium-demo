@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 action=${1:-test}; project=${2:-records-wave2}
-case "$project" in records-?*) ;; *) exit 2 ;; esac
+case "$project" in records-?*|demo-[a-z0-9]*-records-?*) ;; *) exit 2 ;; esac
 case "$project" in *[!a-z0-9-]*) exit 2 ;; esac
 case "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" in unix://*|npipe://*) ;; *) echo 'Select a local Docker context'; exit 2 ;; esac
 test "$(docker info --format '{{.OSType}}')" = linux

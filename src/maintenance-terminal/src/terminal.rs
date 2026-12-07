@@ -23,7 +23,22 @@ fn lock_directory(dir: &str) -> Result<fs::File> {
 }
 
 pub fn request(asset: &Asset, complete: bool) -> dto::TurnRequest {
-    dto::TurnRequest {query:format!("Explain the maintenance procedure code, inspection and revision notice for fictional asset {} selected revision {}. {}",asset.asset,asset.revision,if asset.historical {"Historical evidence only; not a current procedure."} else {"Use only this selected current revision; abstain if required evidence is missing."}),top_k:Some(6),complete:Some(complete),model_override:None,research_profile:None}
+    let revision_scope = if asset.historical {
+        "Historical evidence only; not a current procedure."
+    } else {
+        "Use only this selected current revision; abstain if required evidence is missing."
+    };
+    dto::TurnRequest {
+        query: format!(
+            "Explain the maintenance procedure code, inspection and revision notice for fictional asset {} selected revision {}. {revision_scope}",
+            asset.asset, asset.revision
+        ),
+        top_k: Some(6),
+        complete: Some(complete),
+        model_override: None,
+        research_profile: None,
+        collection_availability: None,
+    }
 }
 pub async fn find(g: &Grant, asset: &Asset, dir: &str) -> Result<Value> {
     let _lock = lock_directory(dir)?;
