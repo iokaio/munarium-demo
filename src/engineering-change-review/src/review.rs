@@ -149,6 +149,7 @@ async fn resolve(
         complete: Some(true),
         model_override: None,
         research_profile: None,
+        collection_availability: None,
     };
     let mut stream = api
         .sessions

@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 action=${1:-test}
 project=${2:-maintenance-wave1}
 case "$action" in test|cloud|stop) ;; *) echo 'Use test, cloud, or stop' >&2; exit 2 ;; esac
-case "$project" in maintenance-?*) ;; *) echo 'Use an isolated maintenance- project name' >&2; exit 2 ;; esac
+case "$project" in maintenance-?*|demo-[a-z0-9]*-maintenance-?*) ;; *) echo 'Use an isolated maintenance- project name' >&2; exit 2 ;; esac
 case "$project" in *[!a-z0-9-]*) echo 'Invalid project name' >&2; exit 2 ;; esac
 case "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" in unix://*|npipe://*) ;; *) echo 'Select a local Docker context' >&2; exit 2 ;; esac
 test "$(docker info --format '{{.OSType}}')" = linux

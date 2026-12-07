@@ -10,7 +10,7 @@ The first wave comprises an invoice exception batch, an employee policy desktop 
 
 **Completion status, 2026-09-11.** All thirteen demos now have default, separately seeded held-out, and larger stress fixtures; native-language qualification; fresh-checkout tests with empty project state; and recorded resource measurements. Every AI demo has a fresh passing OpenAI/Anthropic/OpenRouter run, with OpenRouter kept to two independent cases and paced requests. The evaluation bench repeats its eight cases twice. All walkthroughs begin with a business case. The employee assistant additionally passed native Windows x64 input, source inspection, file-picker export and identity-state clearing.
 
-**Remaining required platform qualification.** Windows Docker Desktop with Linux/AMD64 containers, PowerShell, Git Bash and Ubuntu WSL are qualified as recorded in each walkthrough. Native Linux and macOS hosts, native ARM64 and Apple Silicon AMD64 emulation remain pending because those environments were not available. The employee desktop also needs its native Linux/macOS checks. Follow the [host qualification checklist](demo-qualification.md#host-and-architecture-qualification) and retain those results separately. Matrix's pinned upstream build selects AMD64. Optional extensions such as the inventory Java port are not required for the implemented portfolio.
+**Remaining required platform qualification.** Windows Docker Desktop with Linux/AMD64 containers, PowerShell, Git Bash and Ubuntu WSL are qualified as recorded in each walkthrough. Native Linux and macOS hosts, native ARM64 and Apple Silicon AMD64 emulation remain pending because those environments were not available. The employee desktop also needs its native Linux/macOS checks. Follow the [host qualification checklist](demo-qualification.md#host-and-architecture-qualification) and retain those results separately. Optional extensions such as the inventory Java port are not required for the implemented portfolio.
 
 Every proposal must generate its own synthetic testing documents and data and run its automated test and integration harness locally through Docker. Support Docker Desktop using Linux containers on Windows and macOS, and Docker Engine with Compose or Docker Desktop on Linux. A fresh checkout must be sufficient to reproduce the fixtures and execute the keyless controlled suite after downloading the pinned dependencies and images; that suite must require no private dataset, enterprise account, paid model service, or hosted CI runner. Real AI qualification additionally requires Internet access and configured keys for all three online providers, with at least two independently asserted business scenarios per provider.
 
@@ -19,13 +19,11 @@ Every proposal must generate its own synthetic testing documents and data and ru
 Updated on 2026-09-10 against the local `munarium-demo` checkout and `munarium` commit `bb6e92a72a3944cff4d4bf0c1b470afcf3f4dfb3`, which includes the merged Server 1.1.1 client alignment from PR #23.
 
 This plan's SDK capability statements and qualification targets describe that
-historical pinned checkout. All thirteen applications now pin Server 1.3.0
-and SDK source `eaa04ac6da25cb332b674c6535013a19b87fa0e7`. Upstream Server
-1.3.0 is published, and client source packages 1.2.0 provide the REST/gRPC API
-surface targeting 1.3.0. See [current compatibility](releases/README.md) and the
-[1.3.0 upgrade guide](releases/server-1.3.0.md) for the current surface and
-migration boundary; the older pins, transport limits and dated results below
-are not claims about the current upstream release.
+historical pinned checkout. All thirteen applications now pin Server 1.5.2
+and the 1.5.2 release source for the official Server clients. Inventory also
+pins Matrix 1.5.2 and its Python client source. See the
+[1.5.2 compatibility record](releases/server-1.5.2.md) for image identities
+and local validation.
 
 The demo's [architecture](architecture.md), [configuration](configuration.md), [runbook guide](guides/runbooks.md), [customization guide](guides/customize-demo.md), and [development guide](guides/development.md) establish useful integration lessons. Code reviewed includes [MunariumClient.cs](../src/Demo.Web/Services/MunariumClient.cs), [TokenCache.cs](../src/Demo.Web/Services/TokenCache.cs), [ConversationCondenser.cs](../src/Demo.Web/Services/ConversationCondenser.cs), [Program.cs](../src/Demo.Web/Program.cs), and the generic corpus loader control flow. The important lessons to carry forward are:
 

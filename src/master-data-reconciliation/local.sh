@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 action=${1:-test}
 project=${2:-reconcile-wave2}
 case "$action" in test|cloud|stop) ;; *) echo 'Use test, cloud, or stop' >&2; exit 2 ;; esac
-case "$project" in reconcile-?*) ;; *) echo 'Use an isolated reconcile- project name' >&2; exit 2 ;; esac
+case "$project" in reconcile-?*|demo-[a-z0-9]*-reconcile-?*) ;; *) echo 'Use an isolated reconcile- project name' >&2; exit 2 ;; esac
 case "$project" in *[!a-z0-9-]*) echo 'Invalid project name' >&2; exit 2 ;; esac
 case "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" in unix://*|npipe://*) ;; *) echo 'Select a local Docker context' >&2; exit 2 ;; esac
 test "$(docker info --format '{{.OSType}}')" = linux

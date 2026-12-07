@@ -1,44 +1,34 @@
 # Compatibility
 
-The root web stack pins published **Munarium Server 1.4.0**; see the
-[1.4.0 web integration guide](server-1.4.0.md). The thirteen additional stacks
-retain **Server 1.3.0**. The
-[1.3.0 upgrade guide](server-1.3.0.md) records the image identities, migration
-requirements and current validation. The [1.2.1 integration guide](server-1.2.1.md)
-and [Server 1.2 guide](server-1.2.md) retain the earlier transition context.
+The root web stack pins published **Munarium Server 1.4.0**. See the
+[1.4.0 web integration guide](server-1.4.0.md). The thirteen additional demos
+pin **Server 1.5.2** and inventory also pins **Matrix 1.5.2**. See the
+[1.5.2 compatibility record](server-1.5.2.md) for image identities, client
+sources and local validation.
 
 ## Versions in this checkout
 
 | Surface | Version and integration |
 |---|---|
-| Root web Compose and restore-drill fallback | Server 1.4.0; custom HTTP adapter using `/v1` runbook sessions |
-| Thirteen additional demo Compose stacks | Server 1.3.0, each pinned by the same immutable image digest |
-| Additional demo SDK checkout | `eaa04ac6da25cb332b674c6535013a19b87fa0e7`; Server 1.3.0 public release source |
-| Official Server client source packages | 1.2.0, targeting Server 1.3.0 and supporting minors 1.3/1.2 |
-| Rust wire crates | `munarium-api-types` and `munarium-proto` 1.3.0 |
-| Inventory Matrix source | Same source checkout; Matrix 1.0.0 and Matrix client source 1.1.1 |
+| Root web Compose and restore-drill fallback | Server 1.4.0 with a custom HTTP adapter using `/v1` runbook sessions |
+| Thirteen additional demo Compose stacks | Server 1.5.2 pinned by OCI index digest |
+| Official Server client source packages and Rust wire crates | 1.5.2 from the public Server release commit |
+| Inventory Matrix service and Python client source | 1.5.2 from the published image and public Matrix client release commit |
 | Web runtime/SDK | .NET 10 |
 | PostgreSQL image | pgvector PostgreSQL 16 |
 | Optional web Ollama baseline | 0.11.10, qwen3:1.7b and all-minilm:22m |
 
-Additional-demo Server 1.3.0 index digest:
-`sha256:55078aa474c214dd68d84bfe92d7c6ce2d696fad0f36cc5dd270b160d8c1ec4f`.
-The image and client checkout use source `eaa04ac6da25cb332b674c6535013a19b87fa0e7`.
-The client packages remain independently versioned. Child manifests
-are recorded in the [release guide](server-1.3.0.md#published-artifact).
+The root stack's `MUNARIUM_IMAGE` override applies to the web stack. Each
+additional demo has its own Compose image and SDK pins.
 
-The official clients are installed from a complete pinned public source checkout.
-Their `ServerApiClient` exposes the REST/native-gRPC operation surface;
-the demos continue using their typed client workflows. The web app uses
-its own HTTP adapter and does not import an official client package. Changing
-`MUNARIUM_IMAGE` in the root stack does not change the thirteen literal Compose
-pins or rebuild their SDKs. Existing explicit image overrides remain effective.
+The [1.3.0 upgrade guide](server-1.3.0.md), [1.2.1 integration guide](server-1.2.1.md)
+and [Server 1.2 guide](server-1.2.md) record earlier baselines.
 
 ## Local 1.2.1 qualification
 
 This section records the historical September 14 baseline. See
-[1.3.0 validation](server-1.3.0.md#local-validation) for the current upgrade.
-The routing fixture now targets 1.3.0; the results below describe its earlier revision.
+[1.3.0 validation](server-1.3.0.md#local-validation) for the September 26 baseline.
+The results below use the routing fixture for that release.
 
 Qualification uses isolated `*-sdk121-review` Compose projects, the default
 synthetic profile, real Server 1.2.1 and controlled keyless provider fixtures on

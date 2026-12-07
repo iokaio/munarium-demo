@@ -27,8 +27,8 @@ def ready():
     for _ in range(60):
         try:
             with client("bench-rw", "bootstrap") as api:
-                if api.server_version().version != "1.3.0":
-                    raise ValueError("Server 1.3.0 required")
+                if api.server_version().version != "1.5.2":
+                    raise ValueError("Server 1.5.2 required")
                 return
         except MunariumError:
             time.sleep(1)

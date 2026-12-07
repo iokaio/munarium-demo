@@ -14,6 +14,19 @@ from pathlib import Path
 from .cloud_plan import CLOUD_CASES
 from .fixtures import generate, save, verify
 
+# These upstream cases need kernel chronology, the optional Office extra,
+# or a locally built Server binary with its own platform deployment.
+SDK_SKIP_PREFIXES = (
+    "test_gates_chronology_certain_only[",
+    "test_office_round_trip_passive_and_byte_identical",
+    "test_spreadsheet_preserves_formula_prefixes_as_quoted_text",
+    "test_office_sanitizes_status_and_keeps_spaceless_preview",
+    "test_server_activation_transport_and_current_authority[",
+    "test_action_records_require_governed_roles_and_current_principals[",
+    "test_platform_records_require_current_principals_and_keep_reserved_custody[",
+    "test_platform_authority_over_real_mtls_and_both_transports[",
+)
+
 
 def check_report(path: Path, sdk: bool = False) -> None:
     cases = ET.parse(path).findall(".//testcase")
@@ -21,10 +34,10 @@ def check_report(path: Path, sdk: bool = False) -> None:
         raise RuntimeError("Required test suite did not execute")
     for case in cases:
         if case.find("skipped") is not None and not (
-            sdk and case.get("name", "").startswith("test_gates_chronology_certain_only[")
+            sdk and case.get("name", "").startswith(SDK_SKIP_PREFIXES)
         ):
             raise RuntimeError("Unexpected skipped test: " + case.get("name", "unknown"))
-    if sdk and sum(case.find("skipped") is None for case in cases) != 231:
+    if sdk and (len(cases), sum(case.find("skipped") is not None for case in cases)) != (331, 15):
         raise RuntimeError("Pinned Python SDK qualification did not execute all required cases")
 
 

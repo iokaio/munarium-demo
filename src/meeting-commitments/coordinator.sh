@@ -11,7 +11,7 @@ run_tests() {
   name=$3
   skips=$4
   status=0
-  dotnet test "$project" -c Release --no-build --no-restore --filter "$filter" --logger "trx;LogFileName=$name.trx" --results-directory "$report" > "$report/$name.log" 2>&1 || status=$?
+  dotnet test "$project" -c Release --no-build --no-restore -nodeReuse:false -p:UseSharedCompilation=false --filter "$filter" --logger "trx;LogFileName=$name.trx" --results-directory "$report" > "$report/$name.log" 2>&1 || status=$?
   cat "$report/$name.log"
   dotnet "$app" reports "$report/$name.trx" "$skips"
   return "$status"

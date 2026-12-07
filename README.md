@@ -20,10 +20,9 @@ and recorded validation.
 
 The web starts with **Claude / Fast**, using Haiku 5.5. See the
 [1.4.0 web upgrade guide](docs/releases/server-1.4.0.md) for provider settings,
-streaming behavior and migrations. **The thirteen additional apps retain Server 1.3.0** and
-use official client source packages 1.2.0 from the Server 1.3.0 release checkout. The [1.3.0 integration and upgrade guide](docs/releases/server-1.3.0.md)
-explains the new APIs, the pinned image, and the acceptance and database
-restore needed for an upgrade. The web application continues to use runbook sessions.
+streaming behavior and migrations. **The thirteen additional apps use Server 1.5.2**
+and official client source packages 1.5.2. The inventory demo also uses Matrix
+1.5.2. See the [1.5.2 compatibility record](docs/releases/server-1.5.2.md).
 
 ![Munarium Demo overview](docs/images/overview.png)
 

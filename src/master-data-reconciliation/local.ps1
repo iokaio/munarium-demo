@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('test','cloud','stop')][string]$Action = 'test', [string]$Project = 'reconcile-wave2')
 $ErrorActionPreference = 'Stop'
-if ($Project -notmatch '^reconcile-[a-z0-9-]+$') { throw 'Use an isolated reconcile- project name.' }
+if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?reconcile-[a-z0-9-]+$') { throw 'Use an isolated reconcile- project name.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     & (Join-Path $PSScriptRoot '../../tools/demo_preflight.ps1') -Demo 'master-data-reconciliation' -Profile $fixtureProfile

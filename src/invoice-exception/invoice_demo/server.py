@@ -8,6 +8,7 @@ import json
 import os
 import time
 from pathlib import Path
+from typing import Any
 
 import yaml
 from munarium_client import ClientOptions, MunariumClient, MunariumError
@@ -29,8 +30,8 @@ def ready() -> None:
         try:
             with client("invoice-rw", "bootstrap") as ops:
                 version = ops.server_version()
-                if (version.name, version.version) != ("munarium-server", "1.3.0"):
-                    raise ValueError("This demo requires Munarium Server 1.3.0")
+                if (version.name, version.version) != ("munarium-server", "1.5.2"):
+                    raise ValueError("This demo requires Munarium Server 1.5.2")
                 return
         except ValueError:
             raise
@@ -55,7 +56,7 @@ def bootstrap(
     )[:8]
     namespace = f"invoice-{revision}-{provider}-{configuration_hash}"
     config_name = namespace + "-model"
-    spec = {
+    spec: dict[str, Any] = {
         "provider": "ollama" if provider == "fixture" else provider,
         "models": {"complete": [model], "fast": model},
         "budgets": {"rpm": 60, "dailyTokens": {"fast": 150000}},
@@ -65,14 +66,14 @@ def bootstrap(
         spec["budgets"]["rpm"] = max(60, manifest["case_count"] * 3 + 8)
     else:
         spec["credentialRef"] = {"env": provider.upper() + "_API_KEY"}
-    report = {
-        "server_version": "1.3.0",
+    report: dict[str, Any] = {
+        "server_version": "1.5.2",
         "fixture_manifest": manifest,
         "provider": provider,
         "model": model,
         "provider_budgets": spec["budgets"],
         "namespace": namespace,
-        "client_revision": "eaa04ac6da25cb332b674c6535013a19b87fa0e7",
+        "client_revision": "1d21c9a9f8583de82ada355447960363a393ae53",
         "runs": {},
         "runbooks": {},
     }
@@ -131,7 +132,7 @@ def bootstrap(
         grant = issuer.tokens.mint(
             uid="invoice-reviewer",
             scopes=["query"],
-            # Server 1.3.0 checks the metadata name; sessions still pin name@version.
+            # Server 1.5.2 checks the metadata name; sessions still pin name@version.
             runbook_refs=[ref.rsplit("@", 1)[0] for ref in report["runbooks"].values()],
             ttl_secs=3600,
         )

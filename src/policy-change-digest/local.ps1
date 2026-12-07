@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('test','cloud','stop')][string]$Action='test',[string]$Project='digest-wave2')
 $ErrorActionPreference='Stop'
-if ($Project -notmatch '^digest-[a-z0-9-]+$') { throw 'Use an isolated digest- project name.' }
+if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?digest-[a-z0-9-]+$') { throw 'Use an isolated digest- project name.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     & (Join-Path $PSScriptRoot '../../tools/demo_preflight.ps1') -Demo 'policy-change-digest' -Profile $fixtureProfile
@@ -29,7 +29,7 @@ try {
     Invoke-Digest @('build','tests')
     docker image inspect munarium-digest-runner:local --format '{{.Id}} {{.Size}}' | Set-Content "$local/runner.txt"
     Invoke-Digest @('run','--rm','--no-deps','unit','unit','--work',"$report/unit")
-    Invoke-Digest @('up','-d','server','provider-fixture','sdk-fixture','faults')
+    Invoke-Digest @('up','-d','server','provider-fixture','sdk-fixture','semantic-fixture','faults')
     Invoke-Digest @('run','--rm','--no-deps','generator')
     if ($Action -eq 'cloud') {
         $failed=$false
