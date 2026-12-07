@@ -1,6 +1,6 @@
 # Server 1.5.2 additional-demo compatibility
 
-The thirteen additional demos pin the published Server 1.5.2 image. The
+The thirteen original demos pin the published Server 1.5.2 image. The
 inventory replenishment demo also pins the published Matrix 1.5.2 image.
 Each demo uses its own Compose file and dependency locks. The root web stack
 has its own [Server 1.4.0 compatibility record](server-1.4.0.md).
@@ -16,9 +16,11 @@ the 1.5.2 tags on Docker Hub.
 | `docker.io/iokaio/munarium-matrix:1.5.2` | `sha256:ca2ef662b4070eb619fe64497c90eda0d90baf23c86339f252eabc071b0cc4b0` | `sha256:1c9ae5cab713df3a9bc848d4a1d061e4bb995f3f4e8c279e87ae8f2d40eb18ce` | `sha256:66580eda7e519de0f6f86a03b6302963bfb1db840fe9e1daaa9db849e5e3dfde` |
 | `docker.io/iokaio/munarium-lens:1.5.2` (CPU) | `sha256:976e32d7831070398719bf503df9162db145e490284eea9eac7640ceca3971e3` | `sha256:ecc2a96c4757009152d09cf5d3fa3a37ecf72b50c13e630d0c9969418b181209` | `sha256:084ba3e07080c280ad415295cc5051705410ca69a6594b5721b9cdb74377740b` |
 
-The existing demos have no Lens service. The CPU artifact identity is recorded
-for reference. The [Server Lens guide](https://github.com/iokaio/munarium/blob/v1.5.2/server/docs/guides/lens.md)
-describes the separate collection enrollment workflow.
+The [Lens semantic search demo](../demos/lens-semantic-search/README.md) and
+[time-slice evidence demo](../demos/time-slice-evidence/README.md) run the CPU
+Lens image. Their walkthroughs record their image pins, client versions and
+live-stack validation. The [Server Lens guide](https://github.com/iokaio/munarium/blob/v1.5.2/server/docs/guides/lens.md)
+describes the collection enrollment workflow.
 
 ## Official client sources
 
@@ -30,7 +32,10 @@ commit `8e6d43dd9e409c3ff4b3762d51c3b94499278fdb`.
 
 The pinned checkouts provide the SDK conformance suites, controlled provider
 fixtures, and shared wire definitions used by the existing wrappers. The builds
-fetch those exact sources. Only inventory calls Matrix, through its Python SDK.
+fetch those exact sources. Inventory calls Matrix through its Python SDK.
+The two newer demos use published Server clients. Time-slice evidence also
+uses published .NET and Python Matrix clients and the Rust Matrix client
+from the same public Matrix release commit.
 
 The Python conformance workflow uses the Server release's deterministic
 embedding endpoint to probe and bind 64-, 768-, and 4,096-dimensional models
@@ -86,6 +91,9 @@ The Linux-container reports in the table are the qualification results.
 The [1.3.0 upgrade record](server-1.3.0.md#local-validation) contains the
 September 26 qualification. Dated walkthrough screenshots, cloud results and
 stress measurements describe the versions recorded in those runs.
-The 1.5.2 runs cover the PowerShell wrappers and headless default workloads.
-Separate cloud-provider, full held-out and stress, POSIX wrapper, native
-platform, ARM64, and live Lens qualification remain outside this run.
+The table covers the original demos' PowerShell wrappers and headless
+default workloads. Separate cloud-provider, full held-out and stress, POSIX
+wrapper, native platform and ARM64 qualification remain outside those runs.
+The newer demos record live CPU Lens qualification in their walkthroughs.
+Time-slice evidence also records its
+[Python and Rust validation](../demos/time-slice-evidence/python-rust.md#recorded-validation).

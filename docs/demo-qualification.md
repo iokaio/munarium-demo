@@ -1,15 +1,20 @@
 # Demo qualification profiles and resource checks
 
-The additional applications have isolated Docker workflows. Their recorded results establish the tested fixture, application, client, service and host combination. A successful default workload does not establish stress capacity or native desktop behavior.
-
-The thirteen original stacks use Server **1.5.2** and official SDK source
-packages **1.5.2**. Inventory also uses Matrix **1.5.2**. See the
-[1.5.2 compatibility record](releases/server-1.5.2.md) for current controlled
-runs and the [1.3.0 upgrade guide](releases/server-1.3.0.md) for that baseline.
+The additional applications have isolated Docker workflows. Their recorded results
+apply to the tested fixture, application, client, service and host combination.
 The September 11 measurements below describe the original Server 1.1.1 and SDK
-baseline.
+baseline. The [1.3.0 upgrade guide](releases/server-1.3.0.md) and
+[1.5.2 compatibility record](releases/server-1.5.2.md) report later controlled runs.
 
-The [Lens semantic search demo](demos/lens-semantic-search/README.md) runs its default fictional support fixture against Server 1.5.2 and CPU Lens 1.5.2, using the published Python, .NET and Rust clients. Its local test checks extraction, semantic coverage, shadow receipts, serving and reranking, cross-client rank tables and rollback.
+The thirteen original stacks use Server and official SDK source packages 1.5.2.
+Inventory also uses Matrix 1.5.2. The [Lens semantic search demo](demos/lens-semantic-search/README.md)
+uses Server and CPU Lens 1.5.2 with published Python, .NET and Rust clients.
+Its default fixture checks extraction, semantic coverage, shadow receipts,
+serving and reranking, cross-client rank tables and rollback.
+
+[Time-slice evidence](demos/time-slice-evidence/README.md) adds a default
+fictional fixture with published Server, Matrix and CPU Lens 1.5.2. Its .NET, Python
+and Rust walkthroughs use assigned loopback ports and exercise local CPU inference.
 
 ## Capacity preflight
 
@@ -22,7 +27,7 @@ Every demo's `local.ps1` and `local.sh` calls the shared [PowerShell](../tools/d
 | Free Docker storage | 15 GiB | 25 GiB |
 | Free output storage | 1 GiB | 2 GiB |
 
-These are conservative operational guardrails, not measured minimum requirements. The preflight also checks a local Linux Docker engine and Compose. Automated stacks publish no host service ports, so their normal test runs cannot collide with an occupied host port. A manually published desktop endpoint must be checked separately. Stopping a project does not require capacity checks.
+These are conservative operational guardrails, not measured minimum requirements. The preflight also checks a local Linux Docker engine and Compose. Most automated stacks publish no host service ports. Time-slice evidence uses loopback ports for its host CLI, so concurrent projects need distinct port ranges. Stopping a project does not require capacity checks.
 
 ## Measure a complete workload
 

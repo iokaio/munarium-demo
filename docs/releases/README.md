@@ -17,6 +17,7 @@ The [Lens semantic search demo](../demos/lens-semantic-search/README.md) pins pu
 | Original demo Server SDKs and Rust wire crates | 1.5.2 from the public Server release commit |
 | Inventory Matrix service and Python client source | 1.5.2 from the published image and public Matrix client release commit |
 | Lens semantic search | Server and CPU Lens 1.5.2 with published Python, .NET and Rust Server clients 1.5.2 |
+| Time-slice evidence | Server, Matrix and CPU Lens 1.5.2 with published .NET and Python clients, the published Rust Server client, and the Matrix Rust client from the public Matrix release commit. [Stack identities](../demos/time-slice-evidence/README.md#pinned-stack) |
 | Web runtime/SDK | .NET 10 |
 | PostgreSQL image | pgvector PostgreSQL 16 |
 | Optional web Ollama baseline | 0.11.10, qwen3:1.7b and all-minilm:22m |
