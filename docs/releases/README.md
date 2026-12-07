@@ -157,5 +157,5 @@ not certify recovery of an arbitrary operator's database.
 The previous additional-demo baseline was Server 1.1.1, index
 `sha256:e19bbe4c8cb0851771d04b509be64769bb07b46c8b490b80dceabb72faa4c64f`,
 and SDK checkout `bb6e92a72a3944cff4d4bf0c1b470afcf3f4dfb3` (client packages 1.0.0).
-Its [standalone deployment validation](open-source-preparation.md), September 11
+Its [standalone deployment validation](server-1.1.1-standalone-validation.md), September 11
 profile measurements and cloud results remain historical evidence.

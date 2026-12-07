@@ -79,7 +79,7 @@ Online run `4f89773c7e9c4017b822831e48a2c0fd` passed eight fresh independently a
 Docker Desktop exposed Linux/x86_64, 12 CPUs and about 31.3 GiB memory; these describe the observed test environment, not minimum requirements. Native Linux/macOS hosts and ARM64 remain unqualified. Synthetic fixtures, documentation and rendered output are Apache-2.0 material; dependencies retain their respective licenses.
 
 
-Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../../demo-qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
+Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
 
 ## Held-out and stress profiles
 

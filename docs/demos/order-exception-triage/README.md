@@ -113,7 +113,7 @@ The rebalanced suite passed all eight fresh cases under `cloud/62cc7732a7374fc68
 Host evidence establishes Docker Desktop on Windows with Linux/AMD64 containers. Docker had 12 CPUs and 31.3 GiB assigned. A measured idle snapshot used approximately 3.5 MiB for Server, 45 MiB for PostgreSQL, and 60 MiB for the canned provider; this is not a peak-memory or minimum-hardware claim. The runner image is approximately 810 MiB, excluding the separate Server/database images and generated state. The cached controlled workflow takes roughly two minutes on this host; initial dependency provisioning adds build time, and online runs depend on provider latency and pacing. Native Linux/macOS hosts and ARM64 remain unqualified.
 
 
-Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../../demo-qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
+Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
 
 ## Held-out and stress qualification
 

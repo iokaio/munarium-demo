@@ -133,7 +133,7 @@ The POSIX wrapper passed the same complete controlled suite from a fresh detache
 Documentation links, public-material and license checks, PowerShell parsing and POSIX syntax checks passed. Host evidence establishes Docker Desktop on Windows with Linux/AMD64 containers, 12 assigned CPUs and 31.3 GiB of memory. The development/test runner is approximately 5.8 GB, including the Rust toolchain, complete source checkout and compiled SDK/test dependencies; allow additional space for Docker build cache and other service images. These are observed environment details, not measured minimum requirements. Native Linux/macOS hosts and ARM64 remain pending.
 
 
-Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../../demo-qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
+Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
 
 ## Held-out and stress profiles
 

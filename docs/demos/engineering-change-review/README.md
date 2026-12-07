@@ -80,7 +80,7 @@ The generator fixes seed 11091, template revision 1, UTC logical time 2026-09-11
 `stop` retains all evidence and state. Run `docker compose --env-file ../../.env.local.sample -p engineering-wave3 down` from the source folder to remove only this project's containers/network while retaining volumes. Adding `-v` explicitly destroys its named input/credential/database volumes; host report bundles remain. Native Linux/macOS hosts and ARM64 require separate qualification; Windows Docker Desktop results do not establish them.
 
 
-Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../../demo-qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
+Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
 
 ## Held-out and stress profiles
 

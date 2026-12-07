@@ -15,7 +15,7 @@ application's documentation before editing. Follow more specific directory guida
 - [Architecture](docs/architecture.md), [security boundaries](docs/security.md), and
   [development](docs/guides/development.md) for the web app and repository checks.
 - [Demo walkthroughs](docs/demos/README.md) and
-  [qualification](docs/demo-qualification.md) for each additional application.
+  [qualification](docs/demos/qualification.md) for each additional application.
 - [Corpus loading and recovery](docs/ops/corpus-loading.md),
   [data rights](data/RIGHTS.md), and [corpus tools](tools/corpora/README.md) for assets.
 - [Compatibility](docs/releases/README.md) for tested service versions and image

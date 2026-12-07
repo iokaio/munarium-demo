@@ -77,7 +77,7 @@ Fresh checkout `df5cbe44ef0cb7499aee894c5c829668dfc91b60` passed the full suite 
 Docker Desktop exposed Linux/x86_64, 12 CPUs and about 31.3 GiB memory; these are observed host resources, not minimum requirements. Native Linux/macOS hosts and ARM64 remain unqualified. Runtime dependencies retain their own licenses; synthetic fixtures, walkthrough and rendered output are Apache-2.0 demo material.
 
 
-Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../../demo-qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
+Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
 
 ## Held-out and stress profiles
 

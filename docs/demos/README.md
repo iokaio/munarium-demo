@@ -26,4 +26,4 @@ does not change these independently pinned Compose files.
 - [Inventory replenishment briefing](inventory-replenishment/README.md): Python CLI combining governed Matrix rows, completeness and freshness checks, sealed citations and supporting procedures. Source: [src/inventory-replenishment](../../src/inventory-replenishment).
 - [Support search with Munarium Lens](lens-semantic-search/README.md). Python, C# and Rust CLIs compare hash, semantic and reranked evidence, then verify rollback. Source in [src/lens-semantic-search](../../src/lens-semantic-search).
 - [Time-slice evidence](time-slice-evidence/README.md). .NET, Python and Rust walkthroughs use Server, Matrix and Lens 1.5.2 to capture dated PostgreSQL and DynamoDB evidence and make it searchable. The .NET walkthrough also exercises folder sync. Source in [src/time-slice-evidence](../../src/time-slice-evidence).
-- [Demo plan](../other-demo-plans.md): portfolio, recorded status and implementation guidance.
+- [Demo plan](plan.md): portfolio, recorded status and implementation guidance.

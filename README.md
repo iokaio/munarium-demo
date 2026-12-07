@@ -76,14 +76,16 @@ Each walkthrough starts with a business case and includes isolated Docker setup,
 | [Time-slice evidence](docs/demos/time-slice-evidence/README.md) | .NET, Python and Rust CLIs | Capture dated PostgreSQL and DynamoDB evidence through Matrix and find it through Server and Lens. |
 | [Inventory replenishment briefing](docs/demos/inventory-replenishment/README.md) | Python with Matrix | Combine complete governed inventory rows with cited procedures for human planning. |
 
-These additional demos use OpenAI, Anthropic and OpenRouter for real AI tests, with more cases on OpenAI and Anthropic. Their keyless controlled fixtures perform no model inference. See the [demo plan](docs/other-demo-plans.md) and [qualification guide](docs/demo-qualification.md) for fixture profiles, resource measurements and remaining platform checks.
+These additional demos use OpenAI, Anthropic and OpenRouter for real AI tests, with more cases on OpenAI and Anthropic. Their keyless controlled fixtures perform no model inference. See the [demo plan](docs/demos/plan.md) and [qualification guide](docs/demos/qualification.md) for fixture profiles, resource measurements and remaining platform checks.
 
 ## Learn and contribute
 
 Join the [Ioka Discord server](https://discord.gg/YdDsb8Eeb) to ask questions,
 share your experiences with the demos, and connect with the community.
 
-- [Documentation index](docs/README.md), [quickstart](docs/guides/quickstart.md), and [configuration](docs/configuration.md)
+- [Documentation index](docs/README.md) for full navigation of every page, including the [repository history](docs/HISTORY.md)
+- [Quickstart](docs/guides/quickstart.md) and [configuration](docs/configuration.md)
+- [Documentation for coding agents](docs/ai/README.md) and [llms.txt](llms.txt): how the web app and demos work, and how to use the Server, Matrix and Lens images in new code
 - [Data and provenance](data/README.md), [data rights](data/RIGHTS.md), and [runbooks](docs/guides/runbooks.md)
 - [Development](docs/guides/development.md), [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [support](SUPPORT.md)
 
