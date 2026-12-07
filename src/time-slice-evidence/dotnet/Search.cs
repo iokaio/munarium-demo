@@ -54,9 +54,9 @@ internal sealed partial class Workflow
             expected_revision = 0,
             provider_config = Provider,
             embedding = new { model = "gte-modernbert-base-int8" },
-            rerank = new { model = "gte-reranker-modernbert-base-int8", max_candidates = 20 },
+            rerank = new { model = "gte-reranker-modernbert-base-int8", max_candidates = 8 },
             shadow = new { semantic_index = false, rerank = false },
-            timeout_ms = 30000,
+            timeout_ms = 60000,
         }, bindingPath)), "Bind Lens to the workshop collection");
         var job = await RestAsync(HttpMethod.Post, "/v1/index-build-jobs", new
         {

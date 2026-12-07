@@ -5,7 +5,9 @@ using System.Text.RegularExpressions;
 internal sealed partial class Workflow
 {
     private sealed record Section(string Name, string[] Columns, string[] Rows);
-    private sealed record SearchProof(int Documents, int Policies, Dictionary<string, string> ByEvidence, List<string> Output);
+    private sealed record DocumentProof(string Id, string Hash, Dictionary<string, Citation> Citations);
+    private sealed record SearchProof(int Policies, Dictionary<string, DocumentProof> Documents,
+        Dictionary<string, string> ByEvidence, List<string> Output);
     internal sealed record Citation(string Id, string Hash);
 
     [GeneratedRegex(@"(?m)^## (?<name>[a-z]+)\s*$")]
@@ -30,43 +32,44 @@ internal sealed partial class Workflow
         return citations;
     }
 
-    private async Task<SearchProof> VerifySearchAsync(bool semantic, string handling, string dispatch, string retired)
+    private async Task<SearchProof> VerifySearchAsync(string handling, string dispatch, string retired,
+        SearchProof? hashProof = null)
     {
         var evidence = new Dictionary<string, string>(StringComparer.Ordinal);
+        var documents = new Dictionary<string, DocumentProof>(StringComparer.Ordinal);
         var output = new List<string>();
-        var documents = 0;
         foreach (var date in new[] { September, October })
         {
             var second = date == October;
             var stations = new Section("stations", ["order_id", "station_name", "units"],
                 second ? ["101:Juniper kiln:12", "102:Alder press:7"] : ["101:Juniper kiln:12"]);
             var orders = new Section("orders", ["order_id", "units"], second ? ["101:12", "102:7"] : ["101:12"]);
-            var results = await VerifyDocumentAsync(Production, date, "kiln press production work orders", semantic, retired,
-                evidence, stations, orders);
+            var results = await VerifyDocumentAsync(Production, date, "kiln press production work orders", retired,
+                hashProof, documents, evidence, stations, orders);
             output.Add($"postgres {IsoDate(date)} {string.Join(' ', results)}");
-            documents++;
         }
         foreach (var date in new[] { September, October })
         {
             var stock = new Section("stock", ["revision", "units"], date == October ? ["1:30", "2:18"] : ["1:30"]);
-            var results = await VerifyDocumentAsync(Stock, date, "ceramic stock arrivals inventory", semantic, retired, evidence, stock);
+            var results = await VerifyDocumentAsync(Stock, date, "ceramic stock arrivals inventory", retired,
+                hashProof, documents, evidence, stock);
             output.Add($"dynamodb {IsoDate(date)} {results.Single()}");
-            documents++;
         }
-        if (semantic)
+        if (hashProof is not null)
         {
             await VerifyPolicyAsync(handling, retired, "Where should broken pottery be isolated?", "handling.md", "violet bin");
             await VerifyPolicyAsync(dispatch, retired, "What do workers do before a shipment is collected?", "dispatch.md",
                 "amber dispatch board");
         }
-        return new SearchProof(documents, semantic ? 2 : 0, evidence, output);
+        return new SearchProof(hashProof is null ? 0 : 2, documents, evidence, output);
     }
 
-    private async Task<List<string>> VerifyDocumentAsync(string name, DateOnly date, string query, bool semantic,
-        string retired, Dictionary<string, string> evidence, params Section[] expected)
+    private async Task<List<string>> VerifyDocumentAsync(string name, DateOnly date, string query,
+        string retired, SearchProof? hashProof, Dictionary<string, DocumentProof> documents,
+        Dictionary<string, string> evidence, params Section[] expected)
     {
         var path = SlicePath(name, date);
-        var hits = await SearchAsync($"Recorded {query} as of {IsoDate(date)}", semantic);
+        var hits = await SearchAsync($"Recorded {query} as of {IsoDate(date)}", hashProof is not null);
         Check(!hits.EnumerateArray().Any(hit => Text(hit, "source_path") == retired), "Search returned a retired policy.");
         var matching = hits.EnumerateArray().Where(hit => Text(hit, "source_path") == path)
             .OrderBy(hit => hit.GetProperty("metadata").GetProperty("location").GetProperty("character_start").GetInt32())
@@ -75,9 +78,21 @@ internal sealed partial class Workflow
         var (sourceId, contentHash) = await ResolveSourceAsync(matching[0]);
         Check(matching.All(hit => Text(hit, "source_id") == sourceId && Text(hit, "source_content_hash") == contentHash),
             $"Search combined different source versions for {path}.");
-        var document = string.Join('\n', matching.Select(hit => Text(hit, "text")));
-        Check(document.Contains($"Slice: {IsoDate(date)}", StringComparison.Ordinal), $"Wrong date in {path}.");
-        var citations = ReadCitations(document);
+        Dictionary<string, Citation> citations;
+        if (hashProof is null)
+        {
+            var document = string.Join('\n', matching.Select(hit => Text(hit, "text")));
+            Check(document.Contains($"Slice: {IsoDate(date)}", StringComparison.Ordinal), $"Wrong date in {path}.");
+            citations = ReadCitations(document);
+        }
+        else
+        {
+            // Lens may return fewer passages. Resolve the section citations from the verified document version.
+            var original = hashProof.Documents[path];
+            Check(original.Id == sourceId && original.Hash == contentHash, $"Lens cited a different version of {path}.");
+            citations = original.Citations;
+        }
+        documents.Add(path, new DocumentProof(sourceId, contentHash, citations));
         Check(citations.Count == expected.Length, $"Unexpected number of sealed citations for {path}.");
         var results = new List<string>();
         foreach (var section in expected)
