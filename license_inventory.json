@@ -2,6 +2,16 @@
   "default_license": "Apache-2.0",
   "noncommentable_assets": [
     {
+      "path": "src/time-slice-evidence/dotnet/packages.lock.json",
+      "license": "Apache-2.0",
+      "notice": "NOTICE"
+    },
+    {
+      "path": "src/time-slice-evidence/dotnet/tests/packages.lock.json",
+      "license": "Apache-2.0",
+      "notice": "NOTICE"
+    },
+    {
       "path": "src/inventory-replenishment/fixture-profiles.json",
       "license": "Apache-2.0",
       "notice": "NOTICE"

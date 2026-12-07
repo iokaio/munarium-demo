@@ -13,4 +13,7 @@ CREATE TABLE workshop.stations (
     commissioned_on date NOT NULL
 );
 INSERT INTO workshop.stations VALUES (1, 'Juniper kiln', '2026-09-01');
+INSERT INTO workshop.stations VALUES (2, 'Alder press', '2026-10-01');
 INSERT INTO workshop.work_orders VALUES (101, 1, '2026-09-15', 12);
+-- This order predates commissioning and must be excluded by the stations bound.
+INSERT INTO workshop.work_orders VALUES (102, 2, '2026-09-18', 7);

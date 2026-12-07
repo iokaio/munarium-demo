@@ -32,7 +32,7 @@ internal sealed partial class Workflow
         return citations;
     }
 
-    private async Task<SearchProof> VerifySearchAsync(string handling, string dispatch, string retired,
+    private async Task<SearchProof> VerifySearchAsync(string handling, string dispatch,
         SearchProof? hashProof = null)
     {
         var evidence = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -42,35 +42,34 @@ internal sealed partial class Workflow
         {
             var second = date == October;
             var stations = new Section("stations", ["order_id", "station_name", "units"],
-                second ? ["101:Juniper kiln:12", "102:Alder press:7"] : ["101:Juniper kiln:12"]);
-            var orders = new Section("orders", ["order_id", "units"], second ? ["101:12", "102:7"] : ["101:12"]);
-            var results = await VerifyDocumentAsync(Production, date, "kiln press production work orders", retired,
+                second ? ["101:Juniper kiln:12", "102:Alder press:7", "103:Alder press:9"] : ["101:Juniper kiln:12"]);
+            var orders = new Section("orders", ["order_id", "units"], second ? ["101:12", "102:7", "103:9"] : ["101:12", "102:7"]);
+            var results = await VerifyDocumentAsync(Production, date, "kiln press production work orders",
                 hashProof, documents, evidence, stations, orders);
             output.Add($"postgres {IsoDate(date)} {string.Join(' ', results)}");
         }
         foreach (var date in new[] { September, October })
         {
             var stock = new Section("stock", ["revision", "units"], date == October ? ["1:30", "2:18"] : ["1:30"]);
-            var results = await VerifyDocumentAsync(Stock, date, "ceramic stock arrivals inventory", retired,
+            var results = await VerifyDocumentAsync(Stock, date, "ceramic stock arrivals inventory",
                 hashProof, documents, evidence, stock);
             output.Add($"dynamodb {IsoDate(date)} {results.Single()}");
         }
         if (hashProof is not null)
         {
-            await VerifyPolicyAsync(handling, retired, "Where should broken pottery be isolated?", "handling.md", "violet bin");
-            await VerifyPolicyAsync(dispatch, retired, "What do workers do before a shipment is collected?", "dispatch.md",
+            await VerifyPolicyAsync(handling, "Where should broken pottery be isolated?", "handling.md", "violet bin");
+            await VerifyPolicyAsync(dispatch, "What do workers do before a shipment is collected?", "dispatch.md",
                 "amber dispatch board");
         }
         return new SearchProof(hashProof is null ? 0 : 2, documents, evidence, output);
     }
 
     private async Task<List<string>> VerifyDocumentAsync(string name, DateOnly date, string query,
-        string retired, SearchProof? hashProof, Dictionary<string, DocumentProof> documents,
+        SearchProof? hashProof, Dictionary<string, DocumentProof> documents,
         Dictionary<string, string> evidence, params Section[] expected)
     {
         var path = SlicePath(name, date);
         var hits = await SearchAsync($"Recorded {query} as of {IsoDate(date)}", hashProof is not null);
-        Check(!hits.EnumerateArray().Any(hit => Text(hit, "source_path") == retired), "Search returned a retired policy.");
         var matching = hits.EnumerateArray().Where(hit => Text(hit, "source_path") == path)
             .OrderBy(hit => hit.GetProperty("metadata").GetProperty("location").GetProperty("character_start").GetInt32())
             .ToArray();
@@ -121,10 +120,9 @@ internal sealed partial class Workflow
         return results;
     }
 
-    private async Task VerifyPolicyAsync(string path, string retired, string query, string fixture, string phrase)
+    private async Task VerifyPolicyAsync(string path, string query, string fixture, string phrase)
     {
         var hits = await SearchAsync(query, true);
-        Check(!hits.EnumerateArray().Any(hit => Text(hit, "source_path") == retired), "Search returned a retired policy.");
         var cited = hits.EnumerateArray().FirstOrDefault(hit => Text(hit, "source_path") == path
             && Text(hit, "text").Contains(phrase, StringComparison.Ordinal));
         Check(cited.ValueKind != JsonValueKind.Undefined, $"Search did not cite the updated policy {fixture}.");

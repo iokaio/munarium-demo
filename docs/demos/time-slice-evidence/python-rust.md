@@ -26,8 +26,10 @@ credentials and writable copy of the policy folder live below
 the contract and saves it under `artifacts/time-slice-evidence/<project>/`.
 
 Run the same command with `stop` in place of `test` to remove that
-project's containers, network, and volumes. The local fixture copy and
-reports remain available for inspection.
+project's containers and network while preserving its PostgreSQL volumes.
+DynamoDB Local runs in memory, so collect any needed DynamoDB diagnostics
+before stopping. Use `clean` to remove the project's volumes after
+investigation. The local fixture copy and reports remain available.
 
 ## Runtime and test scope
 
@@ -40,7 +42,9 @@ image indexes. Python uses PyPI packages `munarium-client==1.5.2` and
 
 Both applications submit Matrix operations and read Server results through
 their respective SDKs. A shared fixture loader changes only the disposable
-PostgreSQL and DynamoDB inputs between captures. Matrix reads PostgreSQL
+PostgreSQL and DynamoDB inputs between captures. Both runners also synchronize
+the folder before and after updating the policies and confirm that Server
+returns HTTP 410 for the retired source. Matrix reads PostgreSQL
 with the fixture's read-only role and reads policies from its read-only
 mount. The real stack exercises CPU embeddings and reranking without a
 hosted provider or chat completion.
@@ -52,7 +56,8 @@ the app checks that document's sealed rows again.
 
 ## Recorded validation
 
-On 2026-12-06, the PowerShell test actions passed in `demo-d-python-06` and
+With the original work-order fixture, the PowerShell test actions passed on
+2026-12-06 in `demo-d-python-06` and
 `demo-d-rust-06` on Windows Docker Desktop with Linux/AMD64 containers.
 Both captured stdout files matched all ten contract lines and had identical
 SHA-256 `ca79a6131b5b50740e6fc3814b2fae0de52dc1cbc314d0d2526355e76b7869f3`.

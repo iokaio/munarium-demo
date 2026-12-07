@@ -18,6 +18,7 @@ services:
   lens:
     image: docker.io/iokaio/munarium-lens:1.5.2@sha256:976e32d7831070398719bf503df9162db145e490284eea9eac7640ceca3971e3
     environment:
+      # Server reaches Lens across the private Compose network; no port is published.
       LENS_HOST: 0.0.0.0
       LENS_PORT: '8081'
       LENS_ALLOW_UNAUTHENTICATED_NON_LOOPBACK: '1'

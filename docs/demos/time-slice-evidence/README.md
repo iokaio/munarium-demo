@@ -15,6 +15,8 @@ Install Python 3.12, the .NET 10 SDK and Docker Compose with a local Linux
 container engine. Run from the repository root with a fresh project name.
 The test builds and tests the .NET app, starts the stack, runs the business
 workflow, and compares stdout to the [shared contract](../../../src/time-slice-evidence/CONTRACT.md).
+The [Python and Rust runners](python-rust.md) exercise the same folder sync and
+source retirement workflow.
 
 ```powershell
 ./src/time-slice-evidence/local.ps1 -Action test -Project demo-c-workshop -BasePort 18300
@@ -38,8 +40,9 @@ under `artifacts/time-slice-evidence/<project>/dotnet.txt`.
 - Matrix sees two original policies, a changed handling policy, a new dispatch
   policy and a deleted file. Apply and acknowledge the deletion explicitly.
 - PostgreSQL yields two dated documents. Each contains independently sealed
-  station and order sections. DynamoDB Local yields two dated documents from
-  a reviewed PartiQL contract.
+  station and order sections. An order that predates its station's commissioning
+  exercises the station's date bound independently of the order's date.
+  DynamoDB Local yields two dated documents from a reviewed PartiQL contract.
 - An undeclared history and an unbounded join both return
   `query_document_history_required`. A backdated event changes the proposed
   September result and the rerun returns `query_document_slice_changed`.
@@ -72,6 +75,8 @@ uses the single fictional fixture in the contract.
 
 ## Recorded validation
 
+This run used the original work-order fixture.
+
 On 2026-12-06, `local.ps1 -Action test -Project demo-c-final -BasePort 18350`
 passed on Windows Docker Desktop with Linux/AMD64 containers, Docker Engine
 29.8.0 and .NET SDK 10.0.404. The Release build completed with zero warnings
@@ -97,9 +102,8 @@ unit tests, CI boundary checks and PSScriptAnalyzer 1.24.0 passed. Shell syntax
 checks passed for both PostgreSQL init scripts and the POSIX wrapper. Git
 Bash also completed the wrapper's `down` action.
 
-The .NET Dockerfile built successfully. An isolated container started and
-returned the expected usage exit code 2 without arguments. The test image
-was removed, and the final Compose project was cleaned.
+The recorded .NET walkthrough ran the host-built application against the
+Compose stack. The final Compose project was cleaned.
 
 The full POSIX test action, Cosmos, CUDA and ARM64 runtime qualification were
 outside this run.

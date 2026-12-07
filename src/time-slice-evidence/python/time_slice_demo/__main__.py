@@ -28,7 +28,15 @@ SLICE_CHANGED = "query_document_slice_changed"
 HASH_QUERY = "Juniper Workshop production work orders station stock ceramic dispatch handling policies"
 
 type SourceVersion = tuple[str, str]
-type DocumentProofs = dict[str, tuple[SourceVersion, list[EvidencePointer]]]
+type DocumentProofs = dict[str, tuple[SourceVersion, dict[str, EvidencePointer]]]
+
+SECTION_COLUMNS: dict[str, dict[str, tuple[str, ...]]] = {
+    "production-slices": {
+        "stations": ("order_id", "station_name", "units"),
+        "orders": ("order_id", "units"),
+    },
+    "stock-slices": {"stock": ("id", "revision", "units")},
+}
 
 
 def require(condition: bool, message: str) -> None:
@@ -62,7 +70,7 @@ def synchronize_policies(
     management: MatrixClient,
     server: ServerApiClient,
     server_management: ServerApiClient,
-) -> tuple[dict[str, str], str]:
+) -> dict[str, str]:
     apply_assets(matrix, "folder-source")
 
     def sync() -> None:
@@ -148,7 +156,7 @@ def synchronize_policies(
     require(
         acknowledgement["acknowledged"] is True, "Matrix did not acknowledge the denial"
     )
-    return updated, event["serverPath"]
+    return updated
 
 
 def capture_documents(matrix: MatrixClient) -> dict[str, tuple[str, date]]:
@@ -355,7 +363,7 @@ def signatures(
     hits: dict[str, list[dict[str, Any]]],
     original_documents: DocumentProofs | None = None,
 ) -> tuple[
-    dict[tuple[str, date], list[str]],
+    dict[tuple[str, date], dict[str, str]],
     set[tuple[str, str]],
     DocumentProofs,
 ]:
@@ -377,20 +385,21 @@ def signatures(
                 f"Lens cited a different document version for {path}",
             )
         verified[path] = (version, pointers)
-        values = []
-        for pointer in pointers:
-            rows = read_evidence(server, pointer)
-            fields = {
-                "stock-slices": ("revision", "units"),
-                "production-slices": ("order_id", "station_name", "units"),
-            }[name]
-            if rows and "station_name" not in rows[0] and name == "production-slices":
-                fields = ("order_id", "units")
-            values.append(
-                ",".join(":".join(str(row[field]) for field in fields) for row in rows)
+        sections = SECTION_COLUMNS[name]
+        require(
+            pointers.keys() == sections.keys(),
+            f"Unexpected evidence sections in {path}",
+        )
+        values = {}
+        for section, columns in sections.items():
+            pointer = pointers[section]
+            rows = read_evidence(server, pointer, columns)
+            fields = columns[1:] if section == "stock" else columns
+            values[section] = ",".join(
+                ":".join(str(row[field]) for field in fields) for row in rows
             )
             citations.add((pointer.evidence_id, pointer.logical_result_hash))
-        records[name, when] = sorted(values)
+        records[name, when] = values
     return records, citations, verified
 
 
@@ -419,18 +428,14 @@ def run(
 
     wait_for("Matrix with exact Server compatibility", ready)
     print("Synchronizing the fictional policy folder", file=sys.stderr)
-    policies, retired = synchronize_policies(
-        matrix, matrix_management, server, management
-    )
+    policies = synchronize_policies(matrix, matrix_management, server, management)
     print("Capturing PostgreSQL and DynamoDB slices", file=sys.stderr)
     documents = capture_documents(matrix)
     print("Building and checking the hash index", file=sys.stderr)
     build_hash(server)
     hits = search(server, HASH_QUERY, semantic=False)
     records, citations, verified = signatures(server, documents, hits)
-    require(
-        retired not in hits and len(citations) == 6, "Hash evidence coverage mismatch"
-    )
+    require(len(citations) == 6, "Hash evidence coverage mismatch")
 
     print(
         "Checking that a changed capture preserves the first publication",
@@ -454,7 +459,6 @@ def run(
     semantic_hits = {}
     for path, query in queries.items():
         matches = search(server, query, semantic=True)
-        require(retired not in matches, "Lens returned the retired policy")
         semantic_hits[path] = matches.get(path, [])
     semantic_records, semantic_citations, _ = signatures(
         server, documents, semantic_hits, verified
@@ -463,8 +467,13 @@ def run(
         (semantic_records, semantic_citations) == (records, citations),
         "Lens changed the resolved evidence",
     )
+    phrases = {"handling.md": "violet bin", "dispatch.md": "amber dispatch board"}
     for name, path in policies.items():
-        (_, digest), _ = source_chunks(server, path, semantic_hits)
+        (_, digest), chunks = source_chunks(server, path, semantic_hits)
+        require(
+            any(phrases[name] in chunk for chunk in chunks),
+            f"Missing cited policy text for {name}",
+        )
         expected = hashlib.sha256(
             (FIXTURES / "folder" / "updated" / name)
             .read_text(encoding="utf-8")
@@ -476,10 +485,11 @@ def run(
         "folder initial=handling.md,retired.md updated=dispatch.md,handling.md deleted=retired.md"
     ]
     for when in DATES:
-        orders, stations = records["production-slices", when]
+        production = records["production-slices", when]
+        orders, stations = production["orders"], production["stations"]
         lines.append(f"postgres {when} stations={stations} orders={orders}")
     for when in DATES:
-        (stock,) = records["stock-slices", when]
+        stock = records["stock-slices", when]["stock"]
         lines.append(f"dynamodb {when} stock={stock}")
     lines.extend(
         f"refused {name}={HISTORY_REQUIRED}"

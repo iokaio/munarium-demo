@@ -3,7 +3,7 @@
 param(
     [ValidateSet('up','test','down','clean')][string]$Action = 'test',
     [string]$Project = 'demo-c-local',
-    [ValidateRange(18300,18395)][int]$BasePort = 18300
+    [int]$BasePort = 18300
 )
 $ErrorActionPreference = 'Stop'
 if ($Action -in 'up','test') {
