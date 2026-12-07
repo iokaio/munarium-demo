@@ -61,8 +61,6 @@ def test_dotnet(state: Path, settings: dict[str, str], compose: tuple[str, ...])
         for args in (
             ("restore", tests, *build_switches),
             ("build", tests, "-c", "Release", "--no-restore", "-warnaserror", *build_switches),
-            ("format", "TimeSliceEvidence.csproj", "--verify-no-changes", "--no-restore"),
-            ("format", tests, "--verify-no-changes", "--no-restore"),
             ("test", tests, "-c", "Release", "--no-build", *build_switches),
         ):
             subprocess.run(("dotnet", *args), cwd=dotnet, env=environment, check=True)

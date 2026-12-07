@@ -11,9 +11,9 @@ published month.
 
 ## Run locally
 
-Install Python 3, the .NET 10 SDK and Docker Compose with a local Linux
+Install Python 3.12, the .NET 10 SDK and Docker Compose with a local Linux
 container engine. Run from the repository root with a fresh project name.
-The test starts the stack, builds and tests the .NET app, runs the business
+The test builds and tests the .NET app, starts the stack, runs the business
 workflow, and compares stdout to the [shared contract](../../../src/time-slice-evidence/CONTRACT.md).
 
 ```powershell

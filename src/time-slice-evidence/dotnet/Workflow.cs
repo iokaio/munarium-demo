@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -35,6 +36,7 @@ internal sealed partial class Workflow(
     public async Task<IReadOnlyList<string>> RunAsync()
     {
         http.DefaultRequestHeaders.Add("X-Munarium-Uid", Settings.Uid);
+        await WaitAsync("the Matrix REST listener", () => matrix.HealthzAsync());
         Console.Error.WriteLine("Checking the initial and updated policy scans.");
         await ApplyMatrixAsync("folder-source");
         await SyncFolderAsync();
@@ -64,8 +66,9 @@ internal sealed partial class Workflow(
             "Deny the retired policy");
         Check(Text(retention, "path") == retired && retention.GetProperty("denied").GetBoolean(),
             "Server did not confirm the exact retired-path denial.");
-        var retiredSource = await server.GetSourceAsync(PathParameter("source_id", Text(retention, "source_id")));
-        Check(retiredSource.Status == 410, "Server still serves the retired policy.");
+        var retiredId = Uri.EscapeDataString(Text(retention, "source_id"));
+        using var retiredSource = await http.GetAsync($"/v1/sources/{retiredId}");
+        Check(retiredSource.StatusCode == HttpStatusCode.Gone, "Server still serves the retired policy.");
         var acknowledgement = await matrixManagement.AcknowledgeDocumentDenialAsync(Text(denial, "id"));
         Check(acknowledgement.GetProperty("acknowledged").GetBoolean(), "Matrix did not acknowledge the retired policy denial.");
 
@@ -252,7 +255,8 @@ internal sealed partial class Workflow(
             await dynamo.PutItemAsync(new PutItemRequest
             {
                 TableName = StockTable,
-                ConditionExpression = "attribute_not_exists(id)",
+                ConditionExpression = "attribute_not_exists(#id)",
+                ExpressionAttributeNames = new() { ["#id"] = "id" },
                 Item = new()
                 {
                     ["id"] = new() { S = fields[0] },
