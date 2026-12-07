@@ -1,13 +1,15 @@
 # Demo qualification profiles and resource checks
 
-The thirteen applications have isolated Docker workflows. Their recorded results establish the tested fixture, application, client, service and host combination. A successful default workload does not establish stress capacity or native desktop behavior.
+The additional applications have isolated Docker workflows. Their recorded results establish the tested fixture, application, client, service and host combination. A successful default workload does not establish stress capacity or native desktop behavior.
 
-The checked-in stacks use Server **1.3.0** and official SDK source
+The thirteen original stacks use Server **1.3.0** and official SDK source
 `eaa04ac6da25cb332b674c6535013a19b87fa0e7` (Server client packages 1.2.0).
 See [local upgrade qualification](releases/server-1.3.0.md)
 for the current controlled runs. The September 11 measurements below retain
 their original Server 1.1.1 and SDK baseline; they are not new 1.3.0 resource,
 real-model or host-platform measurements.
+
+The [Lens semantic search demo](demos/lens-semantic-search/README.md) runs its default fictional support fixture against Server 1.5.2 and CPU Lens 1.5.2, using the published Python, .NET and Rust clients. Its local test checks extraction, semantic coverage, shadow receipts, serving and reranking, cross-client rank tables and rollback.
 
 ## Capacity preflight
 

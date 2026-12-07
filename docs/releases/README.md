@@ -1,18 +1,20 @@
 # Compatibility
 
 The root web stack pins published **Munarium Server 1.4.0**; see the
-[1.4.0 web integration guide](server-1.4.0.md). The thirteen additional stacks
+[1.4.0 web integration guide](server-1.4.0.md). The thirteen original additional stacks
 retain **Server 1.3.0**. The
 [1.3.0 upgrade guide](server-1.3.0.md) records the image identities, migration
 requirements and current validation. The [1.2.1 integration guide](server-1.2.1.md)
 and [Server 1.2 guide](server-1.2.md) retain the earlier transition context.
+
+The [Lens semantic search demo](../demos/lens-semantic-search/README.md) pins published Server and CPU Lens 1.5.2 images and the three published Server clients at 1.5.2. Its walkthrough lists exact image identities.
 
 ## Versions in this checkout
 
 | Surface | Version and integration |
 |---|---|
 | Root web Compose and restore-drill fallback | Server 1.4.0; custom HTTP adapter using `/v1` runbook sessions |
-| Thirteen additional demo Compose stacks | Server 1.3.0, each pinned by the same immutable image digest |
+| Thirteen original additional demo Compose stacks | Server 1.3.0, each pinned by the same immutable image digest |
 | Additional demo SDK checkout | `eaa04ac6da25cb332b674c6535013a19b87fa0e7`; Server 1.3.0 public release source |
 | Official Server client source packages | 1.2.0, targeting Server 1.3.0 and supporting minors 1.3/1.2 |
 | Rust wire crates | `munarium-api-types` and `munarium-proto` 1.3.0 |

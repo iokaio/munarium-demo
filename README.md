@@ -20,7 +20,7 @@ and recorded validation.
 
 The web starts with **Claude / Fast**, using Haiku 5.5. See the
 [1.4.0 web upgrade guide](docs/releases/server-1.4.0.md) for provider settings,
-streaming behavior and migrations. **The thirteen additional apps retain Server 1.3.0** and
+streaming behavior and migrations. **The thirteen original additional apps retain Server 1.3.0** and
 use official client source packages 1.2.0 from the Server 1.3.0 release checkout. The [1.3.0 integration and upgrade guide](docs/releases/server-1.3.0.md)
 explains the new APIs, the pinned image, and the acceptance and database
 restore needed for an upgrade. The web application continues to use runbook sessions.
@@ -70,6 +70,7 @@ Each walkthrough starts with a business case and includes isolated Docker setup,
 | [Quality investigation](docs/demos/quality-investigation/README.md) | Java job | Combine frozen observations and procedures while preserving disagreements and corrections. |
 | [Engineering change review](docs/demos/engineering-change-review/README.md) | Rust CI executable | Enforce required fields and produce scoped, cited advisory findings for supplied diffs. |
 | [Retrieval evaluation bench](docs/demos/retrieval-evaluation/README.md) | Python CLI | Compare retrieval settings, access boundaries, grounding and repeated completions. |
+| [Support search with Munarium Lens](docs/demos/lens-semantic-search/README.md) | Python, C# and Rust CLIs | Compare hash, semantic and reranked evidence against a fictional support corpus and verify rollback. |
 | [Inventory replenishment briefing](docs/demos/inventory-replenishment/README.md) | Python with Matrix | Combine complete governed inventory rows with cited procedures for human planning. |
 
 These additional demos use OpenAI, Anthropic and OpenRouter for real AI tests, with more cases on OpenAI and Anthropic. Their keyless controlled fixtures perform no model inference. See the [demo plan](docs/other-demo-plans.md) and [qualification guide](docs/demo-qualification.md) for fixture profiles, resource measurements and remaining platform checks.
