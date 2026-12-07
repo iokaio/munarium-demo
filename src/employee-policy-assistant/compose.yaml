@@ -18,7 +18,7 @@ services:
       timeout: 2s
       retries: 30
   server:
-    image: iokaio/munarium:1.5.2@sha256:c5317d55023832ef09816f7aa5fd5ed3ddbac007fc3f268be86cf7fbdcb37f89
+    image: iokaio/munarium:1.5.3@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb
     depends_on:
       postgres: { condition: service_healthy }
     environment:

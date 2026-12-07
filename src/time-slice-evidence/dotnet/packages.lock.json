@@ -13,9 +13,9 @@
       },
       "Ioka.Munarium.Client": {
         "type": "Direct",
-        "requested": "[1.5.2, 1.5.2]",
-        "resolved": "1.5.2",
-        "contentHash": "4DKzMKSkHl9iOAByFUToKqOV0MIT4XFYb1yDdSXNiFtEyX92yGtB4IP7MZ7enIy8HiP2Y7Uwb1/eRzwiwdaKWQ==",
+        "requested": "[1.5.3, 1.5.3]",
+        "resolved": "1.5.3",
+        "contentHash": "DdNNiGYsC+N+Q+FqGSuZlpAbV+lVKpKls08yMtneQtBtwzbWSFPiEEDvNtSYDEJWnTuaUf25aQUPeyOokPV7Kg==",
         "dependencies": {
           "Google.Api.CommonProtos": "2.16.0",
           "Google.Protobuf": "3.28.3",
@@ -24,9 +24,9 @@
       },
       "Ioka.Munarium.Matrix.Client": {
         "type": "Direct",
-        "requested": "[1.5.2, 1.5.2]",
-        "resolved": "1.5.2",
-        "contentHash": "/QDTbt+lijtEjfGsrEHNSqlziHHSMLAvflXXJ7NRNtfQKwneK64xOvPV8Z8MJK6MIz4PnhgHwrIhVTNUCFPaRA=="
+        "requested": "[1.5.3, 1.5.3]",
+        "resolved": "1.5.3",
+        "contentHash": "XXqLWI3OPddEVJG7wNuYKPDlALWwk9F+T5OckcTnxNlSxptsuxey/h5ECK2reF5NkHoKmXJBipo5X+fHay/MaQ=="
       },
       "Npgsql": {
         "type": "Direct",

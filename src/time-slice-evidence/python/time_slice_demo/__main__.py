@@ -421,8 +421,8 @@ def run(
         if version.server_compatibility != "exact":
             return None
         require(
-            version.version == "1.5.2" and version.server_version == "1.5.2",
-            "Expected Matrix and Server 1.5.2",
+            version.version == "1.5.3" and version.server_version == "1.5.3",
+            "Expected Matrix and Server 1.5.3",
         )
         return True
 

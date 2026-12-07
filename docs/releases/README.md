@@ -1,32 +1,27 @@
-# Compatibility
+# Release compatibility
 
-The root web stack pins published **Munarium Server 1.4.0**. See the
-[1.4.0 web integration guide](server-1.4.0.md). The thirteen original additional
-demos pin **Server 1.5.2**, and inventory also pins **Matrix 1.5.2**. See the
-[1.5.2 compatibility record](server-1.5.2.md) for image identities, client
-sources and local validation.
+The root web stack and additional demos use the
+[7 December 2026 release set](server-1.5.3.md). The release record lists
+image indexes, source revisions, client registry availability and web upgrade
+steps.
 
-The [Lens semantic search demo](../demos/lens-semantic-search/README.md) pins published Server and CPU Lens 1.5.2 images and the three published Server clients at 1.5.2. Its walkthrough lists exact image identities.
-
-## Versions in this checkout
-
-| Surface | Version and integration |
+| Stack | Default |
 |---|---|
-| Root web Compose and restore-drill fallback | Server 1.4.0 with a custom HTTP adapter using `/v1` runbook sessions |
-| Thirteen original additional demo Compose stacks | Server 1.5.2 pinned by OCI index digest |
-| Original demo Server SDKs and Rust wire crates | 1.5.2 from the public Server release commit |
-| Inventory Matrix service and Python client source | 1.5.2 from the published image and public Matrix client release commit |
-| Lens semantic search | Server and CPU Lens 1.5.2 with published Python, .NET and Rust Server clients 1.5.2 |
-| Time-slice evidence | Server, Matrix and CPU Lens 1.5.2 with published .NET and Python clients, the published Rust Server client, and the Matrix Rust client from the public Matrix release commit. [Stack identities](../demos/time-slice-evidence/README.md#pinned-stack) |
-| Web runtime/SDK | .NET 10 |
+| Root web Compose and restore drill | Server 1.5.3. The web app uses the published Server .NET client 1.5.3. |
+| Thirteen original additional demos | Server 1.5.3 and clients built from the pinned Server release commit |
+| Inventory replenishment | Server 1.5.3, Matrix 1.5.3 and the pinned Matrix Python client source |
+| Lens semantic search | Server and CPU Lens 1.5.3 with published Python, .NET and Rust Server clients |
+| Time-slice evidence | Server, Matrix and CPU Lens 1.5.3 with published .NET and Python clients, the published Rust Server client and the pinned Matrix Rust source |
+| Web runtime and SDK | .NET 10 |
 | PostgreSQL image | pgvector PostgreSQL 16 |
 | Optional web Ollama baseline | 0.11.10, qwen3:1.7b and all-minilm:22m |
 
 The root stack's `MUNARIUM_IMAGE` override applies to the web stack. Each
 additional demo has its own Compose image and SDK pins.
 
-The [1.3.0 upgrade guide](server-1.3.0.md), [1.2.1 integration guide](server-1.2.1.md)
-and [Server 1.2 guide](server-1.2.md) record earlier baselines.
+Earlier release records cover [1.5.2](server-1.5.2.md), the
+[1.4.0 web integration](server-1.4.0.md), [1.3.0](server-1.3.0.md),
+[1.2.1](server-1.2.1.md) and [1.2](server-1.2.md).
 
 ## Local 1.2.1 qualification
 
@@ -94,26 +89,8 @@ These local runs made no hosted deployment or paid-provider calls. The separate
 
 ## Reproduce the current web default
 
-The root Compose fallback already selects these bytes. To make an existing
-installation's choice explicit, set this in its ignored `.env`:
-
-```dotenv
-MUNARIUM_IMAGE=iokaio/munarium@sha256:800a7b19cd3e2b82a3fb8f0b33e86e3f21fc3ea71ac12a81d6a9a18a816f556a
-```
-
-To build the same Server source locally:
-
-```console
-docker build --build-arg SOURCE_REVISION=25012c22087fbaa8ce29ddd68d2880d6e9499b1c --build-arg BUILD_VERSION=1.4.0 -t munarium-server:source https://github.com/iokaio/munarium.git#25012c22087fbaa8ce29ddd68d2880d6e9499b1c:server
-```
-
-Set `MUNARIUM_IMAGE=munarium-server:source` before starting. A local build has
-its own digest and is not the signed release artifact. Follow
-[upgrade/rollback](../ops/upgrade-rollback.md) before changing an existing database.
-Migrations 0041–0042 prevent an image-only downgrade to 1.3.0. After governance
-activation or external effects, reconcile authoritative recovery and retention
-records before exposing a restored database. Review automatic vocabulary
-generation and provider charges before processing collections.
+The [Server 1.5.3 recipe](server-1.5.3.md#reproduce-the-current-web-default)
+shows how to select the published image or build the pinned Server source.
 
 ## Recorded 1.2.1 online acceptance
 

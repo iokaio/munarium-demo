@@ -8,17 +8,17 @@ document settings the demos do not use.
 
 ## Pinned images
 
-The 1.5.2 demos pin each image by tag and OCI index digest.
+The 1.5.3 demos pin each image by tag and OCI index digest.
 
 | Service | Image reference |
 |---|---|
-| Server | `docker.io/iokaio/munarium:1.5.2@sha256:c5317d55023832ef09816f7aa5fd5ed3ddbac007fc3f268be86cf7fbdcb37f89` |
-| Matrix | `docker.io/iokaio/munarium-matrix:1.5.2@sha256:ca2ef662b4070eb619fe64497c90eda0d90baf23c86339f252eabc071b0cc4b0` |
-| Lens (CPU) | `docker.io/iokaio/munarium-lens:1.5.2@sha256:976e32d7831070398719bf503df9162db145e490284eea9eac7640ceca3971e3` |
+| Server | `docker.io/iokaio/munarium:1.5.3@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb` |
+| Matrix | `docker.io/iokaio/munarium-matrix:1.5.3@sha256:87f90cd6e427bc3fa136209ec796925295df48925a57d2cae09c27d7bdb93c2a` |
+| Lens (CPU) | `docker.io/iokaio/munarium-lens:1.5.3@sha256:b12cdc96cc9b84c29cc1fcf6a4b38b3b12295ad75037023484250e232a2382be` |
 
-The root web stack pins Server 1.4.0 separately. Check
+The root web stack uses the same Server 1.5.3 index. Check
 [compatibility](../releases/README.md) and the
-[1.5.2 record](../releases/server-1.5.2.md) before choosing a version, and pin
+[1.5.3 record](../releases/server-1.5.3.md) before choosing a version, and pin
 by digest as the demos do. Do not assume a newer tag is compatible with a
 demo's clients.
 
@@ -39,7 +39,7 @@ before starting Server.
 
 ```yaml
 server:
-  image: docker.io/iokaio/munarium:1.5.2@sha256:c5317d55023832ef09816f7aa5fd5ed3ddbac007fc3f268be86cf7fbdcb37f89
+  image: docker.io/iokaio/munarium:1.5.3@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb
   depends_on:
     server-db: {condition: service_healthy}
   environment:
@@ -104,7 +104,7 @@ credential, and seals results to Server.
 
 ```yaml
 matrix:
-  image: docker.io/iokaio/munarium-matrix:1.5.2@sha256:ca2ef662b4070eb619fe64497c90eda0d90baf23c86339f252eabc071b0cc4b0
+  image: docker.io/iokaio/munarium-matrix:1.5.3@sha256:87f90cd6e427bc3fa136209ec796925295df48925a57d2cae09c27d7bdb93c2a
   depends_on:
     matrix-db: {condition: service_healthy}
     source-db: {condition: service_healthy}
@@ -115,7 +115,7 @@ matrix:
     MUNARIUM_MATRIX_DATABASE_URL: postgres://matrix_owner:${DEMO_MATRIX_OWNER_PASSWORD}@matrix-db:5432/matrix
     MUNARIUM_MATRIX_AUTH_MODE: static
     MUNARIUM_MATRIX_STATIC_TOKENS: ${DEMO_MATRIX_RW}:slices:rw,${DEMO_MATRIX_MGMT}:slices:mgmt
-    MUNARIUM_MATRIX_TARGET_SERVER_VERSION: '1.5.2'
+    MUNARIUM_MATRIX_TARGET_SERVER_VERSION: '1.5.3'
     MUNARIUM_MATRIX_SERVER_URL: http://server:8080
     MUNARIUM_MATRIX_SERVER_TOKEN_REF: env:DEMO_SERVER_RW
     DEMO_SERVER_RW: ${DEMO_SERVER_RW}
@@ -146,7 +146,7 @@ The CPU Lens image contains its models and needs no provider account or key.
 
 ```yaml
 lens:
-  image: docker.io/iokaio/munarium-lens:1.5.2@sha256:976e32d7831070398719bf503df9162db145e490284eea9eac7640ceca3971e3
+  image: docker.io/iokaio/munarium-lens:1.5.3@sha256:b12cdc96cc9b84c29cc1fcf6a4b38b3b12295ad75037023484250e232a2382be
   environment:
     LENS_HOST: 0.0.0.0
     LENS_ALLOW_UNAUTHENTICATED_NON_LOOPBACK: '1'
@@ -187,20 +187,20 @@ The Lens search demo then follows this sequence:
 6. Roll back and confirm that the original hash results are served again.
 
 See the [Lens search walkthrough](../demos/lens-semantic-search/README.md) and
-[Server's Lens guide](https://github.com/iokaio/munarium/blob/v1.5.2/server/docs/guides/lens.md).
+[Server's Lens guide](https://github.com/iokaio/munarium/blob/3518883efcede1edb07bdf4dbf94db9618cfad03/server/docs/guides/lens.md).
 
 ## Clients
 
 | Language | Server client | Matrix client |
 |---|---|---|
-| Python | PyPI `munarium-client==1.5.2` | PyPI `munarium-matrix==1.5.2` |
-| C# | NuGet `Ioka.Munarium.Client` 1.5.2 | NuGet `Ioka.Munarium.Matrix.Client` 1.5.2 |
-| Rust | crates.io `munarium-client` 1.5.2, `rest` feature | Git dependency on the public Matrix client release commit |
-| Java | Built from the public Server 1.5.2 release source | Not used by a demo |
+| Python | PyPI `munarium-client==1.5.3` | PyPI `munarium-matrix==1.5.3` |
+| C# | NuGet `Ioka.Munarium.Client` 1.5.3 | NuGet `Ioka.Munarium.Matrix.Client` 1.5.3 |
+| Rust | crates.io `munarium-client` 1.5.3, `rest` feature | Git dependency on the public Matrix client release commit |
+| Java | Built from the public Server 1.5.3 release source | Not used by a demo |
 
 The two newer demos install these published packages. The thirteen original
 demos build the Server clients from the public release commit
-`1d21c9a9f8583de82ada355447960363a393ae53`. Read the demo's lockfile for the
+`3518883efcede1edb07bdf4dbf94db9618cfad03`. Read the demo's lockfile for the
 exact pin before adding a dependency.
 
 ## Practices to keep

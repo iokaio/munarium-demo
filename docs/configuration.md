@@ -30,7 +30,7 @@ explicit `Environment.GetEnvironmentVariable` aliases used in code still win.
 | `DEMO_TRUSTED_PROXIES` | Comma-separated ingress IP addresses permitted to supply forwarding headers |
 | `OperatorConsole__Enabled` | Optional Server/Matrix console proxy; false by default and requires operator authentication |
 | `OperatorConsole__VisitorAccess` | `true` lets any admitted visitor read the Server console passthrough at `/admin/console` without the operator session; false by default, requires `OperatorConsole__Enabled`, and does not apply to the Matrix console |
-| `MUNARIUM_IMAGE` | Root web Compose and restore-drill image override; fallback is the signed 1.4.0 digest. Additional demo stacks have separate literal pins. See [1.4.0 compatibility](releases/server-1.4.0.md). |
+| `MUNARIUM_IMAGE` | Root web Compose and restore-drill image override; fallback is the signed 1.5.3 digest. Additional demo stacks have separate literal pins. See [1.5.3 compatibility](releases/server-1.5.3.md). |
 | `DEMO_HOST_PORT`, `SERVER_HOST_PORT` | Compose host ports; default 5310 and 8080, bound to loopback |
 | `DEMO_OLLAMA_MODE` | `direct` for local Ollama; otherwise authenticated readiness gateway |
 | `DEMO_OLLAMA_URL`, `DEMO_OLLAMA_KEY` | Backend-only model readiness endpoint; key is required in gateway mode and not sent in direct mode |
@@ -51,7 +51,7 @@ Server work may still finish after a timeout; avoid immediately resubmitting it.
 Citation and quote badges describe the checks performed, not factual correctness.
 
 The bundled OpenRouter configuration explicitly disables reasoning for
-`deepseek/deepseek-v4-flash`. This requires Server 1.4.0. Reapply provider settings
+`deepseek/deepseek-v4-flash`. This requires Server 1.4.0 or later. Reapply provider settings
 after upgrading every Server replica, preserving operator credentials, budgets
 and routing; updating the web app alone does not change deployed configurations.
 

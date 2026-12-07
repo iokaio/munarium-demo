@@ -15,8 +15,8 @@ idna==3.21
 iniconfig==2.3.1
 jmespath==1.1.0
 librt==0.17.0
-munarium-client==1.5.2
-munarium-matrix==1.5.2
+munarium-client==1.5.3
+munarium-matrix==1.5.3
 mypy==2.4.1
 mypy_extensions==1.2.0
 packaging==26.4

@@ -64,8 +64,8 @@ sealed class Demo(ServerApiClient api, ServerApiClient control, CancellationToke
                 await Task.Delay(1000, ct);
                 continue;
             }
-            Require((await api.VersionInfoAsync(ct: ct)).Json().GetProperty("version").GetString() == "1.5.2",
-                "Expected Server 1.5.2");
+            Require((await api.VersionInfoAsync(ct: ct)).Json().GetProperty("version").GetString() == "1.5.3",
+                "Expected Server 1.5.3");
             return;
         }
         throw new TimeoutException("Server readiness timed out");

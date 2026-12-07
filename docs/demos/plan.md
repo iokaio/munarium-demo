@@ -19,10 +19,10 @@ Every proposal must generate its own synthetic testing documents and data and ru
 Updated on 2026-09-10 against the local `munarium-demo` checkout and `munarium` commit `bb6e92a72a3944cff4d4bf0c1b470afcf3f4dfb3`, which includes the merged Server 1.1.1 client alignment from PR #23.
 
 This plan's SDK capability statements and qualification targets describe that
-historical pinned checkout. All thirteen applications now pin Server 1.5.2
-and the 1.5.2 release source for the official Server clients. Inventory also
-pins Matrix 1.5.2 and its Python client source. See the
-[1.5.2 compatibility record](../releases/server-1.5.2.md) for image identities
+historical pinned checkout. All thirteen applications now pin Server 1.5.3
+and the 1.5.3 release source for the official Server clients. Inventory also
+pins Matrix 1.5.3 and its Python client source. See the
+[1.5.3 compatibility record](../releases/server-1.5.3.md) for image identities
 and local validation.
 
 The demo's [architecture](../architecture.md), [configuration](../configuration.md), [runbook guide](../guides/runbooks.md), [customization guide](../guides/customize-demo.md), and [development guide](../guides/development.md) establish useful integration lessons. Code reviewed includes [MunariumClient.cs](../../src/Demo.Web/Services/MunariumClient.cs), [TokenCache.cs](../../src/Demo.Web/Services/TokenCache.cs), [ConversationCondenser.cs](../../src/Demo.Web/Services/ConversationCondenser.cs), [Program.cs](../../src/Demo.Web/Program.cs), and the generic corpus loader control flow. The important lessons to carry forward are:

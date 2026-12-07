@@ -30,8 +30,8 @@ def ready() -> None:
         try:
             with client("invoice-rw", "bootstrap") as ops:
                 version = ops.server_version()
-                if (version.name, version.version) != ("munarium-server", "1.5.2"):
-                    raise ValueError("This demo requires Munarium Server 1.5.2")
+                if (version.name, version.version) != ("munarium-server", "1.5.3"):
+                    raise ValueError("This demo requires Munarium Server 1.5.3")
                 return
         except ValueError:
             raise
@@ -67,13 +67,13 @@ def bootstrap(
     else:
         spec["credentialRef"] = {"env": provider.upper() + "_API_KEY"}
     report: dict[str, Any] = {
-        "server_version": "1.5.2",
+        "server_version": "1.5.3",
         "fixture_manifest": manifest,
         "provider": provider,
         "model": model,
         "provider_budgets": spec["budgets"],
         "namespace": namespace,
-        "client_revision": "1d21c9a9f8583de82ada355447960363a393ae53",
+        "client_revision": "3518883efcede1edb07bdf4dbf94db9618cfad03",
         "runs": {},
         "runbooks": {},
     }
@@ -132,7 +132,7 @@ def bootstrap(
         grant = issuer.tokens.mint(
             uid="invoice-reviewer",
             scopes=["query"],
-            # Server 1.5.2 checks the metadata name; sessions still pin name@version.
+            # Server 1.5.3 checks the metadata name; sessions still pin name@version.
             runbook_refs=[ref.rsplit("@", 1)[0] for ref in report["runbooks"].values()],
             ttl_secs=3600,
         )

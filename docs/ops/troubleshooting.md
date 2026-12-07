@@ -19,9 +19,9 @@
 | `verify` fails after loading only support | Use `setup.py verify --corpus support`; the default checks all six corpora |
 | Verification rejects `history`, `dd` or `fin` | `verify_demo.py` uses browser IDs `revolution`, `dataroom`, `advisory`; setup uses manifest IDs |
 | A setting in `.env` has no effect on the web app | Add it to the container's `environment:` configuration; Compose does not forward arbitrary `.env` entries |
-| Server or restore drill rejects a newer migration | Use the image matching the database schema. The drill defaults to 1.3.0 unless `MUNARIUM_IMAGE` is set; a downgrade requires the release-specific restore and authority reconciliation procedure |
+| Server or restore drill rejects a newer migration | Use the image matching the database schema. The drill defaults to 1.5.3 unless `MUNARIUM_IMAGE` is set. A downgrade requires the release-specific restore and authority reconciliation procedure. |
 | No vocabulary/governance editor after upgrading Server | The web adapter still uses `/v1` sessions; the new Server APIs need a separate authorized integration |
-| Collection-query or publication route is unavailable | Verify `/version` is 1.3.0; all demo defaults pin 1.3.0, but an existing image override or running container can retain an older version |
+| Collection-query or publication route is unavailable | Check that `/version` reports 1.5.3. Check the image override and the running container if it reports a different version. |
 
 Use the [1.3.0 upgrade and acceptance guide](../releases/server-1.3.0.md)
 for the exact image, API requirements and restore procedure.

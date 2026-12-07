@@ -23,7 +23,7 @@ services:
       timeout: 2s
       retries: 30
   server:
-    image: iokaio/munarium:1.5.2@sha256:c5317d55023832ef09816f7aa5fd5ed3ddbac007fc3f268be86cf7fbdcb37f89
+    image: iokaio/munarium:1.5.3@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb
     depends_on:
       postgres: {condition: service_healthy}
     environment:
@@ -57,7 +57,7 @@ services:
       timeout: 2s
       retries: 30
   matrix:
-    image: iokaio/munarium-matrix:1.5.2@sha256:ca2ef662b4070eb619fe64497c90eda0d90baf23c86339f252eabc071b0cc4b0
+    image: iokaio/munarium-matrix:1.5.3@sha256:87f90cd6e427bc3fa136209ec796925295df48925a57d2cae09c27d7bdb93c2a
     depends_on:
       server-ready: {condition: service_completed_successfully}
       matrix-db: {condition: service_healthy}
@@ -70,7 +70,7 @@ services:
       MUNARIUM_MATRIX_SERVER_URL: http://server:8080
       MUNARIUM_MATRIX_SERVER_TOKEN_REF: env:MATRIX_SEAL_TOKEN
       MATRIX_SEAL_TOKEN: inventory-rw
-      MUNARIUM_MATRIX_TARGET_SERVER_VERSION: '1.5.2'
+      MUNARIUM_MATRIX_TARGET_SERVER_VERSION: '1.5.3'
       MUNARIUM_MATRIX_SECRET_INVENTORY_READER: postgres://stock_reader:stock-reader-local-only@inventory-db:5432/inventory
   server-ready:
     <<: *runner

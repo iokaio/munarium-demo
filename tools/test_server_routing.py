@@ -34,7 +34,7 @@ test_stream_exposes_actual_models = _sdk.test_stream_exposes_actual_models
 def routing() -> Iterator[dict[str, str]]:
     with MunariumClient.rest(ClientOptions(REST, token=TOKEN, uid="qualification")) as ops:
         version = ops.server_version()
-        assert (version.name, version.version) == ("munarium-server", "1.5.2")
+        assert (version.name, version.version) == ("munarium-server", "1.5.3")
         prefix = "client152-" + uuid4().hex[:12]
         names = {
             key: prefix + "-" + key for key in ("baseline", "selected", "shape", "docs", "runbook")

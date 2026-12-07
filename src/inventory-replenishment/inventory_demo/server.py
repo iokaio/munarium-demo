@@ -31,8 +31,8 @@ def ready_server():
     while True:
         try:
             with client("inventory-rw", "bootstrap") as api:
-                if api.server_version().version != "1.5.2":
-                    raise ValueError("Expected Server 1.5.2")
+                if api.server_version().version != "1.5.3":
+                    raise ValueError("Expected Server 1.5.3")
                 return
         except MunariumError:
             if time.monotonic() > deadline:
@@ -45,8 +45,8 @@ def ready():
     while True:
         try:
             with client("inventory-rw", "bootstrap") as api, matrix() as mx:
-                if api.server_version().version != "1.5.2":
-                    raise ValueError("Expected Server 1.5.2")
+                if api.server_version().version != "1.5.3":
+                    raise ValueError("Expected Server 1.5.3")
                 if not mx.version().lockstep_ok:
                     raise ValueError("Matrix must report exact Server compatibility")
                 return

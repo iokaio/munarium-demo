@@ -42,7 +42,7 @@ async fn wait_for_server(api: &ServerApiClient) -> Result<()> {
     for _ in 0..90 {
         if api.readyz(ApiRequest::default()).await.is_ok() {
             let version: Value = api.version_info(ApiRequest::default()).await?.json()?;
-            ensure!(version["version"] == "1.5.2", "Expected Server 1.5.2");
+            ensure!(version["version"] == "1.5.3", "Expected Server 1.5.3");
             return Ok(());
         }
         sleep(TICK).await;

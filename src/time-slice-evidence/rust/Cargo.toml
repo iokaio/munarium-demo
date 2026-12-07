@@ -9,8 +9,8 @@ publish = false
 
 [dependencies]
 anyhow = "1"
-munarium-client = { version = "=1.5.2", default-features = false, features = ["rest"] }
-munarium-matrix-client = { git = "https://github.com/iokaio/munarium-matrix.git", rev = "8e6d43dd9e409c3ff4b3762d51c3b94499278fdb" }
+munarium-client = { version = "=1.5.3", default-features = false, features = ["rest"] }
+munarium-matrix-client = { git = "https://github.com/iokaio/munarium-matrix.git", rev = "a4ed51261e9fda6245c63afc926c819c59aefb8f" }
 regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

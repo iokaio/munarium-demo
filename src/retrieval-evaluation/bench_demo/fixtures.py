@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 from uuid import uuid4
 
-REVISION = "1d21c9a9f8583de82ada355447960363a393ae53"
+REVISION = "3518883efcede1edb07bdf4dbf94db9618cfad03"
 SETTINGS = {
     "baseline": {"top_k": 1, "candidate_n": 20, "context_chars": 12000},
     "topk": {"top_k": 4, "candidate_n": 20, "context_chars": 12000},

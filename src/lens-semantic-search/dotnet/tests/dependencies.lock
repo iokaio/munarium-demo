@@ -66,8 +66,8 @@
       },
       "Ioka.Munarium.Client": {
         "type": "Transitive",
-        "resolved": "1.5.2",
-        "contentHash": "4DKzMKSkHl9iOAByFUToKqOV0MIT4XFYb1yDdSXNiFtEyX92yGtB4IP7MZ7enIy8HiP2Y7Uwb1/eRzwiwdaKWQ==",
+        "resolved": "1.5.3",
+        "contentHash": "DdNNiGYsC+N+Q+FqGSuZlpAbV+lVKpKls08yMtneQtBtwzbWSFPiEEDvNtSYDEJWnTuaUf25aQUPeyOokPV7Kg==",
         "dependencies": {
           "Google.Api.CommonProtos": "2.16.0",
           "Google.Protobuf": "3.28.3",
@@ -146,7 +146,7 @@
       "lensdemo": {
         "type": "Project",
         "dependencies": {
-          "Ioka.Munarium.Client": "[1.5.2, 1.5.2]"
+          "Ioka.Munarium.Client": "[1.5.3, 1.5.3]"
         }
       }
     }

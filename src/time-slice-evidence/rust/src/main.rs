@@ -456,9 +456,9 @@ async fn main() -> Result<()> {
             match matrix.version().await {
                 Ok(version) if version.server_compatibility.as_deref() == Some("exact") => {
                     ensure!(
-                        version.version == "1.5.2"
-                            && version.server_version.as_deref() == Some("1.5.2"),
-                        "Expected Matrix and Server 1.5.2"
+                        version.version == "1.5.3"
+                            && version.server_version.as_deref() == Some("1.5.3"),
+                        "Expected Matrix and Server 1.5.3"
                     );
                     return Ok(());
                 }

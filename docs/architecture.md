@@ -15,10 +15,9 @@ Razor pages render the six workspaces. JavaScript calls the demo's `/api/` endpo
 
 Raw documents and indexes live in PostgreSQL in the supplied Compose deployment. YAML runbooks define collection bindings, retrieval, query expansion, model policy, and index/cutover steps. The loader verifies bundled documents, uploads them, and drives only its own recorded indexing runs.
 
-The application uses its own HTTP client in `src/Demo.Web/Services/MunariumClient.cs`;
-it does not depend on a published Munarium SDK package. The root Compose stack
-pins Server 1.4.0, including Haiku 5.5 compatibility. Server 1.1.1 and later supply the model-routing behavior this
-demo expects. Both search and chat use `/v1` runbook sessions; search submits
+The root Compose stack pins Server 1.5.3. The web app uses the public
+`Ioka.Munarium.Client` 1.5.3 SDK for Server probes and a web adapter for
+scoped sessions, streamed events and operator reports. Both search and chat use `/v1` runbook sessions; search submits
 `complete:false`, while chat may stream a completing turn over REST.
 Matrix is not part of the local Compose stack.
 
@@ -28,7 +27,7 @@ one-second timeout, on each page render. Only a validated Server version is show
 an unavailable or malformed response displays “Munarium Server · version unavailable”.
 This identifies the responding Server, not the web build or configured image pin.
 
-Server 1.4.0 preserves that API. Its collection query,
+Server's collection query,
 publication governance and original-file authorization operations are separate
 interfaces that this web adapter does not call. Installing the image does not
 add those workflows or a vocabulary editor to the UI. Session retrieval on
@@ -36,9 +35,9 @@ Server 1.2 can apply collection vocabulary while retaining runbook model policy.
 See [the 1.4.0 web integration guide](releases/server-1.4.0.md).
 
 The thirteen additional applications have separate Compose files and SDK builds:
-they pin Server 1.5.2 and the official clients from the public release source.
-The inventory example also uses the Matrix 1.5.2 image and its official Python
-client. See the [additional-demo compatibility record](releases/server-1.5.2.md).
+they pin Server 1.5.3 and the official clients from the public release source.
+The inventory example also uses the Matrix 1.5.3 image and its official Python
+client. See the [compatibility record](releases/server-1.5.3.md).
 
 The web app stores visitor emails, code hashes, blocking and allowance records in SQLite. Turn counters and some revocation state remain in memory. Operate a single web replica. Matrix is an optional integration, and is not needed for any bundled corpus.
 
