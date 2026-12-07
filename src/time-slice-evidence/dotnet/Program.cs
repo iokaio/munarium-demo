@@ -39,7 +39,7 @@ catch (MatrixException exception)
 }
 catch (Exception exception) when (exception is InvalidOperationException or JsonException
     or HttpRequestException or NpgsqlException or AmazonServiceException or IOException
-    or OperationCanceledException)
+    or OperationCanceledException or MunariumException)
 {
     Console.Error.WriteLine(exception.Message);
     return 1;

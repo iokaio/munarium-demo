@@ -23,6 +23,10 @@ DynamoDB Local's network namespace and uses `http://127.0.0.1:8000/` for
 PartiQL. Server and Matrix gRPC listeners are disabled. Their backing databases
 are accessible inside Compose only.
 
+Wait for Matrix `GET /healthz` to return `{"ok":true}` before applying assets.
+Compose can report the Matrix container running while its REST listener is
+still starting.
+
 The wrappers generate a project-only `.env` under the ignored
 `.local/time-slice-evidence/<project>/`. Load it without printing it. Its local
 credentials are `DEMO_SERVER_RW`, `DEMO_SERVER_MGMT`, `DEMO_MATRIX_RW`,
@@ -48,8 +52,8 @@ Keep credentials out of command output, URLs, tracked files and reports.
    `workshop-policies`. Verify `handling.md` and `retired.md`. Replace
    `handling.md` with the updated fixture, add `dispatch.md` and remove
    `retired.md`. Drive a complete second scan and verify the new source bytes
-   and the deletion denial. Apply the scoped deletion in Server and acknowledge it
-   in Matrix so later retrieval cannot cite the retired policy.
+   and the deletion denial. Apply the scoped deletion in Server, verify that
+   the retired source returns HTTP 410, then acknowledge the denial in Matrix.
 2. Apply the PostgreSQL source, `workshop-joined`, `workshop-orders` and
    `production-slices` assets. The initial SQL is loaded during database init.
    Publish `2026-09-30`, apply `fixtures/postgres/second.sql`, then publish
