@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 services:
   postgres:
-    image: pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+    image: pgvector/pgvector:pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b
     environment:
       POSTGRES_USER: lens_demo
       POSTGRES_PASSWORD: lens-demo-local-only
@@ -18,6 +18,7 @@ services:
   lens:
     image: docker.io/iokaio/munarium-lens:1.5.2@sha256:976e32d7831070398719bf503df9162db145e490284eea9eac7640ceca3971e3
     environment:
+      # Server reaches Lens across the private Compose network; no port is published.
       LENS_HOST: 0.0.0.0
       LENS_PORT: '8081'
       LENS_ALLOW_UNAUTHENTICATED_NON_LOOPBACK: '1'

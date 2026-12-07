@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [ValidateSet('up','test','down','clean')][string]$Action = 'test',
-    [ValidatePattern('^demo-b-[a-z0-9-]+$')][string]$Project = 'demo-b-lens'
+    [ValidatePattern('^demo-[bd]-[a-z0-9-]+$')][string]$Project = 'demo-b-lens',
+    [ValidateSet('all','python','dotnet','rust')][string]$Language = 'all'
 )
 $ErrorActionPreference = 'Stop'
 if ((& docker context inspect --format '{{.Endpoints.docker.Host}}') -notmatch '^(npipe|unix)://' -or $LASTEXITCODE -ne 0) {
@@ -26,12 +27,12 @@ try {
         }
         if ($LASTEXITCODE -ne 0) { throw 'Compose shutdown failed' }
         if ($Action -eq 'clean') {
-            foreach ($language in $languages) {
-                $image = "$Project-$language"
+            foreach ($runner in $languages) {
+                $image = "$Project-$runner"
                 $present = & docker image ls --quiet --filter "reference=${image}:latest"
                 if ($LASTEXITCODE -ne 0) { throw "Could not check runner image $image" }
                 if ($present) {
-                    & docker image rm $image
+                    & docker image rm --no-prune $image
                     if ($LASTEXITCODE -ne 0) { throw "Could not remove runner image $image" }
                 }
             }
@@ -46,6 +47,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Compose startup failed' }
         return
     }
+    if ($Language -ne 'all') { $languages = @($Language.ToLowerInvariant()) }
 
     $run = [guid]::NewGuid().ToString('N')
     $report = "../../artifacts/lens-semantic-search/test/$run"
@@ -60,40 +62,43 @@ try {
             dotnet = 'trap "dotnet build-server shutdown" EXIT; dotnet format tests/LensDemo.Tests.csproj --verify-no-changes --no-restore && dotnet test tests/LensDemo.Tests.csproj -c Release --no-build --no-restore -nodeReuse:false -p:UseSharedCompilation=false'
             rust = 'cargo fmt --check && cargo clippy --offline --locked --all-targets -- -D warnings && cargo test --offline --locked'
         }
-        foreach ($language in $languages) {
-            & docker @compose run --rm --no-deps -T --entrypoint sh $language -ec $gates[$language]
-            if ($LASTEXITCODE -ne 0) { throw "$language checks failed" }
+        foreach ($runner in $languages) {
+            & docker @compose run --rm --no-deps -T --entrypoint sh $runner -ec $gates[$runner]
+            if ($LASTEXITCODE -ne 0) { throw "$runner checks failed" }
         }
         & docker @compose up -d server
         if ($LASTEXITCODE -ne 0) { throw 'Compose startup failed' }
-        foreach ($language in $languages) {
-            Write-Output $language
-            & docker @compose run --rm --no-deps -T $language > "$report/$language.json" 2> "$report/$language.log"
+        foreach ($runner in $languages) {
+            Write-Output $runner
+            & docker @compose run --rm --no-deps -T $runner > "$report/$runner.json" 2> "$report/$runner.log"
             $exitCode = $LASTEXITCODE
-            $runLog = Get-Content "$report/$language.log"
+            $runLog = Get-Content "$report/$runner.log"
             $runLog | Write-Output
-            if ($exitCode -ne 0) { throw "$language workflow failed" }
-            $collection = ($runLog | Select-String '^Collection (support-[a-f0-9]{12})$').Matches.Groups[1].Value
-            if (-not $collection) { throw "Missing collection name for $language" }
+            if ($exitCode -ne 0) { throw "$runner workflow failed" }
+            $collectionLines = @($runLog | Select-String -CaseSensitive '^Collection (support-[a-f0-9]{12})$')
+            if ($collectionLines.Count -ne 1) { throw "Expected one collection name for $runner" }
+            $collection = $collectionLines[0].Matches[0].Groups[1].Value
             $compared = $false
             for ($attempt = 0; $attempt -lt 10; $attempt++) {
                 $shadow = & docker @compose exec -T postgres psql -X -At -U lens_demo -d lens_demo -v ON_ERROR_STOP=1 -v "collection=$collection" -f /shadow.sql
                 if ($LASTEXITCODE -ne 0) { throw 'Could not read shadow comparisons' }
-                $shadow | Set-Content "$report/$language-shadow.tsv"
+                $shadow | Set-Content "$report/$runner-shadow.tsv"
                 if (@($shadow -match '^semantic_index\|compared\|').Count -eq 2 -and @($shadow -match '^rerank\|compared\|').Count -eq 2) {
                     $compared = $true
                     break
                 }
                 Start-Sleep -Seconds 1
             }
-            if (-not $compared) { throw "Missing successful shadow comparisons for $language" }
-            Get-Content -Raw "$report/$language.json" | & docker @compose run --rm --no-deps -T "score-$language" > "$report/$language-table.txt"
-            if ($LASTEXITCODE -ne 0) { throw "$language scoring failed" }
-            Get-Content "$report/$language-table.txt"
+            if (-not $compared) { throw "Missing successful shadow comparisons for $runner" }
+            Get-Content -Raw "$report/$runner.json" | & docker @compose run --rm --no-deps -T "score-$runner" > "$report/$runner-table.txt"
+            if ($LASTEXITCODE -ne 0) { throw "$runner scoring failed" }
+            Get-Content "$report/$runner-table.txt"
         }
-        $expected = Get-Content -Raw "$report/python-table.txt"
-        foreach ($language in @('dotnet', 'rust')) {
-            if ((Get-Content -Raw "$report/$language-table.txt") -cne $expected) { throw "$language ranking table differs" }
+        if ($Language -eq 'all') {
+            $expected = Get-Content -Raw "$report/python-table.txt"
+            foreach ($runner in @('dotnet', 'rust')) {
+                if ((Get-Content -Raw "$report/$runner-table.txt") -cne $expected) { throw "$runner ranking table differs" }
+            }
         }
     }
     finally {

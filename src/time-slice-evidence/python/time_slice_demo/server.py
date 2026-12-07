@@ -40,7 +40,7 @@ def wait_for_run_state(
 
 
 def read_evidence(
-    server: ServerApiClient, pointer: EvidencePointer
+    server: ServerApiClient, pointer: EvidencePointer, columns: tuple[str, ...]
 ) -> list[dict[str, object]]:
     request_path = {"evidence_id": pointer.evidence_id}
     manifest = response_object(server.get_manifest(ApiRequest(path=request_path)))
@@ -54,6 +54,8 @@ def read_evidence(
         )
 
     completeness = manifest["completeness"]
+    if tuple(column["name"] for column in manifest["schema"]["columns"]) != columns:
+        raise ValueError(f"Unexpected evidence columns for {pointer.evidence_id}")
     if completeness["truncated"] or completeness.get("rows_excluded"):
         raise ValueError(f"Incomplete manifest for {pointer.evidence_id}")
     rows: list[dict[str, object]] = []
@@ -77,6 +79,8 @@ def read_evidence(
         ):
             raise ValueError(f"Incomplete evidence page for {pointer.evidence_id}")
         rows.extend(batch)
+        if any(row.keys() != set(columns) for row in batch):
+            raise ValueError(f"Unexpected row columns for {pointer.evidence_id}")
         has_more = len(rows) < total
         if page["has_more"] is not has_more:
             raise ValueError(f"Invalid evidence pagination for {pointer.evidence_id}")

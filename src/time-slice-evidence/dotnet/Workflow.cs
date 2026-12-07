@@ -90,12 +90,12 @@ internal sealed partial class Workflow(
         await RefusalAsync("unbounded-join", HistoryRequired);
         Console.Error.WriteLine("Building the hash index and resolving sealed evidence.");
         await BuildHashIndexAsync();
-        var hash = await VerifySearchAsync(handling, dispatch, retired);
+        var hash = await VerifySearchAsync(handling, dispatch);
         await ApplySqlAsync("changed");
         await RefusalAsync(Production, SliceChanged);
         Console.Error.WriteLine("Enrolling Lens CPU and checking semantic citations.");
         await EnrollLensAsync();
-        var lens = await VerifySearchAsync(handling, dispatch, retired, hash);
+        var lens = await VerifySearchAsync(handling, dispatch, hash);
         Check(hash.ByEvidence.OrderBy(x => x.Key).SequenceEqual(lens.ByEvidence.OrderBy(x => x.Key)),
             "Hash and Lens searches cited different sealed evidence.");
         return
@@ -190,13 +190,20 @@ internal sealed partial class Workflow(
 
     private async Task RefusalAsync(string document, string code)
     {
+        var before = await ReadSeptemberAsync();
+        var expectedPath = code == SliceChanged ? SlicePath(document, September) : null;
+        CheckPublication(before);
         JobAccepted job;
         try
         {
             job = await matrix.RunQueryDocumentAsync(document, September);
         }
-        catch (MatrixException exception) when (exception.Code == code && code == HistoryRequired)
+        catch (MatrixException exception) when (exception.Code == code)
         {
+            var after = await ReadSeptemberAsync();
+            CheckPublication(after);
+            Check(before?.JobId == after?.JobId && before?.State == after?.State,
+                $"Synchronous refusal of {document} changed its latest job.");
             return;
         }
         await WaitAsync($"refusal of {document}", async () =>
@@ -207,13 +214,20 @@ internal sealed partial class Workflow(
                 return false;
             }
             Check(refusal.Code == code, $"Expected {code} for {document}, received {refusal.Code}.");
-            if (code == SliceChanged)
-            {
-                Check(status.Published && status.Path == SlicePath(document, September),
-                    "Changed slice lost its original publication.");
-            }
+            CheckPublication(status);
             return true;
         });
+
+        async Task<QueryDocumentSlice?> ReadSeptemberAsync() =>
+            (await matrix.QueryDocumentSlicesAsync(document)).SingleOrDefault(slice => slice.Slice == September);
+
+        void CheckPublication(QueryDocumentSlice? status)
+        {
+            Check(expectedPath is null
+                ? status?.Published != true && status?.Path is null
+                : status?.Published == true && status.Path == expectedPath,
+                $"Unexpected publication after checking refusal of {document}.");
+        }
     }
 
     private async Task<QueryDocumentSlice?> SliceStatusAsync(string document, DateOnly date, JobAccepted job)

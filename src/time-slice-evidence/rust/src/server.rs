@@ -276,6 +276,7 @@ struct EvidencePage {
 pub async fn read_evidence(
     server: &ServerApiClient,
     pointer: &EvidencePointer,
+    columns: &[&str],
 ) -> Result<Vec<Value>> {
     let request = ApiRequest::default().with_path("evidence_id", &pointer.evidence_id);
     let manifest: Value = server.get_manifest(request.clone()).await?.json()?;
@@ -284,6 +285,17 @@ pub async fn read_evidence(
             && manifest["tenant"] == "slices"
             && manifest["logical_result_hash"] == pointer.logical_result_hash,
         "Manifest hash differs from document for {}",
+        pointer.evidence_id
+    );
+    let declared = manifest["schema"]["columns"]
+        .as_array()
+        .context("Missing evidence schema")?;
+    ensure!(
+        declared
+            .iter()
+            .map(|column| column["name"].as_str())
+            .eq(columns.iter().copied().map(Some)),
+        "Unexpected evidence columns for {}",
         pointer.evidence_id
     );
     let completeness = &manifest["completeness"];
@@ -311,6 +323,14 @@ pub async fn read_evidence(
                 && page.total == Some(total)
                 && page.rows.len() == (total - rows.len()).min(1),
             "Incomplete evidence page for {}",
+            pointer.evidence_id
+        );
+        ensure!(
+            page.rows.iter().all(|row| row
+                .as_object()
+                .is_some_and(|row| row.len() == columns.len()
+                    && columns.iter().all(|column| row.contains_key(*column)))),
+            "Unexpected row columns for {}",
             pointer.evidence_id
         );
         rows.extend(page.rows);

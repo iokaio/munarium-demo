@@ -59,7 +59,7 @@ def test_dotnet(state: Path, settings: dict[str, str], compose: tuple[str, ...])
     reports.mkdir(parents=True, exist_ok=True)
     try:
         for args in (
-            ("restore", tests, *build_switches),
+            ("restore", tests, "--locked-mode", *build_switches),
             ("build", tests, "-c", "Release", "--no-restore", "-warnaserror", *build_switches),
             ("test", tests, "-c", "Release", "--no-build", *build_switches),
         ):
@@ -84,10 +84,12 @@ def main() -> None:
     parser.add_argument("project")
     parser.add_argument("base_port", type=int)
     args = parser.parse_args()
-    if not re.fullmatch(r"demo-c-[a-z0-9-]+", args.project):
-        parser.error("Use a unique demo-c- project name.")
-    if not 18300 <= args.base_port <= 18395:
-        parser.error("Choose a base port from 18300 through 18395.")
+    project = re.fullmatch(r"demo-([cd])-[a-z0-9-]+", args.project)
+    if project is None:
+        parser.error("Use a unique demo-c- or demo-d- project name.")
+    first_port = {"c": 18300, "d": 18400}[project[1]]
+    if not first_port <= args.base_port <= first_port + 100 - len(PORTS):
+        parser.error(f"Choose a base port from {first_port} through {first_port + 95}.")
     endpoint = run("docker", "context", "inspect", "--format",
                    "{{.Endpoints.docker.Host}}", capture=True)
     if not endpoint.startswith(("npipe://", "unix://")):

@@ -91,7 +91,7 @@ tested at the time it was written.
 - [Compatibility: versions in this checkout](releases/README.md)
 - [Server 1.5.2 additional-demo compatibility](releases/server-1.5.2.md)
 - [Web integration with Server 1.4.0](releases/server-1.4.0.md)
-- [Server 1.3.0 demo upgrade and validation](releases/server-1.3.0.md)
+- [Historical Server 1.3.0 demo upgrade and validation](releases/server-1.3.0.md)
 - [Server 1.2.1 release and demo integration](releases/server-1.2.1.md)
 - [Server 1.2.1 candidate transition record](releases/server-1.2.1-candidate.md)
 - [Server 1.2 upgrade](releases/server-1.2.md)

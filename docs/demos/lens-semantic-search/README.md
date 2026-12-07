@@ -29,12 +29,16 @@ sh src/lens-semantic-search/local.sh test demo-b-lens
 | `up` | Starts PostgreSQL, Server and Lens for the selected project. |
 | `test` | Builds the runners, runs their check suites, exercises all three workflows, then removes the containers and network. |
 | `down` | Removes the project's containers and network. The database and index artifacts remain available. |
-| `clean` | Also removes the project's database, index artifacts and three runner images. Reports remain on disk. |
+| `clean` | Resets the project's volumes and removes its runner images. Reports remain on disk. |
 
 Use a new project name for concurrent invocations. Each language creates its own
 collection. The test writes each language's ordered evidence, shadow receipts
 and rank table to the run directory it prints under
 `artifacts/lens-semantic-search/test/`. Failed runs retain logs in that directory.
+Use `clean` between runs to start with empty volumes when reusing a project
+name. For a focused test, pass `-Language python` to PowerShell or add
+`python` after the project name in the POSIX command. The default tests
+all three languages and compares their rank tables.
 
 ## Follow the index changes
 
@@ -95,4 +99,6 @@ two rerank shadow comparisons per client, and restored every ordered hash result
 
 Fixture provenance and size are recorded in the
 [fixture profile](../../../src/lens-semantic-search/fixture-profiles.yaml).
+The profile's SHA-256 values are informational checksums for manual comparison
+with the baseline fixture bytes.
 The source, questions and key are original fictional Apache-2.0 text.

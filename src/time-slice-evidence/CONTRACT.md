@@ -6,9 +6,9 @@ the fictional Juniper Workshop. Each app exits nonzero on a failed assertion.
 
 ## Local stack
 
-Use a unique `demo-c-*` project for the shared wrappers. Default host endpoints
-bind to loopback. A base port from 18300 through 18395 assigns the five consecutive
-ports below. Use a different base for concurrent runs.
+Use a unique project and five consecutive loopback ports. Use a base port from
+18300 through 18395 for `demo-c-*`, or 18400 through 18495 for `demo-d-*`.
+Use a different base for concurrent runs.
 
 | Service | Host default | Inside Compose | Port variable |
 | --- | --- | --- | --- |
@@ -58,8 +58,10 @@ Keep credentials out of command output, URLs, tracked files and reports.
    `production-slices` assets. The initial SQL is loaded during database init.
    Publish `2026-09-30`, apply `fixtures/postgres/second.sql`, then publish
    `2026-10-31`. The `stations` and `orders` sections must resolve to separate
-   evidence for each slice. Expect order 101 with 12 units in September and
-   orders 101 and 102 with 12 and 7 units in October.
+   evidence for each slice. Order 102 has a September effective date and an
+   October commissioning date for its station. It appears in September's
+   orders and first appears in October's stations. Order 103 is staged for
+   October and appears in both October sections.
 3. Create DynamoDB table `WorkshopStock` with string partition key `id` and
    numeric sort key `revision`. Load `fixtures/dynamo/initial.csv`, ignoring its
    SPDX comment. Apply the DynamoDB source, `workshop-stock` and `stock-slices`.
@@ -67,11 +69,12 @@ Keep credentials out of command output, URLs, tracked files and reports.
    1 with 30 units in September and revisions 1 and 2 with 30 and 18 in October.
 4. Apply the `workshop-no-history` and `workshop-unbounded` contracts and
    their corresponding `no-history` and `unbounded-join` documents. Verify that
-   each September request is refused with `query_document_history_required`.
+   each September request is refused with `query_document_history_required`
+   and leaves no publication.
    After verifying the original publication, apply `fixtures/postgres/changed.sql`
    and rerun September for `production-slices`. Verify
    `query_document_slice_changed` and that the original slice and its sealed
-   evidence remain available.
+   evidence remain unchanged.
 5. Build and activate the hash index using `workshop-evidence` shape and runbook.
    Find the four published paths via search. Fetch each cited Server document,
    then fetch every section's sealed evidence rows and match its logical result
@@ -100,8 +103,8 @@ progress to stderr. Compare values independently of generated run and evidence I
 
 ```text
 folder initial=handling.md,retired.md updated=dispatch.md,handling.md deleted=retired.md
-postgres 2026-09-30 stations=101:Juniper kiln:12 orders=101:12
-postgres 2026-10-31 stations=101:Juniper kiln:12,102:Alder press:7 orders=101:12,102:7
+postgres 2026-09-30 stations=101:Juniper kiln:12 orders=101:12,102:7
+postgres 2026-10-31 stations=101:Juniper kiln:12,102:Alder press:7,103:Alder press:9 orders=101:12,102:7,103:9
 dynamodb 2026-09-30 stock=1:30
 dynamodb 2026-10-31 stock=1:30,2:18
 refused no-history=query_document_history_required

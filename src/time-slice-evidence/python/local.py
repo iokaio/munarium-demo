@@ -31,7 +31,7 @@ SERVICES = ("SERVER", "MATRIX", "LENS", "DYNAMO", "SOURCE")
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("language", choices=("python", "rust"))
-    parser.add_argument("action", choices=("test", "stop"))
+    parser.add_argument("action", choices=("test", "stop", "clean"))
     parser.add_argument("project")
     parser.add_argument("port", type=int)
     parser.add_argument("--powershell", action="store_true")
@@ -98,13 +98,17 @@ def main() -> None:
         != "linux"
     ):
         raise SystemExit("Use Linux containers")
-    if args.action == "stop":
+    if args.action in {"stop", "clean"}:
         if (
             not env_file.is_file()
             or (project / "language").read_text().strip() != args.language
         ):
             raise SystemExit("No matching project created by this walkthrough")
-        compose("down", "--volumes", "--remove-orphans")
+        compose(
+            "down",
+            "--remove-orphans",
+            *(("--volumes",) if args.action == "clean" else ()),
+        )
         return
     profile_name = os.environ.get("DEMO_PROFILE", "default")
     with Path(__file__).with_name("fixture-profiles.toml").open("rb") as file:

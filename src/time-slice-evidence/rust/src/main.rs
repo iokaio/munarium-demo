@@ -100,7 +100,7 @@ async fn synchronize_policies(
     management: &MatrixClient,
     server: &ServerApiClient,
     server_management: &ServerApiClient,
-) -> Result<(BTreeMap<&'static str, String>, String)> {
+) -> Result<BTreeMap<&'static str, String>> {
     apply_assets(matrix, &["folder-source"]).await?;
     ensure!(
         matrix.sync_documents(FOLDER).await?.accepted == 1,
@@ -186,7 +186,7 @@ async fn synchronize_policies(
         acknowledgement["acknowledged"] == true,
         "Matrix did not acknowledge the denial"
     );
-    Ok((updated, retired.path))
+    Ok(updated)
 }
 
 fn policy_bytes(name: &str) -> Result<String> {
@@ -276,8 +276,14 @@ struct Resolved {
 #[derive(Debug, PartialEq, Eq)]
 struct DocumentProof {
     version: SourceVersion,
-    pointers: Vec<EvidencePointer>,
+    pointers: BTreeMap<String, EvidencePointer>,
 }
+
+const PRODUCTION_SECTIONS: &[(&str, &[&str])] = &[
+    ("stations", &["order_id", "station_name", "units"]),
+    ("orders", &["order_id", "units"]),
+];
+const STOCK_SECTIONS: &[(&str, &[&str])] = &[("stock", &["id", "revision", "units"])];
 
 fn row_signature(row: &Value, fields: &[&str]) -> Result<String> {
     fields
@@ -332,20 +338,29 @@ async fn resolve_slices(
             );
             evidence_pointers(&text)?
         };
-        let mut values = Vec::new();
-        for pointer in &pointers {
-            let rows = read_evidence(server, pointer).await?;
-            let fields: &[&str] = if slice.name == "stock-slices" {
-                &["revision", "units"]
-            } else if rows
-                .first()
-                .is_some_and(|row| row.get("station_name").is_some())
-            {
-                &["order_id", "station_name", "units"]
+        let sections = match slice.name {
+            "production-slices" => PRODUCTION_SECTIONS,
+            "stock-slices" => STOCK_SECTIONS,
+            _ => bail!("Unexpected document type {}", slice.name),
+        };
+        ensure!(
+            pointers.len() == sections.len(),
+            "Unexpected section count for {}",
+            slice.path
+        );
+        let mut values = BTreeMap::new();
+        for &(section, columns) in sections {
+            let pointer = pointers
+                .get(section)
+                .with_context(|| format!("Missing {section} in {}", slice.path))?;
+            let rows = read_evidence(server, pointer, columns).await?;
+            let fields = if section == "stock" {
+                &columns[1..]
             } else {
-                &["order_id", "units"]
+                columns
             };
-            values.push(
+            values.insert(
+                section,
                 rows.iter()
                     .map(|row| row_signature(row, fields))
                     .collect::<Result<Vec<_>>>()?
@@ -359,14 +374,13 @@ async fn resolve_slices(
                 "A sealed citation was reused across sections or slices"
             );
         }
-        values.sort();
         let date = slice.date;
-        lines.push(match (slice.name, values.as_slice()) {
-            ("production-slices", [orders, stations]) => {
-                format!("postgres {date} stations={stations} orders={orders}")
-            }
-            ("stock-slices", [stock]) => format!("dynamodb {date} stock={stock}"),
-            _ => bail!("Unexpected section count for {}", slice.path),
+        lines.push(match slice.name {
+            "production-slices" => format!(
+                "postgres {date} stations={} orders={}",
+                values["stations"], values["orders"]
+            ),
+            _ => format!("dynamodb {date} stock={}", values["stock"]),
         });
         verified.insert(slice.path.clone(), DocumentProof { version, pointers });
     }
@@ -381,7 +395,6 @@ async fn semantic_hits(
     server: &ServerApiClient,
     documents: &[Slice],
     policies: &BTreeMap<&str, String>,
-    retired: &str,
 ) -> Result<BTreeMap<String, Vec<Hit>>> {
     let mut queries = BTreeMap::new();
     for slice in documents {
@@ -406,10 +419,6 @@ async fn semantic_hits(
     let mut selected = BTreeMap::new();
     for (path, query) in queries {
         let mut hits = search(server, &query, true).await?;
-        ensure!(
-            !hits.contains_key(retired),
-            "Lens returned the retired policy"
-        );
         let matches = hits
             .remove(path)
             .with_context(|| format!("Lens did not cite {path}"))?;
@@ -463,8 +472,7 @@ async fn main() -> Result<()> {
     .context("Matrix did not report exact Server compatibility")??;
 
     eprintln!("Synchronizing the fictional policy folder");
-    let (policies, retired) =
-        synchronize_policies(&matrix, &matrix_management, &server, &management).await?;
+    let policies = synchronize_policies(&matrix, &matrix_management, &server, &management).await?;
     eprintln!("Capturing PostgreSQL and DynamoDB slices");
     let documents = capture_documents(&matrix).await?;
 
@@ -473,7 +481,7 @@ async fn main() -> Result<()> {
     let hits = search(&server, HASH_QUERY, false).await?;
     let resolved = resolve_slices(&server, &documents, &hits, None).await?;
     ensure!(
-        !hits.contains_key(&retired) && resolved.citations.len() == 6,
+        resolved.citations.len() == 6,
         "Hash evidence coverage mismatch"
     );
 
@@ -481,14 +489,22 @@ async fn main() -> Result<()> {
     verify_changed_slice(&matrix, &documents[0]).await?;
     eprintln!("Building and checking the Lens index");
     enroll_lens(&server, &management).await?;
-    let hits = semantic_hits(&server, &documents, &policies, &retired).await?;
+    let hits = semantic_hits(&server, &documents, &policies).await?;
     let semantic = resolve_slices(&server, &documents, &hits, Some(&resolved)).await?;
     ensure!(semantic == resolved, "Lens changed the resolved evidence");
-    for (name, path) in &policies {
+    for (name, phrase) in [
+        ("handling.md", "violet bin"),
+        ("dispatch.md", "amber dispatch board"),
+    ] {
+        let path = &policies[name];
         let matches = hits
             .get(path)
             .with_context(|| format!("Lens did not find {path}"))?;
         let version = resolve_source(&server, path, matches).await?;
+        ensure!(
+            matches.iter().any(|hit| hit.text.contains(phrase)),
+            "Missing cited policy text for {name}"
+        );
         let expected = format!("{:x}", Sha256::digest(policy_bytes(name)?));
         ensure!(
             version.digest == expected,

@@ -14,10 +14,35 @@ def capture_slice(
     expected_refusal: str | None = None,
     prior_publication: str | None = None,
 ) -> QueryDocumentSlice | None:
+    def preserves_publication(status: QueryDocumentSlice | None) -> bool:
+        if prior_publication is None:
+            return status is None or (not status.published and status.path is None)
+        return (
+            status is not None and status.published and status.path == prior_publication
+        )
+
+    def current() -> QueryDocumentSlice | None:
+        return next(
+            (
+                status
+                for status in matrix.query_document_slices(name)
+                if status.slice == date_to_capture
+            ),
+            None,
+        )
+
+    before = current() if expected_refusal is not None else None
+    if expected_refusal is not None and not preserves_publication(before):
+        raise RuntimeError(f"Unexpected publication before checking refusal of {name}")
     try:
         accepted = matrix.run_query_document(name, date_to_capture)
     except MatrixError as error:
         if expected_refusal is not None and error.code == expected_refusal:
+            after = current()
+            if not preserves_publication(after) or after != before:
+                raise RuntimeError(
+                    f"Synchronous refusal changed slice status for {name}"
+                ) from error
             return None
         raise
     if accepted.accepted != 1 or len(accepted.jobs) != 1:
@@ -30,15 +55,10 @@ def capture_slice(
                 continue
             if status.state == "failed":
                 code = status.refusal.code if status.refusal else None
-                published_as_expected = (
-                    not status.published
-                    if prior_publication is None
-                    else status.published and status.path == prior_publication
-                )
                 if (
                     expected_refusal is not None
                     and code == expected_refusal
-                    and published_as_expected
+                    and preserves_publication(status)
                 ):
                     return None
                 raise RuntimeError(

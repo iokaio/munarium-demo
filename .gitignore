@@ -24,6 +24,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .local/
+/src/time-slice-evidence/rust/target/
 artifacts/
 node_modules/
 appsettings.Local.json

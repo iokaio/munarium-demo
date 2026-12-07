@@ -43,7 +43,9 @@ def main():
     report.update({"demo": args.demo, "profile": args.profile, "platform": platform.platform(),
                    "architecture": platform.machine(), "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                    "requirements_basis": "Conservative guardrails, not measured minimum hardware",
-                   "ports": "No published service ports in the automated demo stacks"})
+                   "ports": ("Time-slice evidence publishes service ports on loopback"
+                             if args.demo == "time-slice-evidence" else
+                             "See the demo Compose configuration for port bindings")})
     args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if not report["passed"]:
         raise SystemExit("Insufficient capacity: " + ", ".join(report["failures"]) + "; see " + str(args.report))

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 [CmdletBinding()]
 param(
-    [ValidateSet('test','stop')][string]$Action = 'test',
+    [ValidateSet('test','stop','clean')][string]$Action = 'test',
     [string]$Project = 'demo-d-rust',
     [int]$Port = 18405
 )

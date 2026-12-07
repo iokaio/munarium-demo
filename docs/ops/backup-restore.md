@@ -16,13 +16,16 @@ containers/network, and retains its dump and evidence privately under `.local/`.
 It does not replace the separate visitor SQLite backup or restore your provider
 credentials. No model endpoint is required for its database/index checks.
 
-The drill reads `MUNARIUM_IMAGE` from settings and otherwise starts Server 1.3.0;
-it does not discover the source deployment's Server image. Set it to the
+The drill reads `MUNARIUM_IMAGE` from settings and otherwise starts Server 1.4.0.
+It does not discover the source deployment's Server image. Set it to the
 matching digest for the database being restored. Vocabulary
 defaults, terms and revisions, pinned chunk provenance, and publication-governance
 snapshots are part of the Server PostgreSQL backup.
 
-Server 1.3.0 adds migrations 0035–0040. A pre-upgrade backup alone is insufficient
+The current [1.4.0 web upgrade guide](../releases/server-1.4.0.md#upgrade-and-validation)
+covers migrations 0041–0042 and database compatibility during rollback.
+
+The 1.3.0 upgrade added migrations 0035–0040. A pre-upgrade backup alone is insufficient
 after governance activation or external effects: keep restored databases isolated
 until authoritative recovery and retention records are reconciled. Follow the
 [1.3.0 upgrade procedure](../releases/server-1.3.0.md#web-stack-upgrade-and-acceptance)
