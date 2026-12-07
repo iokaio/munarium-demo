@@ -75,7 +75,11 @@ Keep credentials out of command output, URLs, tracked files and reports.
    both policy sources and all four slice documents, verify applied inference and
    resolve their citations. Search results can vary in rank.
 
-The Server collection is `workshop-evidence` with source prefix `workshop/`.
+The Server collection is `workshop-evidence`. The runbook binds the
+`workshop/slices/` prefix and the exact content hashes of the two updated
+policies. This keeps the denied path outside the collection. Verify that
+`resolveSources` reports six sources and no missing hashes before approving
+cutover.
 Slice paths are `workshop/slices/<document>/<date>.md`. Use published slice
 status and folder item status to resolve the precise source paths. Cosmos is
 optional and outside the required output.
