@@ -1,12 +1,25 @@
 # Agent guidance for Munarium Demo
 
+## AI documentation
+
+[docs/ai/README.md](docs/ai/README.md) is the entry point to short pages that give
+an agent enough context to work in this repository or to build a new application on
+the Munarium service images. Read the page for your task before changing code. Where
+a page and this file disagree, this file governs; where a page and the code, a
+Compose file or a lockfile disagree, the code is right.
+
+- [docs/ai/README.md](docs/ai/README.md): what this repository is, the rules for every task and where the authoritative detail is.
+- [docs/ai/web-app.md](docs/ai/web-app.md): the web application's request path, scoped capabilities, gates and deliberate omissions.
+- [docs/ai/demos.md](docs/ai/demos.md): what each additional demo teaches, its language and where its code and walkthrough are.
+- [docs/ai/service-images.md](docs/ai/service-images.md): Compose patterns, pins, credentials and clients for the Server, Matrix and Lens images.
+
 ## Scope and sources of truth
 
 This is the public Munarium Demo application repository. It demonstrates the
 Munarium services; it is not the Server or Matrix implementation repository.
-`AGENTS.md` and `CLAUDE.md` are identical, tracked contributor instructions.
-Update both together and publish changes with the contribution. Keep their
-contents suitable for public distribution.
+`AGENTS.md` is the single tracked contributor instruction file; there is no
+`CLAUDE.md`, and Claude Code reads this file directly. Publish changes to it with
+the contribution and keep its contents suitable for public distribution.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and the affected
 application's documentation before editing. Follow more specific directory guidance,
@@ -49,7 +62,7 @@ Use the validation commands below to choose useful checks. Record what ran, the
 results, and any unavailable checks in the PR. Do not claim skipped tests passed.
 Automatic CI retains its configured build and test suites; local checks supplement
 that coverage. Recreating every hosted integration environment or manually
-dispatching routine CI is not required. Keep AGENTS.md and CLAUDE.md aligned.
+dispatching routine CI is not required.
 
 ## Establish scope and preserve work
 
