@@ -1,19 +1,22 @@
 # Compatibility
 
 The root web stack pins published **Munarium Server 1.4.0**. See the
-[1.4.0 web integration guide](server-1.4.0.md). The thirteen additional demos
-pin **Server 1.5.2** and inventory also pins **Matrix 1.5.2**. See the
+[1.4.0 web integration guide](server-1.4.0.md). The thirteen original additional
+demos pin **Server 1.5.2**, and inventory also pins **Matrix 1.5.2**. See the
 [1.5.2 compatibility record](server-1.5.2.md) for image identities, client
 sources and local validation.
+
+The [Lens semantic search demo](../demos/lens-semantic-search/README.md) pins published Server and CPU Lens 1.5.2 images and the three published Server clients at 1.5.2. Its walkthrough lists exact image identities.
 
 ## Versions in this checkout
 
 | Surface | Version and integration |
 |---|---|
 | Root web Compose and restore-drill fallback | Server 1.4.0 with a custom HTTP adapter using `/v1` runbook sessions |
-| Thirteen additional demo Compose stacks | Server 1.5.2 pinned by OCI index digest |
-| Official Server client source packages and Rust wire crates | 1.5.2 from the public Server release commit |
+| Thirteen original additional demo Compose stacks | Server 1.5.2 pinned by OCI index digest |
+| Original demo Server SDKs and Rust wire crates | 1.5.2 from the public Server release commit |
 | Inventory Matrix service and Python client source | 1.5.2 from the published image and public Matrix client release commit |
+| Lens semantic search | Server and CPU Lens 1.5.2 with published Python, .NET and Rust Server clients 1.5.2 |
 | Web runtime/SDK | .NET 10 |
 | PostgreSQL image | pgvector PostgreSQL 16 |
 | Optional web Ollama baseline | 0.11.10, qwen3:1.7b and all-minilm:22m |

@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0
+services:
+  postgres:
+    image: pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+    environment:
+      POSTGRES_USER: lens_demo
+      POSTGRES_PASSWORD: lens-demo-local-only
+      POSTGRES_DB: lens_demo
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./shadow.sql:/shadow.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, lens_demo, -d, lens_demo]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+      start_period: 45s
+  lens:
+    image: docker.io/iokaio/munarium-lens:1.5.2@sha256:976e32d7831070398719bf503df9162db145e490284eea9eac7640ceca3971e3
+    environment:
+      LENS_HOST: 0.0.0.0
+      LENS_PORT: '8081'
+      LENS_ALLOW_UNAUTHENTICATED_NON_LOOPBACK: '1'
+  server:
+    image: docker.io/iokaio/munarium:1.5.2@sha256:c5317d55023832ef09816f7aa5fd5ed3ddbac007fc3f268be86cf7fbdcb37f89
+    depends_on:
+      postgres: {condition: service_healthy}
+      lens: {condition: service_started}
+    environment:
+      MUNARIUM_STORE: postgres
+      MUNARIUM_SOURCE_STORE: pg
+      MUNARIUM_RETRIEVAL_MODE: postgres
+      MUNARIUM_DATASTORE_BUILDER: enabled
+      MUNARIUM_DATASTORE_LOCAL_ROOT: /home/nonroot/datastore
+      MUNARIUM_DATABASE_URL: postgres://lens_demo:lens-demo-local-only@postgres:5432/lens_demo
+      MUNARIUM_INFERENCE: enabled
+      MUNARIUM_AUTH_MODE: static
+      MUNARIUM_STATIC_TOKENS: demo-lens-rw:lens-demo:rw,demo-lens-mgmt:lens-demo:mgmt
+      MUNARIUM_TOKEN_SECRET: lens-demo-local-only-signing-secret-at-least-32-bytes
+    volumes: [datastore:/home/nonroot]
+  python:
+    image: ${COMPOSE_PROJECT_NAME}-python
+    build: ./python
+    profiles: [runners]
+    environment: &client
+      MUNARIUM_REST_URL: http://server:8080
+      MUNARIUM_TOKEN: demo-lens-rw
+      MUNARIUM_MGMT_TOKEN: demo-lens-mgmt
+    volumes: &inputs
+      - ./fixtures/corpus.tsv:/fixtures/corpus.tsv:ro
+      - ./fixtures/questions.tsv:/fixtures/questions.tsv:ro
+      - ./fixtures/provider.yaml:/fixtures/provider.yaml:ro
+      - ./fixtures/shape.yaml:/fixtures/shape.yaml:ro
+    command: [run]
+  dotnet:
+    image: ${COMPOSE_PROJECT_NAME}-dotnet
+    build: ./dotnet
+    profiles: [runners]
+    environment: *client
+    volumes: *inputs
+    command: [run]
+  rust:
+    image: ${COMPOSE_PROJECT_NAME}-rust
+    build: ./rust
+    profiles: [runners]
+    environment: *client
+    volumes: *inputs
+    command: [run]
+  score-python: &score
+    image: ${COMPOSE_PROJECT_NAME}-python
+    profiles: [scorers]
+    pull_policy: never
+    network_mode: none
+    volumes: [./fixtures/answers.tsv:/oracle/answers.tsv:ro]
+    command: [score]
+  score-dotnet:
+    <<: *score
+    image: ${COMPOSE_PROJECT_NAME}-dotnet
+  score-rust:
+    <<: *score
+    image: ${COMPOSE_PROJECT_NAME}-rust
+networks:
+  default:
+    internal: true
+volumes:
+  database:
+  datastore:
