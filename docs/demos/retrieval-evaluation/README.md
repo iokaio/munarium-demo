@@ -4,7 +4,7 @@
 
 Teams deploying internal knowledge tools need to know whether retrieval finds the right sources before spending time tuning answer wording. A company might build a similar evaluation CLI to compare settings on a fixed, labeled workload and catch access regressions before release. Plausible benefits include more repeatable configuration decisions and earlier discovery of weak evidence; these synthetic measurements do not establish production accuracy, savings or productivity. Domain owners maintain representative questions and relevance labels, security teams define access policy, and people decide whether measured changes justify deployment.
 
-Current runtime: Server **1.5.2**, official Server client source packages **1.5.2**. See the [1.5.2 compatibility record](../../releases/server-1.5.2.md) for current checks. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
+Current runtime: Server **1.5.3**, official Server client source packages **1.5.3**. See the [1.5.3 compatibility record](../../releases/server-1.5.3.md) for current checks. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
 
 ## Application
 
@@ -16,7 +16,7 @@ The figure plots actual recorded measurements, not an operating-system screensho
 
 ## Run locally
 
-Use local Docker with Linux containers and Compose. The image contains Python 3.12, locked pip dependencies and the complete official Munarium client checkout at `1d21c9a9f8583de82ada355447960363a393ae53`. Server 1.5.2, pgvector and the Python image are digest-pinned. A separate system Python installation runs Matplotlib and Pillow for artifact rendering. No host Python environment or notebook is required.
+Use local Docker with Linux containers and Compose. The image contains Python 3.12, locked pip dependencies and the complete official Munarium client checkout at `3518883efcede1edb07bdf4dbf94db9618cfad03`. Server 1.5.3, pgvector and the Python image are digest-pinned. A separate system Python installation runs Matplotlib and Pillow for artifact rendering. No host Python environment or notebook is required.
 
 | Action | PowerShell from repository root | POSIX from repository root |
 |---|---|---|
@@ -53,7 +53,7 @@ Source recall is the fraction of independently labeled relevant source documents
 
 Per-experiment rows retain schema validity, required answer terms, abstention correctness, remaining verification violations, access leakage, observed latency and cumulative completion tokens. Missing measurements remain null. A recovered turn has no fabricated latency. Token counts are not monetary cost. Reports retain repeat counts and raw outcomes; two synthetic replicates are not enough to estimate production confidence or rank models. Any forbidden-source exposure fails the offline scorer and the acceptance suite.
 
-The runbooks configure no query expansion. Named model overrides are restricted to the configured provider and tested explicitly; normal benchmark turns omit overrides. On Server 1.5.2 an override can affect both expansion and completion when expansion is configured, so such an experiment must be reported as a combined change. To isolate completion behavior, hold expansion settings fixed and omit the override, as the ordinary workload does here.
+The runbooks configure no query expansion. Named model overrides are restricted to the configured provider and tested explicitly; normal benchmark turns omit overrides. On Server 1.5.3 an override can affect both expansion and completion when expansion is configured, so such an experiment must be reported as a combined change. To isolate completion behavior, hold expansion settings fixed and omit the override, as the ordinary workload does here.
 
 ## Trust and durable collection
 

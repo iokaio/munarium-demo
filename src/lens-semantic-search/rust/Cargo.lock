@@ -794,9 +794,9 @@ checksum = "1d87ecb2933e8aeadb3e3a02b828fed80a7528047e68b4f424523a0981a3a084"
 
 [[package]]
 name = "munarium-api-types"
-version = "1.5.2"
+version = "1.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "477569a99d0c8f7040a54768dc68a419659509252fc1bb9a3b1272972dc6af81"
+checksum = "241d013a38b8f6d33ebf1867a42a3c4df8809506420b5d3cc52962abb513a046"
 dependencies = [
  "munarium-proto",
  "serde",
@@ -806,9 +806,9 @@ dependencies = [
 
 [[package]]
 name = "munarium-client"
-version = "1.5.2"
+version = "1.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8e78ef307100332c7abf39f9792cf472c4d8858ccd327e717a0dcfe4bc6a5288"
+checksum = "58f5b802e4ddf38bb1aebfc0204002b950160c9512e6f16b85a078fa042418d5"
 dependencies = [
  "async-trait",
  "bytes",
@@ -826,9 +826,9 @@ dependencies = [
 
 [[package]]
 name = "munarium-proto"
-version = "1.5.2"
+version = "1.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fcdbae4039c5a85797f7b67073c7152b493e777af9f6769d62f0506bee51bfca"
+checksum = "32f522f2300886435d501b7f268922b77dddd067f0e3b297bb2e8560376b0162"
 dependencies = [
  "prost",
  "prost-types",
@@ -1407,9 +1407,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.156"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5ff6772e1658675ee7446b4443a9723add91340a1081c4e31432767c910f7cc3"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",

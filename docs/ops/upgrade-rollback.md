@@ -4,14 +4,14 @@ For the 1.2 upgrade, follow the [Server 1.2 procedure](../releases/server-1.2.md
 including the automatic vocabulary generation controls and required database
 restore for rollback to 1.1.
 
-The root web default pins Server 1.4.0; follow the
-[web upgrade guide](../releases/server-1.4.0.md) before applying the Haiku 5.5
-provider configuration. Migrations 0041–0042 prevent image-only downgrades.
-The thirteen additional demos retain Server 1.3.0. Follow
-the [1.3.0 upgrade guide](../releases/server-1.3.0.md) for the verified digest and
-migrations 0035–0040. Older binaries cannot open the new schema. Before policy
-activation or external effects, rollback requires the pre-upgrade backup and
-matching image. After activation or external effects, keep restores isolated
+The root web stack and additional demos pin Server 1.5.3. See the
+[1.5.3 compatibility record](../releases/server-1.5.3.md) for the image
+identities and the [1.4.0 provider integration guide](../releases/server-1.4.0.md)
+for the Haiku 5.5 configuration. Earlier schema changes can prevent
+image-only downgrades. See the [1.3.0 upgrade guide](../releases/server-1.3.0.md)
+for migrations 0035–0040 and the 1.4.0 guide for migrations 0041–0042.
+Before policy activation or external effects, rollback requires the
+pre-upgrade backup and matching image. After activation or external effects, keep restores isolated
 until authoritative recovery and retention records are reconciled; prefer a
 compatible roll-forward fix. A backup alone does not restore current authority.
 

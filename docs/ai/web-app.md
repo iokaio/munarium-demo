@@ -16,7 +16,7 @@ Server credentials and gives the browser only what a scoped capability allows.
 | Component | Location | Role |
 |---|---|---|
 | Web application | `src/Demo.Web/` | ASP.NET Core 10 Razor Pages. Renders six workspaces and serves the `/api/` endpoints the browser calls. |
-| Server | Root `docker-compose.yml`, service `server` | Munarium Server 1.4.0. Stores documents and indexes in PostgreSQL and enforces collection scope. |
+| Server | Root `docker-compose.yml`, service `server` | Munarium Server 1.5.3. Stores documents and indexes in PostgreSQL and enforces collection scope. |
 | PostgreSQL | Service `postgres` | `pgvector/pgvector:pg16`. Holds raw documents and indexes. |
 | Ollama | Service `ollama`, profile `local-model` | Optional local completion and embedding models |
 | Visitor registry | SQLite at `DEMO_STORE_PATH` | Visitor emails, login-code hashes, blocking and allowance records |
@@ -41,8 +41,9 @@ Matrix and Lens are not part of the web stack.
 5. Server applies the collection permissions and returns sources, citations
    and, for chat, the answer.
 
-The web application uses its own HTTP client, `MunariumClient.cs`. It does not
-use the published client packages. The additional demos do.
+The web application uses the published `Ioka.Munarium.Client` 1.5.3 package
+for Server probes. `MunariumClient.cs` handles the scoped session calls,
+streamed events and operator reports.
 
 ## Access model
 

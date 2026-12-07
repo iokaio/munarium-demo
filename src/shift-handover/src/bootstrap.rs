@@ -29,7 +29,7 @@ pub async fn ready() -> Result<()> {
     let c = reader()?;
     for _ in 0..60 {
         if let Ok(v) = c.server_version().await {
-            ensure!(v.version == "1.5.2", "Server 1.5.2 required");
+            ensure!(v.version == "1.5.3", "Server 1.5.3 required");
             return Ok(());
         }
         tokio::time::sleep(Duration::from_secs(1)).await;

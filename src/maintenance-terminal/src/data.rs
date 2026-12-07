@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, fs, path::Path};
 
-pub const REVISION: &str = "1d21c9a9f8583de82ada355447960363a393ae53";
+pub const REVISION: &str = "3518883efcede1edb07bdf4dbf94db9618cfad03";
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Asset {
     pub id: String,

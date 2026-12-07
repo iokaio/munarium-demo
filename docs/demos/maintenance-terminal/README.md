@@ -4,7 +4,7 @@
 
 A company maintaining equipment across several sites needs technicians to find the manual that applies to the exact asset revision in front of them. Searching a shared document store can surface obsolete instructions or hide a missing inspection record. A similar terminal could make revision selection explicit, keep source inspection usable during an AI-provider outage and offer a cited explanation when requested. The business value is quicker access to applicable evidence and a clearer distinction between current procedures, historical material and missing documentation. Qualified staff retain responsibility for maintenance decisions; this fictional display-equipment demo does not demonstrate operational safety or measured downtime savings.
 
-Current runtime: Server **1.5.2**, official Server client source packages **1.5.2**. See the [1.5.2 compatibility record](../../releases/server-1.5.2.md) for current checks. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
+Current runtime: Server **1.5.3**, official Server client source packages **1.5.3**. See the [1.5.3 compatibility record](../../releases/server-1.5.3.md) for current checks. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
 
 ## Application
 
@@ -18,7 +18,7 @@ Source and isolated harness: [src/maintenance-terminal](../../../src/maintenance
 
 ## Run locally
 
-Use Git and Docker Desktop with Linux containers on Windows/macOS, or Docker Engine with Compose on Linux. No host Rust installation is required. The runner uses Rust 1.98 and a complete official client checkout at `1d21c9a9f8583de82ada355447960363a393ae53`. Server 1.5.2, PostgreSQL/pgvector and the Rust image are pinned by digest. [Cargo.lock](../../../src/maintenance-terminal/Cargo.lock) locks the app dependencies; the SDK uses its own upstream lockfile. Cargo runs offline after image provisioning.
+Use Git and Docker Desktop with Linux containers on Windows/macOS, or Docker Engine with Compose on Linux. No host Rust installation is required. The runner uses Rust 1.98 and a complete official client checkout at `3518883efcede1edb07bdf4dbf94db9618cfad03`. Server 1.5.3, PostgreSQL/pgvector and the Rust image are pinned by digest. [Cargo.lock](../../../src/maintenance-terminal/Cargo.lock) locks the app dependencies; the SDK uses its own upstream lockfile. Cargo runs offline after image provisioning.
 
 From the repository root:
 

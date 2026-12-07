@@ -44,7 +44,7 @@ def wait_for_server(api: ServerApiClient) -> None:
             time.sleep(1)
         else:
             require(
-                api.version_info().json()["version"] == "1.5.2", "Expected Server 1.5.2"
+                api.version_info().json()["version"] == "1.5.3", "Expected Server 1.5.3"
             )
             return
     raise RuntimeError("Server readiness timed out")

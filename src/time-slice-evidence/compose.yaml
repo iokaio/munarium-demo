@@ -40,7 +40,7 @@ services:
       - ./fixtures/postgres:/fixture:ro
     healthcheck: *postgres-health
   server:
-    image: docker.io/iokaio/munarium:1.5.2@sha256:c5317d55023832ef09816f7aa5fd5ed3ddbac007fc3f268be86cf7fbdcb37f89
+    image: docker.io/iokaio/munarium:1.5.3@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb
     depends_on:
       server-db: {condition: service_healthy}
     environment:
@@ -67,7 +67,7 @@ services:
       timeout: 5s
       retries: 40
   lens:
-    image: docker.io/iokaio/munarium-lens:1.5.2@sha256:976e32d7831070398719bf503df9162db145e490284eea9eac7640ceca3971e3
+    image: docker.io/iokaio/munarium-lens:1.5.3@sha256:b12cdc96cc9b84c29cc1fcf6a4b38b3b12295ad75037023484250e232a2382be
     environment:
       LENS_HOST: 0.0.0.0
       LENS_ALLOW_UNAUTHENTICATED_NON_LOOPBACK: '1'
@@ -79,7 +79,7 @@ services:
       - '127.0.0.1:${DEMO_MATRIX_PORT:-18301}:8180'
       - '127.0.0.1:${DEMO_DYNAMO_PORT:-18303}:8000'
   matrix:
-    image: docker.io/iokaio/munarium-matrix:1.5.2@sha256:ca2ef662b4070eb619fe64497c90eda0d90baf23c86339f252eabc071b0cc4b0
+    image: docker.io/iokaio/munarium-matrix:1.5.3@sha256:87f90cd6e427bc3fa136209ec796925295df48925a57d2cae09c27d7bdb93c2a
     network_mode: service:dynamodb
     depends_on:
       matrix-db: {condition: service_healthy}
@@ -92,7 +92,7 @@ services:
       MUNARIUM_MATRIX_DATABASE_URL: postgres://matrix_owner:${DEMO_MATRIX_OWNER_PASSWORD}@matrix-db:5432/matrix
       MUNARIUM_MATRIX_AUTH_MODE: static
       MUNARIUM_MATRIX_STATIC_TOKENS: ${DEMO_MATRIX_RW}:slices:rw,${DEMO_MATRIX_MGMT}:slices:mgmt
-      MUNARIUM_MATRIX_TARGET_SERVER_VERSION: '1.5.2'
+      MUNARIUM_MATRIX_TARGET_SERVER_VERSION: '1.5.3'
       MUNARIUM_MATRIX_DYNAMODB_LOCAL: '1'
       MUNARIUM_MATRIX_FOLDER_ROOT: /folder-root
       MUNARIUM_MATRIX_SERVER_URL: http://server:8080

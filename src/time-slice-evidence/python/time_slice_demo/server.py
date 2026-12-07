@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Server 1.5.2 operations used by the walkthrough."""
+"""Server 1.5.3 operations used by the walkthrough."""
 
 import time
 from collections.abc import Callable

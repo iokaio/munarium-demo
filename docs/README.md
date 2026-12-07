@@ -89,6 +89,7 @@ other pages are dated records, newest first; each describes the versions
 tested at the time it was written.
 
 - [Compatibility: versions in this checkout](releases/README.md)
+- [Server, Matrix and Lens 1.5.3 compatibility](releases/server-1.5.3.md)
 - [Server 1.5.2 additional-demo compatibility](releases/server-1.5.2.md)
 - [Web integration with Server 1.4.0](releases/server-1.4.0.md)
 - [Historical Server 1.3.0 demo upgrade and validation](releases/server-1.3.0.md)

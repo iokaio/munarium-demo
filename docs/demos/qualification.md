@@ -6,15 +6,17 @@ The September 11 measurements below describe the original Server 1.1.1 and SDK
 baseline. The [1.3.0 upgrade guide](../releases/server-1.3.0.md) and
 [1.5.2 compatibility record](../releases/server-1.5.2.md) report later controlled runs.
 
-The thirteen original stacks use Server and official SDK source packages 1.5.2.
-Inventory also uses Matrix 1.5.2. The [Lens semantic search demo](lens-semantic-search/README.md)
-uses Server and CPU Lens 1.5.2 with published Python, .NET and Rust clients.
+The thirteen original stacks use Server and official SDK source packages 1.5.3.
+Inventory also uses Matrix 1.5.3. The [Lens semantic search demo](lens-semantic-search/README.md)
+uses Server and CPU Lens 1.5.3 with published Python, .NET and Rust clients.
 Its default fixture checks extraction, semantic coverage, shadow receipts,
 serving and reranking, cross-client rank tables and rollback.
 
 [Time-slice evidence](time-slice-evidence/README.md) adds a default
-fictional fixture with published Server, Matrix and CPU Lens 1.5.2. Its .NET, Python
+fictional fixture with published Server, Matrix and CPU Lens 1.5.3. Its .NET, Python
 and Rust walkthroughs use assigned loopback ports and exercise local CPU inference.
+
+See [1.5.3 compatibility](../releases/server-1.5.3.md) for the current pins.
 
 ## Capacity preflight
 

@@ -6,8 +6,8 @@ them for human readers.
 
 ## Why they exist
 
-The web application shows one integration style: a browser backend with its
-own HTTP client. The 15 additional applications show the official Python, C#,
+The web application is a browser backend that uses the official .NET client
+for Server probes and an HTTP adapter for sessions. The 15 additional applications show the official Python, C#,
 Java and Rust clients in other forms of software: batch jobs, desktop tools,
 queue consumers, workers, terminal applications and CI executables. Each one
 teaches a pattern that an application team can copy. Each walkthrough begins
@@ -30,7 +30,7 @@ Every demo is self-contained.
 | Run reports | `artifacts/<demo-name>/` (ignored) |
 
 The thirteen original demos build the official clients from the public Server
-1.5.2 release commit, pinned in each demo's build. Their wrappers take the
+1.5.3 release commit, pinned in each demo's build. Their wrappers take the
 actions `test`, `cloud` and `stop`. `test` runs the keyless workflow against a
 real Server and a controlled provider fixture. `cloud` calls real providers
 and needs authorization and keys. The employee policy assistant adds

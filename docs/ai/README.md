@@ -56,6 +56,6 @@ rules most often relevant are these.
 | Repository structure and past work | [History](../HISTORY.md) |
 | Web architecture, settings and security | [Architecture](../architecture.md), [configuration](../configuration.md), [security boundaries](../security.md) |
 | Build, lint and test commands | [Development](../guides/development.md) |
-| Pinned versions and image digests | [Compatibility](../releases/README.md), [1.5.2 record](../releases/server-1.5.2.md) |
+| Pinned versions and image digests | [Compatibility](../releases/README.md), [1.5.3 record](../releases/server-1.5.3.md) |
 | Demo fixtures, profiles and platform limits | [Qualification](../demos/qualification.md) |
 | Dataset provenance and rights | [Data rights](../../data/RIGHTS.md) |

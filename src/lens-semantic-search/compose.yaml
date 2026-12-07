@@ -16,14 +16,14 @@ services:
       retries: 60
       start_period: 45s
   lens:
-    image: docker.io/iokaio/munarium-lens:1.5.2@sha256:976e32d7831070398719bf503df9162db145e490284eea9eac7640ceca3971e3
+    image: docker.io/iokaio/munarium-lens:1.5.3@sha256:b12cdc96cc9b84c29cc1fcf6a4b38b3b12295ad75037023484250e232a2382be
     environment:
       # Server reaches Lens across the private Compose network; no port is published.
       LENS_HOST: 0.0.0.0
       LENS_PORT: '8081'
       LENS_ALLOW_UNAUTHENTICATED_NON_LOOPBACK: '1'
   server:
-    image: docker.io/iokaio/munarium:1.5.2@sha256:c5317d55023832ef09816f7aa5fd5ed3ddbac007fc3f268be86cf7fbdcb37f89
+    image: docker.io/iokaio/munarium:1.5.3@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb
     depends_on:
       postgres: {condition: service_healthy}
       lens: {condition: service_started}

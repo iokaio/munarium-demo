@@ -1,8 +1,7 @@
 # Repository history
 
-This page describes how the repository is organized as of commit `bcaa303`
-(2026-12-06) and summarizes each significant effort that produced it. It is
-drawn from `git log` on `main` and the repository's merged pull requests.
+This page describes the current repository and summarizes the significant
+efforts that produced it.
 Dates are commit dates. The linked release pages hold the detailed validation
 records.
 
@@ -14,11 +13,11 @@ long-lived branch, with linear history.
 
 | Stack | Service versions |
 |---|---|
-| Web application (`docker-compose.yml`) | Server 1.4.0, PostgreSQL 16 with pgvector, optional Ollama 0.11.10, .NET 10 |
-| Thirteen original additional demos | Server 1.5.2 and official 1.5.2 client source |
-| Inventory replenishment | Server 1.5.2 and Matrix 1.5.2 |
-| Lens semantic search | Server 1.5.2 and CPU Lens 1.5.2 |
-| Time-slice evidence | Server, Matrix and CPU Lens 1.5.2 |
+| Web application (`docker-compose.yml`) | Server 1.5.3, PostgreSQL 16 with pgvector, optional Ollama 0.11.10, .NET 10 and the published Server .NET client 1.5.3 |
+| Thirteen original additional demos | Server 1.5.3 and official 1.5.3 client source |
+| Inventory replenishment | Server 1.5.3 and Matrix 1.5.3 |
+| Lens semantic search | Server 1.5.3 and CPU Lens 1.5.3 |
+| Time-slice evidence | Server, Matrix and CPU Lens 1.5.3 |
 
 The [compatibility page](releases/README.md) records image digests and client
 sources for each stack.
@@ -173,6 +172,14 @@ The documentation was regrouped for reviewers and coding agents. Three pages
 moved, `docs/README.md` became a complete index, and this page, the agent
 pages and `llms.txt` were added. The [reorganization map](reorg-map.md) lists
 every move.
+
+### Server, Matrix and Lens 1.5.3 (2026-12-07)
+
+The web stack moved to Server 1.5.3 and its published .NET client. The
+additional demos moved their service images and client dependencies to the
+same release set. Matrix refuses ambiguous authorization-class selection, and
+Server continues indexing when a source is denied. See the
+[1.5.3 compatibility record](releases/server-1.5.3.md) for exact pins.
 
 ## Service versions adopted
 

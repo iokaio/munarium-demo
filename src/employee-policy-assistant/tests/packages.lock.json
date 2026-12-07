@@ -328,7 +328,7 @@
       "policy.core": {
         "type": "Project",
         "dependencies": {
-          "Ioka.Munarium.Client": "[1.5.2, )"
+          "Ioka.Munarium.Client": "[1.5.3, )"
         }
       },
       "policy.desktop": {

@@ -63,8 +63,8 @@ all three languages and compares their rank tables.
 
 The isolated test operator authorizes both enrollments when you invoke the
 wrapper. In a deployment, review your own shadow results before enrollment.
-See [Server's Lens guide](https://github.com/iokaio/munarium/blob/v1.5.2/server/docs/guides/lens.md)
-and the [inference endpoint lifecycle](https://github.com/iokaio/munarium/blob/v1.5.2/server/docs/guides/inference-endpoints.md).
+See [Server's Lens guide](https://github.com/iokaio/munarium/blob/3518883efcede1edb07bdf4dbf94db9618cfad03/server/docs/guides/lens.md)
+and the [inference endpoint lifecycle](https://github.com/iokaio/munarium/blob/3518883efcede1edb07bdf4dbf94db9618cfad03/server/docs/guides/inference-endpoints.md).
 
 The offline scorer for each language receives ranked results and the shared
 answer key on a network-disabled container. The online runners and services
@@ -90,12 +90,12 @@ two rerank shadow comparisons per client, and restored every ordered hash result
 
 | Component | Pin |
 |---|---|
-| Server | `iokaio/munarium:1.5.2@sha256:c5317d55023832ef09816f7aa5fd5ed3ddbac007fc3f268be86cf7fbdcb37f89` |
-| Lens CPU | `iokaio/munarium-lens:1.5.2@sha256:976e32d7831070398719bf503df9162db145e490284eea9eac7640ceca3971e3` |
+| Server | `iokaio/munarium:1.5.3@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb` |
+| Lens CPU | `iokaio/munarium-lens:1.5.3@sha256:b12cdc96cc9b84c29cc1fcf6a4b38b3b12295ad75037023484250e232a2382be` |
 | PostgreSQL 16.16 with pgvector | `pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f` |
-| Python | PyPI `munarium-client==1.5.2` |
-| C# | NuGet `Ioka.Munarium.Client` 1.5.2 |
-| Rust | crates.io `munarium-client` 1.5.2, REST feature |
+| Python | PyPI `munarium-client==1.5.3` |
+| C# | NuGet `Ioka.Munarium.Client` 1.5.3 |
+| Rust | crates.io `munarium-client` 1.5.3, REST feature |
 
 Fixture provenance and size are recorded in the
 [fixture profile](../../../src/lens-semantic-search/fixture-profiles.yaml).

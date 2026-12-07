@@ -11,8 +11,8 @@
   <ItemGroup>
     <Compile Remove="tests/**/*.cs" />
     <InternalsVisibleTo Include="TimeSliceEvidence.Tests" />
-    <PackageReference Include="Ioka.Munarium.Client" Version="[1.5.2]" />
-    <PackageReference Include="Ioka.Munarium.Matrix.Client" Version="[1.5.2]" />
+    <PackageReference Include="Ioka.Munarium.Client" Version="[1.5.3]" />
+    <PackageReference Include="Ioka.Munarium.Matrix.Client" Version="[1.5.3]" />
     <PackageReference Include="Npgsql" Version="[10.0.4]" />
     <PackageReference Include="AWSSDK.DynamoDBv2" Version="[4.1.0.4]" />
   </ItemGroup>

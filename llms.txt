@@ -2,7 +2,7 @@
 
 > Example applications for the Munarium services: one ASP.NET Core web application over six bundled datasets, and 15 additional applications in Python, C#, Java and Rust that use Munarium Server, Matrix and Lens. This repository demonstrates the services. It does not implement them.
 
-Paths are relative to the repository root. The code, Compose files and lockfiles are authoritative where a page disagrees with them. The web stack pins Server 1.4.0. The additional demos pin Server, Matrix and Lens 1.5.2.
+Paths are relative to the repository root. The code, Compose files and lockfiles are authoritative where a page disagrees with them. The web stack pins Server 1.5.3. Additional demos use Server, Matrix and Lens 1.5.3.
 
 ## Start here
 
@@ -22,7 +22,7 @@ Paths are relative to the repository root. The code, Compose files and lockfiles
 - [Configuration reference](docs/configuration.md): every web setting and its default
 - [Security boundaries](docs/security.md): credentials, visitor and operator gates, persona model
 - [Compatibility](docs/releases/README.md): service versions and image digests pinned by each stack
-- [Server 1.5.2 compatibility record](docs/releases/server-1.5.2.md): image identities, client sources and validation for the additional demos
+- [1.5.3 compatibility record](docs/releases/server-1.5.3.md): image identities, client sources and validation for the additional demos
 - [Development](docs/guides/development.md): build, lint and test commands
 - [Demo qualification](docs/demos/qualification.md): fixture profiles, capacity preflight and platform limits
 - [Time-slice evidence contract](src/time-slice-evidence/CONTRACT.md): the stack, fixtures and exact output shared by three implementations

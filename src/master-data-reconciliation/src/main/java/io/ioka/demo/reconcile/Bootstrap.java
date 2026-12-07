@@ -8,7 +8,7 @@ import java.util.*;
 
 public final class Bootstrap {
     private Bootstrap() {}
-    public static final String REVISION = "1d21c9a9f8583de82ada355447960363a393ae53";
+    public static final String REVISION = "3518883efcede1edb07bdf4dbf94db9618cfad03";
     public record Grant(String token, String uid, String namespace, String provider, String model, String config, Map<String,String> runbooks) {}
     public static String endpoint() { return FilesUtil.env("MUNARIUM_REST_URL", "http://server:8080"); }
     public static MunariumClient client(String token, String uid) {
@@ -36,7 +36,7 @@ public final class Bootstrap {
         try (var ops = ops(false)) {
             for (int attempt = 0; ; attempt++) {
                 try {
-                    if (!ops.serverVersion().version().equals("1.5.2")) throw new IllegalStateException("Server 1.5.2 required.");
+                    if (!ops.serverVersion().version().equals("1.5.3")) throw new IllegalStateException("Server 1.5.3 required.");
                     break;
                 } catch (io.ioka.munarium.client.errors.MunariumException e) { if (attempt == 59) throw e; Thread.sleep(2000); }
             }

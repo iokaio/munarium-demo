@@ -33,12 +33,12 @@ investigation. The local fixture copy and reports remain available.
 
 ## Runtime and test scope
 
-The shared Compose file pins Server, Matrix, and CPU Lens to the 1.5.2
-image indexes. Python uses PyPI packages `munarium-client==1.5.2` and
-`munarium-matrix==1.5.2`. Rust uses the crates.io Server client
-`munarium-client = 1.5.2` and the REST client crate from Matrix revision
-`8e6d43dd9e409c3ff4b3762d51c3b94499278fdb`, the commit tagged
-`matrix-clients-v1.5.2`.
+The shared Compose file pins Server, Matrix, and CPU Lens to the 1.5.3
+image indexes. Python uses PyPI packages `munarium-client==1.5.3` and
+`munarium-matrix==1.5.3`. Rust uses the crates.io Server client
+`munarium-client = 1.5.3` and the REST client crate from Matrix revision
+`a4ed51261e9fda6245c63afc926c819c59aefb8f`, the commit tagged
+`matrix-clients-v1.5.3`.
 
 Both applications submit Matrix operations and read Server results through
 their respective SDKs. A shared fixture loader changes only the disposable

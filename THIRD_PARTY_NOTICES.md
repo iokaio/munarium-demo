@@ -24,6 +24,12 @@ The resolved NuGet graph is recorded in `src/Demo.Web/packages.lock.json`.
 | Package | License |
 |---|---|
 | `DnsClient/1.8.0` | Apache-2.0 |
+| `Google.Api.CommonProtos/2.16.0` | BSD-3-Clause, [retained license](licenses/google-api-commonprotos-BSD-3-Clause.txt) |
+| `Google.Protobuf/3.28.3` | BSD-3-Clause, [retained license](licenses/google-protobuf-BSD-3-Clause.txt) |
+| `Grpc.Core.Api/2.66.0` | Apache-2.0 |
+| `Grpc.Net.Client/2.66.0` | Apache-2.0 |
+| `Grpc.Net.Common/2.66.0` | Apache-2.0 |
+| `Ioka.Munarium.Client/1.5.3` | Apache-2.0, [retained notice](licenses/ioka-munarium-client-NOTICE.txt) |
 | `Microsoft.Data.Sqlite/11.0.0` | MIT |
 | `Microsoft.Data.Sqlite.Core/11.0.0` | MIT |
 | `SQLite/3.53.4` | Public domain |
@@ -33,6 +39,7 @@ The resolved NuGet graph is recorded in `src/Demo.Web/packages.lock.json`.
 | `SQLitePCLRaw.provider.e_sqlite3/3.0.5` | Apache-2.0 |
 
 Microsoft packages are copyright Microsoft and contributors; see [MIT text](licenses/dotnet-MIT.txt).
+The gRPC packages are copyright 2019 The gRPC Authors and use [Apache 2.0](LICENSE).
 DnsClient is copyright MichaCo and contributors. SQLitePCLRaw is copyright Eric Sink
 and contributors; both use [Apache 2.0](LICENSE). SQLite is public domain; see its
 [retained notice](licenses/sqlite.txt). The .NET runtime in Microsoft's base images

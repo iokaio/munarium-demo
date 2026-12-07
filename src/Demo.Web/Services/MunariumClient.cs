@@ -2,12 +2,13 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Ioka.Munarium.Client;
 
 namespace Demo.Web.Services;
 
 /// <summary>
-/// Raw-HTTP BFF client for the munarium-server REST API (no SDK, System.Text.Json
-/// only). Field names follow the server's snake_case wire contract
+/// BFF adapter for the munarium-server REST API. Field names follow the
+/// server's snake_case wire contract
 /// (server/docs/api/rest.md + munarium-api-types). Every call carries
 /// X-Munarium-Uid; data-plane calls use a capability JWT, token minting uses the
 /// management token.
@@ -280,8 +281,9 @@ public sealed class MunariumClient
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(4));
-            using var resp = await _http.GetAsync(BuildUri("/healthz"), cts.Token);
-            return resp.IsSuccessStatusCode;
+            await using var server = CreateProbeClient();
+            var response = await server.HealthzAsync(ct: cts.Token);
+            return response.Status is >= 200 and < 300;
         }
         catch
         {
@@ -296,11 +298,9 @@ public sealed class MunariumClient
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(4));
-            using var resp = await _http.GetAsync(BuildUri("/readyz"), cts.Token);
-            if (!resp.IsSuccessStatusCode) return false;
-            using var body = await JsonDocument.ParseAsync(
-                await resp.Content.ReadAsStreamAsync(cts.Token), cancellationToken: cts.Token);
-            return body.RootElement.TryGetProperty("ok", out var ok) && ok.ValueKind == JsonValueKind.True;
+            await using var server = CreateProbeClient();
+            var response = await server.ReadyzAsync(ct: cts.Token);
+            return response.Json().TryGetProperty("ok", out var ok) && ok.ValueKind == JsonValueKind.True;
         }
         catch
         {
@@ -309,6 +309,12 @@ public sealed class MunariumClient
     }
 
     // ---- plumbing ----------------------------------------------------------
+
+    private ServerApiClient CreateProbeClient() => ServerApiClient.Rest(new MunariumClientOptions
+    {
+        Endpoint = _options.BaseUrl,
+        RequestTimeout = TimeSpan.FromSeconds(4),
+    }, _http);
 
     private Uri BuildUri(string path) => new(_options.BaseUrl.TrimEnd('/') + path);
 
