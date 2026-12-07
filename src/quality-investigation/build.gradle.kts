@@ -2,7 +2,7 @@
 plugins { application }
 repositories { mavenCentral() }
 dependencies {
-    implementation("io.ioka.munarium:munarium-client:1.0.0")
+    implementation("io.ioka.munarium:munarium-client:1.5.2")
     testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }

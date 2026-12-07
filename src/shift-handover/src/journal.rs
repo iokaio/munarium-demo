@@ -136,7 +136,9 @@ pub async fn scan(input: &str, dir: &str, url: &str, crash: bool) -> Result<()> 
                     store(dir, &j)?;
                     break;
                 }
-                Err(MunariumError::HeadConflict { expected, actual }) => {
+                Err(MunariumError::HeadConflict {
+                    expected, actual, ..
+                }) => {
                     history
                         .push(json!({"key":key,"body":body,"expected":expected,"actual":actual}));
                     j["events"][&e.id]["attempts"] = json!(history);
@@ -246,7 +248,7 @@ pub async fn reconcile(dir: &str, id: &str) -> Result<()> {
         return Ok(());
     }
     let claim = &found[0];
-    // Findings require trusted read access on Server 1.3.0; the writer retrieves them for this explicit recovery command.
+    // Findings require trusted read access on Server 1.5.2; the writer retrieves them for this explicit recovery command.
     let findings = writer_at(&endpoint())?
         .query
         .findings(version, FindingsQuery::default())

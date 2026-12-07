@@ -175,14 +175,16 @@ def process(
                             turn = turns[0]
                             completion = dict(turn.completion)
                             completion["was_override"] = completion["resolved"]["was_override"]
-                            result = TurnResult(
-                                session_id=session_id,
-                                ordinal=turn.ordinal,
-                                collections_searched=turn.collections_searched,
-                                hits=turn.hits or [],
-                                envelopes=turn.envelope or [],
-                                completion=completion,
-                                recovered_from_transcript=True,
+                            result = TurnResult.model_validate(
+                                {
+                                    "session_id": session_id,
+                                    "ordinal": turn.ordinal,
+                                    "collections_searched": turn.collections_searched,
+                                    "hits": turn.hits or [],
+                                    "envelopes": turn.envelope or [],
+                                    "completion": completion,
+                                    "recovered_from_transcript": True,
+                                }
                             )
                     except (MunariumError, ValueError, OSError, KeyError) as error:
                         with db:

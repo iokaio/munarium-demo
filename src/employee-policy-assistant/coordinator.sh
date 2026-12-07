@@ -17,14 +17,14 @@ case "$action" in
     report=cloud ;;
   preview) filter='Kind=preview'; report=preview ;;
   qualify)
-    dotnet test /opt/munarium/clients/dotnet/tests/Ioka.Munarium.Client.Tests -c Release --no-build --no-restore --logger 'trx;LogFileName=sdk-unit.trx' --results-directory "$report_dir"
-    dotnet test /opt/munarium/clients/dotnet/tests/Ioka.Munarium.Client.Conformance -c Release --no-build --no-restore --logger 'trx;LogFileName=sdk-conformance.trx' --results-directory "$report_dir"
+    dotnet test /opt/munarium/clients/dotnet/tests/Ioka.Munarium.Client.Tests -c Release --no-build --no-restore -nodeReuse:false -p:UseSharedCompilation=false --logger 'trx;LogFileName=sdk-unit.trx' --results-directory "$report_dir"
+    dotnet test /opt/munarium/clients/dotnet/tests/Ioka.Munarium.Client.Conformance -c Release --no-build --no-restore -nodeReuse:false -p:UseSharedCompilation=false --logger 'trx;LogFileName=sdk-conformance.trx' --results-directory "$report_dir"
     dotnet Policy.Harness/bin/Release/net10.0/Policy.Harness.dll reports "$report_dir/sdk-unit.trx" 0
     dotnet Policy.Harness/bin/Release/net10.0/Policy.Harness.dll reports "$report_dir/sdk-conformance.trx" 2
     exit ;;
   *) echo 'Unknown test action' >&2; exit 2 ;;
 esac
 test_exit=0
-dotnet test tests/Policy.Tests.csproj -c Release --no-build --no-restore --filter "$filter" --logger "trx;LogFileName=$report.trx" --results-directory "$report_dir" || test_exit=$?
+dotnet test tests/Policy.Tests.csproj -c Release --no-build --no-restore -nodeReuse:false -p:UseSharedCompilation=false --filter "$filter" --logger "trx;LogFileName=$report.trx" --results-directory "$report_dir" || test_exit=$?
 dotnet Policy.Harness/bin/Release/net10.0/Policy.Harness.dll reports "$report_dir/$report.trx" 0
 exit "$test_exit"

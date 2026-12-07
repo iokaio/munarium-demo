@@ -23,11 +23,12 @@ services:
       timeout: 2s
       retries: 30
   server:
-    image: iokaio/munarium:1.3.0@sha256:55078aa474c214dd68d84bfe92d7c6ce2d696fad0f36cc5dd270b160d8c1ec4f
+    image: iokaio/munarium:1.5.2@sha256:c5317d55023832ef09816f7aa5fd5ed3ddbac007fc3f268be86cf7fbdcb37f89
     depends_on:
       postgres: {condition: service_healthy}
     environment:
       MUNARIUM_STORE: postgres
+      MUNARIUM_INFERENCE: enabled
       MUNARIUM_SOURCE_STORE: pg
       MUNARIUM_RETRIEVAL_MODE: postgres
       MUNARIUM_DATABASE_URL: postgres://invoice:invoice-local-only@postgres:5432/invoice
@@ -44,6 +45,11 @@ services:
     environment: {}
     volumes: []
     entrypoint: [python, /opt/munarium/clients/python/conformance/ollama_fixture.py, --bind, 0.0.0.0]
+  semantic-fixture:
+    <<: *runner
+    environment: {}
+    volumes: []
+    entrypoint: [python, /opt/munarium/server/deploy/publication/semantic_stub.py]
   generator:
     <<: *runner
     environment: {DEMO_PROFILE: '${DEMO_PROFILE:-default}'}
@@ -73,6 +79,7 @@ services:
       MUNARIUM_MGMT_TOKEN: invoice-mgmt
       MUNARIUM_OLLAMA_FIXTURE_URL: http://sdk-fixture:11434
       MUNARIUM_OLLAMA_SERVER_ENDPOINT: http://sdk-fixture:11434
+      MUNARIUM_SEMANTIC_ENDPOINT: http://semantic-fixture:8787/v1
     volumes:
       - ../../tools/test_server_routing.py:/qualification/test_server_routing.py:ro
       - inputs:/inputs:ro

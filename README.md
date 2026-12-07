@@ -4,7 +4,7 @@ Six working retrieval applications built with [Munarium](https://github.com/ioka
 
 The application is an ASP.NET Core 10 Razor Pages backend for the browser. It keeps Server credentials on the server and issues scoped capabilities for each corpus. The repository includes all six datasets, runbooks, shapes, provider definitions, and loading tools.
 
-The repository also includes [13 additional demo applications](#additional-demo-applications) built with the official Python, C#, Java and Rust clients, covering desktop tools, batch jobs, workers, terminal applications and CI workflows.
+The repository also includes [15 additional demo applications](#additional-demo-applications) built with the official Python, C#, Java and Rust clients, covering desktop tools, batch jobs, workers, terminal applications and CI workflows.
 
 Use it to evaluate source retrieval, answer citations, model selection and
 collection access before building your own application. The data-room personas
@@ -20,10 +20,12 @@ and recorded validation.
 
 The web starts with **Claude / Fast**, using Haiku 5.5. See the
 [1.4.0 web upgrade guide](docs/releases/server-1.4.0.md) for provider settings,
-streaming behavior and migrations. **The thirteen additional apps retain Server 1.3.0** and
-use official client source packages 1.2.0 from the Server 1.3.0 release checkout. The [1.3.0 integration and upgrade guide](docs/releases/server-1.3.0.md)
-explains the new APIs, the pinned image, and the acceptance and database
-restore needed for an upgrade. The web application continues to use runbook sessions.
+streaming behavior and migrations. The web app uses runbook sessions. The
+thirteen original additional apps use Server 1.5.2 and official 1.5.2 client
+source. Inventory also uses Matrix 1.5.2. The Lens search and time-slice
+evidence demos have their own 1.5.2 service and client pins.
+See the [1.5.2 compatibility record](docs/releases/server-1.5.2.md)
+and the historical [1.3.0 upgrade and database restoration guide](docs/releases/server-1.3.0.md).
 
 ![Munarium Demo overview](docs/images/overview.png)
 
@@ -70,6 +72,8 @@ Each walkthrough starts with a business case and includes isolated Docker setup,
 | [Quality investigation](docs/demos/quality-investigation/README.md) | Java job | Combine frozen observations and procedures while preserving disagreements and corrections. |
 | [Engineering change review](docs/demos/engineering-change-review/README.md) | Rust CI executable | Enforce required fields and produce scoped, cited advisory findings for supplied diffs. |
 | [Retrieval evaluation bench](docs/demos/retrieval-evaluation/README.md) | Python CLI | Compare retrieval settings, access boundaries, grounding and repeated completions. |
+| [Support search with Munarium Lens](docs/demos/lens-semantic-search/README.md) | Python, C# and Rust CLIs | Compare hash, semantic and reranked evidence against a fictional support corpus and verify rollback. |
+| [Time-slice evidence](docs/demos/time-slice-evidence/README.md) | .NET, Python and Rust CLIs | Capture dated PostgreSQL and DynamoDB evidence through Matrix and find it through Server and Lens. |
 | [Inventory replenishment briefing](docs/demos/inventory-replenishment/README.md) | Python with Matrix | Combine complete governed inventory rows with cited procedures for human planning. |
 
 These additional demos use OpenAI, Anthropic and OpenRouter for real AI tests, with more cases on OpenAI and Anthropic. Their keyless controlled fixtures perform no model inference. See the [demo plan](docs/other-demo-plans.md) and [qualification guide](docs/demo-qualification.md) for fixture profiles, resource measurements and remaining platform checks.

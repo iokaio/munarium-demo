@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('test','cloud','stop')][string]$Action='test',[string]$Project='bench-wave2')
 $ErrorActionPreference='Stop'
-if ($Project -notmatch '^bench-[a-z0-9-]+$') { throw 'Use an isolated bench- project name.' }
+if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?bench-[a-z0-9-]+$') { throw 'Use an isolated bench- project name.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     & (Join-Path $PSScriptRoot '../../tools/demo_preflight.ps1') -Demo 'retrieval-evaluation' -Profile $fixtureProfile
@@ -29,7 +29,7 @@ try {
     Invoke-Bench @('build','tests')
     docker image inspect munarium-bench-runner:local --format '{{.Id}} {{.Size}}' | Set-Content "$local/runner.txt"
     Invoke-Bench @('run','--rm','--no-deps','unit','unit','--work',"$report/unit")
-    Invoke-Bench @('up','-d','server','provider-fixture','sdk-fixture','faults')
+    Invoke-Bench @('up','-d','server','provider-fixture','sdk-fixture','semantic-fixture','faults')
     Invoke-Bench @('run','--rm','--no-deps','generator')
     if ($Action -eq 'cloud') {
         $failed=$false

@@ -1,10 +1,11 @@
 # Server 1.3.0 demo upgrade
 
-All fourteen demo stacks pin the published **Munarium Server 1.3.0** image.
-The root web stack and restore drill use the same digest by default; an existing
-`MUNARIUM_IMAGE` override still takes precedence. Each additional application has
-its own literal Compose pin and requires 1.3.0 during bootstrap. Inventory also
-sets Matrix's target Server version to 1.3.0.
+For the September 26, 2026 upgrade, all fourteen demo stacks pinned the
+published **Munarium Server 1.3.0** image. The root web stack and restore drill
+used the same default digest, with `MUNARIUM_IMAGE` available as an override.
+Each additional application pinned the digest in its own Compose file and
+required 1.3.0 during bootstrap. Inventory also set Matrix's target Server
+version to 1.3.0. See [current compatibility](README.md) for today's pins.
 
 ## Published artifact
 

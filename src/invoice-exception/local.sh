@@ -6,7 +6,7 @@ action=${1:-test}
 if [ "$action" = cloud ] && [ "${DEMO_PROFILE:-default}" != default ]; then echo 'Cloud qualification uses the default corpus' >&2; exit 2; fi
 project=${2:-invoice-wave1}
 case "$action" in test|cloud|stop) ;; *) echo 'Use test, cloud, or stop.' >&2; exit 2;; esac
-case "$project" in invoice-*) ;; *) echo 'Use a project beginning invoice-.' >&2; exit 2;; esac
+case "$project" in invoice-*|demo-[a-z0-9]*-invoice-*) ;; *) echo 'Use a project beginning invoice-.' >&2; exit 2;; esac
 case "$project" in *[!a-z0-9-]*) echo 'Project must contain lowercase letters, digits, and hyphens.' >&2; exit 2;; esac
 endpoint=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
 case "$endpoint" in unix://*|npipe://*) ;; *) echo 'Select a local Docker context.' >&2; exit 2;; esac
@@ -29,7 +29,7 @@ test_run="$(date -u +%Y%m%dT%H%M%SZ)-$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n
 test_report="/work/test/$test_run"
 compose build tests
 compose run --rm --no-deps tests unit --work "$test_report"
-compose up -d server provider-fixture sdk-fixture
+compose up -d server provider-fixture sdk-fixture semantic-fixture
 compose run --rm --no-deps generator
 if [ "$action" = cloud ]; then
     cloud_run="$(date -u +%Y%m%dT%H%M%SZ)-$$"
