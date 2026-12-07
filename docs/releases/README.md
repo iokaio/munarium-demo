@@ -13,6 +13,7 @@ and [Server 1.2 guide](server-1.2.md) retain the earlier transition context.
 |---|---|
 | Root web Compose and restore-drill fallback | Server 1.4.0; custom HTTP adapter using `/v1` runbook sessions |
 | Thirteen additional demo Compose stacks | Server 1.3.0, each pinned by the same immutable image digest |
+| Time-slice evidence | Server, Matrix and Lens CPU 1.5.2, pinned images and published .NET clients. [Stack identities](../demos/time-slice-evidence/README.md#pinned-stack) |
 | Additional demo SDK checkout | `eaa04ac6da25cb332b674c6535013a19b87fa0e7`; Server 1.3.0 public release source |
 | Official Server client source packages | 1.2.0, targeting Server 1.3.0 and supporting minors 1.3/1.2 |
 | Rust wire crates | `munarium-api-types` and `munarium-proto` 1.3.0 |

@@ -1,13 +1,18 @@
 # Demo qualification profiles and resource checks
 
-The thirteen applications have isolated Docker workflows. Their recorded results establish the tested fixture, application, client, service and host combination. A successful default workload does not establish stress capacity or native desktop behavior.
+The applications have isolated Docker workflows. Their recorded results establish the tested fixture, application, client, service and host combination. A successful default workload does not establish stress capacity or native desktop behavior.
 
-The checked-in stacks use Server **1.3.0** and official SDK source
+The original thirteen stacks use Server **1.3.0** and official SDK source
 `eaa04ac6da25cb332b674c6535013a19b87fa0e7` (Server client packages 1.2.0).
 See [local upgrade qualification](releases/server-1.3.0.md)
 for the current controlled runs. The September 11 measurements below retain
 their original Server 1.1.1 and SDK baseline; they are not new 1.3.0 resource,
 real-model or host-platform measurements.
+
+[Time-slice evidence](demos/time-slice-evidence/README.md) adds a default
+fictional fixture with published Server, Matrix and CPU Lens 1.5.2. Its host
+CLI uses assigned loopback ports and exercises the real local inference
+endpoint.
 
 ## Capacity preflight
 
@@ -20,7 +25,7 @@ Every demo's `local.ps1` and `local.sh` calls the shared [PowerShell](../tools/d
 | Free Docker storage | 15 GiB | 25 GiB |
 | Free output storage | 1 GiB | 2 GiB |
 
-These are conservative operational guardrails, not measured minimum requirements. The preflight also checks a local Linux Docker engine and Compose. Automated stacks publish no host service ports, so their normal test runs cannot collide with an occupied host port. A manually published desktop endpoint must be checked separately. Stopping a project does not require capacity checks.
+These are conservative operational guardrails, not measured minimum requirements. The preflight also checks a local Linux Docker engine and Compose. Most automated stacks publish no host service ports. Time-slice evidence uses loopback ports for its host CLI, so concurrent projects need distinct port ranges. Stopping a project does not require capacity checks.
 
 ## Measure a complete workload
 
