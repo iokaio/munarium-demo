@@ -90,12 +90,12 @@ internal sealed partial class Workflow(
         await RefusalAsync("unbounded-join", HistoryRequired);
         Console.Error.WriteLine("Building the hash index and resolving sealed evidence.");
         await BuildHashIndexAsync();
-        var hash = await VerifySearchAsync(false, handling, dispatch, retired);
+        var hash = await VerifySearchAsync(handling, dispatch, retired);
         await ApplySqlAsync("changed");
         await RefusalAsync(Production, SliceChanged);
         Console.Error.WriteLine("Enrolling Lens CPU and checking semantic citations.");
         await EnrollLensAsync();
-        var lens = await VerifySearchAsync(true, handling, dispatch, retired);
+        var lens = await VerifySearchAsync(handling, dispatch, retired, hash);
         Check(hash.ByEvidence.OrderBy(x => x.Key).SequenceEqual(lens.ByEvidence.OrderBy(x => x.Key)),
             "Hash and Lens searches cited different sealed evidence.");
         return
@@ -105,8 +105,8 @@ internal sealed partial class Workflow(
             $"refused no-history={HistoryRequired}",
             $"refused unbounded-join={HistoryRequired}",
             $"refused changed-slice={SliceChanged}",
-            $"hash slice-documents={hash.Documents} sealed-sections={hash.ByEvidence.Count}",
-            $"lens policy-documents={lens.Policies} slice-documents={lens.Documents} sealed-sections={lens.ByEvidence.Count}",
+            $"hash slice-documents={hash.Documents.Count} sealed-sections={hash.ByEvidence.Count}",
+            $"lens policy-documents={lens.Policies} slice-documents={lens.Documents.Count} sealed-sections={lens.ByEvidence.Count}",
         ];
     }
 

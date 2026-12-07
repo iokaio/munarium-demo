@@ -76,9 +76,13 @@ Keep credentials out of command output, URLs, tracked files and reports.
    Find the four published paths via search. Fetch each cited Server document,
    then fetch every section's sealed evidence rows and match its logical result
    hash and expected rows. Apply and probe `workshop-lens`, bind the 768-dimensional
-   embedding and reranker, build and enroll the semantic index. Search again for
+   embedding and reranker with up to eight reranked candidates per search
+   and a 60-second inference deadline,
+   then build and enroll the semantic index. Search again for
    both policy sources and all four slice documents, verify applied inference and
-   resolve their citations. Search results can vary in rank.
+   resolve their citations. A Lens hit can contain only part of a document.
+   Match its source ID, path and content hash to the version verified during hash
+   search, then resolve that version's sealed section citations again.
 
 The Server collection is `workshop-evidence`. The runbook binds the
 `workshop/slices/` prefix and the exact content hashes of the two updated
