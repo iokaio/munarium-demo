@@ -30,8 +30,8 @@ their code, and copy the patterns into their own application.
 ## Rules that apply to every task
 
 Read [AGENTS.md](../../AGENTS.md) before changing anything. It is the
-authoritative instruction file, and `CLAUDE.md` is an identical copy. The
-rules most often relevant are these.
+authoritative instruction file; there is no `CLAUDE.md`. The rules most
+often relevant are these.
 
 - Read the actual Compose file, lockfile and source pin before changing a
   dependency. The web stack and the additional demos pin different Server
