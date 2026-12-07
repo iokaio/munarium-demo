@@ -71,9 +71,8 @@ including `src/time-slice-evidence/CONTRACT.md` and `tools/corpora/README.md`.
 The reorganization did not rewrite existing pages. A reviewer comparing them
 with the current code will find these older statements:
 
-- `docs/guides/quickstart.md` says that starting the stack creates Server
-  1.3.0. The root `docker-compose.yml` pins the Server 1.4.0 digest recorded in
-  `docs/releases/server-1.4.0.md`.
+- At the time of the move, `docs/guides/quickstart.md` still described Server
+  1.3.0. The quickstart now reflects the Server 1.4.0 pin in `docker-compose.yml`.
 - `docs/architecture.md` and `docs/demos/plan.md` describe thirteen additional
   applications. There are now fifteen.
 - The root `README.md` gives 2026-09-14 as the date on which the repository
