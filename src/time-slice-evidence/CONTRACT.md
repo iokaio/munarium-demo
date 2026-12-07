@@ -64,9 +64,10 @@ Keep credentials out of command output, URLs, tracked files and reports.
 4. Apply the `workshop-no-history` and `workshop-unbounded` contracts and
    their corresponding `no-history` and `unbounded-join` documents. Verify that
    each September request is refused with `query_document_history_required`.
-   Apply `fixtures/postgres/changed.sql` and rerun September for
-   `production-slices`. Verify `query_document_slice_changed` and that
-   the original slice and its sealed evidence remain available.
+   After verifying the original publication, apply `fixtures/postgres/changed.sql`
+   and rerun September for `production-slices`. Verify
+   `query_document_slice_changed` and that the original slice and its sealed
+   evidence remain available.
 5. Build and activate the hash index using `workshop-evidence` shape and runbook.
    Find the four published paths via search. Fetch each cited Server document,
    then fetch every section's sealed evidence rows and match its logical result

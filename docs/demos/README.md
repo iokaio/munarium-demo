@@ -1,8 +1,8 @@
 # Demo applications
 
-Each new demo has its own code, Docker setup, and tests under `src/<demo-name>/`. Each `docs/demos/<demo-name>/` folder contains a `README.md` walkthrough, recorded validation, and a linked `application.png` rendering. Every walkthrough begins with a business case explaining why a company might build a similar solution.
+Each demo has its own code, Docker setup, and tests under `src/<demo-name>/`. Each `docs/demos/<demo-name>/` folder contains a `README.md` walkthrough and validation notes. Every walkthrough begins with a business case explaining why a company might build a similar solution.
 
-All thirteen stacks pin Server **1.3.0** and official clients from
+The original thirteen stacks pin Server **1.3.0** and official clients from
 `eaa04ac6da25cb332b674c6535013a19b87fa0e7` (Server client packages **1.2.0**).
 The [current compatibility record](../releases/server-1.3.0.md)
 separates local upgrade qualification from the dated stress, native and online
@@ -22,4 +22,5 @@ does not change these independently pinned Compose files.
 - [Quality investigation packet](quality-investigation/README.md): Java batch job combining frozen ledger observations and procedures, explicit disagreements and child-version corrections. Source: [src/quality-investigation](../../src/quality-investigation).
 - [Engineering change review](engineering-change-review/README.md): Rust CI executable with trusted component scopes, cited advisory findings, deterministic exit codes and transcript recovery. Source: [src/engineering-change-review](../../src/engineering-change-review).
 - [Inventory replenishment briefing](inventory-replenishment/README.md): Python CLI combining governed Matrix rows, completeness and freshness checks, sealed citations and supporting procedures. Source: [src/inventory-replenishment](../../src/inventory-replenishment).
+- [Time-slice evidence](time-slice-evidence/README.md): .NET CLI using Server, Matrix and Lens 1.5.2 for folder sync, dated PostgreSQL and DynamoDB captures, and searchable sealed evidence. Source: [src/time-slice-evidence](../../src/time-slice-evidence).
 - [Demo plan](../other-demo-plans.md): portfolio, recorded status and implementation guidance.
