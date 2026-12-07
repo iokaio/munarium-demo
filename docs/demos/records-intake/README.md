@@ -88,7 +88,7 @@ The final source passed the same 19 application and 82 SDK checks through Git Ba
 Run one invocation per Compose project at a time because its credential volume is shared. Native Linux/macOS hosts and ARM64 remain pending; a Windows-hosted Linux-container pass does not qualify those platforms. Runtime and package licenses remain with the pinned dependencies. The original generator material, documentation and rendering are Apache-2.0 demo assets.
 
 
-Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../../demo-qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
+Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
 
 ## Held-out and stress profiles
 

@@ -126,7 +126,7 @@ On 2026-09-10, Docker Desktop on Windows with Linux/AMD64 containers passed all 
 The built runner image occupies approximately 2.23 GB. The measured Windows Docker engine exposed 12 CPUs and 31.3 GiB RAM; these are the test environment, not minimum requirements. Idle Server, PostgreSQL, and controlled fixture together used about 91 MiB. The application integration/acceptance/UI run took about 39 seconds, including the token-expiry wait. Package and image downloads depend on cache state; real-provider latency varies. No local completion model is provisioned.
 
 
-Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../../demo-qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
+Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
 
 ## Fixture profiles and native Windows qualification
 

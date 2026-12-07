@@ -90,7 +90,7 @@ Recorded completion usage was 2272 input / 540 output tokens for OpenAI, 2514 / 
 Docker Desktop exposed Linux/x86_64, 12 CPUs and about 31.3 GiB memory; these are observed resources, not minimum requirements. Native Linux/macOS hosts and ARM64 remain unqualified. Synthetic fixtures, documentation and plots are Apache-2.0 material; dependencies retain their own licenses.
 
 
-Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../../demo-qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
+Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
 
 ## Held-out and stress profiles
 

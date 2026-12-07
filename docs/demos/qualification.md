@@ -3,22 +3,22 @@
 The additional applications have isolated Docker workflows. Their recorded results
 apply to the tested fixture, application, client, service and host combination.
 The September 11 measurements below describe the original Server 1.1.1 and SDK
-baseline. The [1.3.0 upgrade guide](releases/server-1.3.0.md) and
-[1.5.2 compatibility record](releases/server-1.5.2.md) report later controlled runs.
+baseline. The [1.3.0 upgrade guide](../releases/server-1.3.0.md) and
+[1.5.2 compatibility record](../releases/server-1.5.2.md) report later controlled runs.
 
 The thirteen original stacks use Server and official SDK source packages 1.5.2.
-Inventory also uses Matrix 1.5.2. The [Lens semantic search demo](demos/lens-semantic-search/README.md)
+Inventory also uses Matrix 1.5.2. The [Lens semantic search demo](lens-semantic-search/README.md)
 uses Server and CPU Lens 1.5.2 with published Python, .NET and Rust clients.
 Its default fixture checks extraction, semantic coverage, shadow receipts,
 serving and reranking, cross-client rank tables and rollback.
 
-[Time-slice evidence](demos/time-slice-evidence/README.md) adds a default
+[Time-slice evidence](time-slice-evidence/README.md) adds a default
 fictional fixture with published Server, Matrix and CPU Lens 1.5.2. Its .NET, Python
 and Rust walkthroughs use assigned loopback ports and exercise local CPU inference.
 
 ## Capacity preflight
 
-Every demo's `local.ps1` and `local.sh` calls the shared [PowerShell](../tools/demo_preflight.ps1) or [POSIX](../tools/demo_preflight.sh) preflight before building. A pinned Python container reads available memory, CPU count, free Docker storage and free space on the output mount. It has no network, Docker socket, private oracle or provider credentials. Reports are retained under `artifacts/<demo>/preflight/`.
+Every demo's `local.ps1` and `local.sh` calls the shared [PowerShell](../../tools/demo_preflight.ps1) or [POSIX](../../tools/demo_preflight.sh) preflight before building. A pinned Python container reads available memory, CPU count, free Docker storage and free space on the output mount. It has no network, Docker socket, private oracle or provider credentials. Reports are retained under `artifacts/<demo>/preflight/`.
 
 | Guardrail | Default and held-out | Stress |
 |---|---:|---:|
@@ -31,7 +31,7 @@ These are conservative operational guardrails, not measured minimum requirements
 
 ## Measure a complete workload
 
-The [PowerShell recorder](../tools/measure_demo.ps1) and [POSIX recorder](../tools/measure_demo.sh) execute the existing complete keyless test command in a fresh project. Use the demo's required project-name prefix. The local test wrappers also
+The [PowerShell recorder](../../tools/measure_demo.ps1) and [POSIX recorder](../../tools/measure_demo.sh) execute the existing complete keyless test command in a fresh project. Use the demo's required project-name prefix. The local test wrappers also
 accept a leading `demo-<namespace>-` before that prefix, for example
 `demo-a-invoice-measured`:
 
@@ -51,7 +51,7 @@ The first recorded default invoice measurements passed the complete 29 applicati
 
 ## Pinned images and download sizes
 
-[demo_image_inventory.ps1](../tools/demo_image_inventory.ps1) reads the pinned public registry manifests without pulling image layers. The 2026-09-11 inventory recorded these compressed layer bytes for Linux/AMD64. Each listed digest also has a Linux/ARM64 manifest:
+[demo_image_inventory.ps1](../../tools/demo_image_inventory.ps1) reads the pinned public registry manifests without pulling image layers. The 2026-09-11 inventory recorded these compressed layer bytes for Linux/AMD64. Each listed digest also has a Linux/ARM64 manifest:
 
 | Image | Compressed layer bytes, AMD64 |
 |---|---:|
@@ -81,4 +81,4 @@ For the employee-policy desktop, record this supplementary checklist separately 
 
 Container headless tests remain required and cannot substitute for these OS-integration checks.
 
-The [employee policy assistant walkthrough](demos/employee-policy-assistant/README.md) records the completed native Windows x64 check on 2026-09-11: launch, question entry, grounded answer/source inspection, Windows file-picker export and identity-state clearing. It used the held-out canned backend. Native Linux/macOS and ARM64 checks remain pending; the Windows result does not qualify those environments.
+The [employee policy assistant walkthrough](employee-policy-assistant/README.md) records the completed native Windows x64 check on 2026-09-11: launch, question entry, grounded answer/source inspection, Windows file-picker export and identity-state clearing. It used the held-out canned backend. Native Linux/macOS and ARM64 checks remain pending; the Windows result does not qualify those environments.

@@ -71,7 +71,7 @@ The generator fixes seed 13091, revision 1, UTC logical time September 11, 2026,
 The recorded runs used Linux/AMD64 containers. Native Linux/macOS hosts and ARM64 remain unqualified. The optional Java port is a separate extension. Use `stop` to retain containers, or `docker compose --env-file ../../.env.local.sample -p inventory-wave3 down` from the source folder to remove only this project's containers/network while retaining volumes. Adding `-v` explicitly destroys its named databases, credentials and generated volumes; host reports remain.
 
 
-Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../../demo-qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
+Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
 
 ## Held-out and stress profiles
 

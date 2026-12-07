@@ -68,7 +68,7 @@ The generator fixes seed 9091, template `meeting-v1`, UTC logical date 2026-09-1
 Reports, generated inputs, credentials and databases survive `stop`. To remove this project's containers and network while retaining evidence volumes, use `docker compose --env-file ../../.env.local.sample -p meetings-wave2 down` from the source directory. Adding `-v` explicitly destroys only that project's named volumes; host reports remain. Native Linux/macOS hosts, ARM64 and desktop rendering are not qualified by the Windows Docker run.
 
 
-Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../../demo-qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
+Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
 
 ## Held-out and stress profiles
 

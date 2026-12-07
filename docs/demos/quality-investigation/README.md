@@ -89,7 +89,7 @@ The generator fixes seed 10091, template revision 1, the eight-lot profile, ROOT
 `stop` retains everything. To remove only this project's containers and network while retaining volumes, run `docker compose --env-file ../../.env.local.sample -p quality-wave2 down` from this source folder. Adding `-v` explicitly destroys its named data/input/credential volumes; host reports remain. Native Linux/macOS hosts and ARM64 require their own qualification; Docker Desktop on Windows is not evidence of those host platforms.
 
 
-Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../../demo-qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
+Shared [capacity checks, workload measurement, image download sizes and native-host checklist](../qualification.md) apply to this demo. Reports describe the selected profile and retain failed outcomes.
 
 ## Held-out and stress profiles
 
