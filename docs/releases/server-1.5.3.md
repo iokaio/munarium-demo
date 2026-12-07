@@ -35,12 +35,30 @@ version probes. The web adapter handles scoped runbook sessions and forwards
 stream progress and heartbeats. The thirteen original demos build their
 client dependencies from the pinned upstream checkouts, including Java.
 
+## Reproduce the current web default
+
+The root Compose fallback selects the published index. For an explicit pin,
+set `MUNARIUM_IMAGE` in the root `.env`.
+
+```dotenv
+MUNARIUM_IMAGE=iokaio/munarium@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb
+```
+
+To build Server from the same source revision, use the `server` directory as
+the Docker build context. [Pinned Server Dockerfile](https://github.com/iokaio/munarium/blob/3518883efcede1edb07bdf4dbf94db9618cfad03/server/Dockerfile)
+
+```console
+docker build --build-arg SOURCE_REVISION=3518883efcede1edb07bdf4dbf94db9618cfad03 --build-arg BUILD_VERSION=1.5.3 -t munarium-server:1.5.3-source https://github.com/iokaio/munarium.git#3518883efcede1edb07bdf4dbf94db9618cfad03:server
+```
+
+Set `MUNARIUM_IMAGE=munarium-server:1.5.3-source` in the root `.env` to use
+your local build. Docker assigns the local build its own image digest.
+
 ## Upgrade an existing web deployment
 
 Follow [backup and rollback](../ops/upgrade-rollback.md) before changing the
-image for an existing database. The root Compose fallback selects the
-published index. If your `.env` sets an explicit image, update it to
-`MUNARIUM_IMAGE=iokaio/munarium@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb`.
+image for an existing database. Update any explicit `MUNARIUM_IMAGE` override
+using the recipe above.
 After starting, verify `/readyz` and the Server
 version in the page footer. Check retrieval and citations against an active
 corpus and verify its persona boundaries. The [1.4.0 web guide](server-1.4.0.md)

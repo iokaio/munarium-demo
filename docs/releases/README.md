@@ -87,6 +87,11 @@ Dated walkthrough results and screenshots retain their original versions.
 These local runs made no hosted deployment or paid-provider calls. The separate
 [recorded online acceptance](#recorded-121-online-acceptance) remains below.
 
+## Reproduce the current web default
+
+The [Server 1.5.3 recipe](server-1.5.3.md#reproduce-the-current-web-default)
+shows how to select the published image or build the pinned Server source.
+
 ## Recorded 1.2.1 online acceptance
 
 The online demo was upgraded on 2026-09-14 after a coordinated Azure database

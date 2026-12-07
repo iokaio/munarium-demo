@@ -191,6 +191,7 @@ Server continues indexing when a source is denied. See the
 | 2026-09-26 | Server 1.3.0 | Server 1.3.0 | #21 |
 | 2026-10-09 | Server 1.4.0 | Server 1.3.0 | #23 |
 | 2026-12-06 | Server 1.4.0 | Server, Matrix and Lens 1.5.2 | #39 |
+| 2026-12-07 | Server 1.5.3 | Server, Matrix and Lens 1.5.3 | #42 |
 
 ## Pull requests closed without merging
 
