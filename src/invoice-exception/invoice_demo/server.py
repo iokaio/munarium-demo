@@ -20,7 +20,9 @@ def client(token: str, uid: str) -> MunariumClient:
     return MunariumClient.rest(
         ClientOptions(
             ca_bundle_file=os.environ.get("MUNARIUM_CA_BUNDLE_FILE", "/trust/ca.crt"),
-            endpoint=os.environ.get("MUNARIUM_REST_URL", "https://server:8080"), token=token, uid=uid
+            endpoint=os.environ.get("MUNARIUM_REST_URL", "https://server:8080"),
+            token=token,
+            uid=uid,
         )
     )
 

@@ -41,10 +41,12 @@ python tools/setup.py load --corpus support --provider ollama --approve
 python tools/setup.py verify --corpus support
 ```
 
-Open <https://localhost:5310/support> for the first workspace. Other workspaces
+Trust the generated CA before opening <https://localhost:5310/support>.
+Other workspaces
 become searchable after their corpora are loaded. To load all six, run
 `python tools/setup.py load --provider ollama --approve`, then
 `python tools/setup.py verify`.
+[Browser CA setup](docs/guides/quickstart.md#trust-the-local-ca)
 
 The full dataset has 70,415 documents; archive verification, extraction, and
 indexing take longer than starting the containers. Ollama downloads approximately

@@ -114,9 +114,7 @@ def test_lost_stream_recovery(monkeypatch):
 
 def test_empty_transcript_does_not_retry():
     path = ROOT / "diagnostics/outage"
-    httpx.post(
-        "https://tls-bridge:11434/mode", json={"mode": "unavailable"}
-    ).raise_for_status()
+    httpx.post("https://tls-bridge:11434/mode", json={"mode": "unavailable"}).raise_for_status()
     try:
         with pytest.raises(MunariumError):
             run("/inputs", "/credentials", path, "case-003", complete=True)

@@ -95,9 +95,7 @@ def test_lost_stream_and_explicit_recovery(monkeypatch):
 
 def test_provider_outage_never_blindly_replays():
     path = ROOT / "provider-outage"
-    httpx.post(
-        "https://tls-bridge:11434/mode", json={"mode": "unavailable"}
-    ).raise_for_status()
+    httpx.post("https://tls-bridge:11434/mode", json={"mode": "unavailable"}).raise_for_status()
     try:
         with pytest.raises(MunariumError):
             process("/inputs", "/credentials", path, "case-003")
