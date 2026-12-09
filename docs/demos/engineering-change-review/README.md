@@ -4,7 +4,7 @@
 
 A software company may want reviewers to see relevant design decisions and release procedures beside a proposed change. Engineers otherwise need to find those requirements manually, and a missing owner or migration discussion can be noticed late. A similar CI executable could attach cited advisory findings while enforcing a small set of deterministic submission rules. Engineers retain responsibility for technical correctness, security review and release approval. The fictional changes demonstrate workflow integration; they do not establish defect reduction or the reliability of an autonomous code reviewer.
 
-Current runtime: Server **1.5.3**, official Server client source packages **1.5.3**. See the [1.5.3 compatibility record](../../releases/server-1.5.3.md) for current checks. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
+Current runtime: Server **1.6.0**, official Server client source packages **1.6.0**. See the [1.6.0 compatibility record](../../releases/server-1.6.0.md) for the published pins. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
 
 ## Application
 
@@ -16,7 +16,7 @@ The image is a Pillow rendering of actual CLI output, not an operating-system sc
 
 ## Run and inspect
 
-Prerequisites are Git and local Docker with Compose and Linux containers. The runner pins Rust 1.98 and fetches the complete official client checkout at `3518883efcede1edb07bdf4dbf94db9618cfad03`. The application uses the official Rust client by path dependency and commits its Cargo lockfile. Server 1.5.3 and PostgreSQL/pgvector are pinned by image digest.
+Prerequisites are Git and local Docker with Compose and Linux containers. The runner pins Rust 1.98 and fetches the complete official client checkout at `958c8df42f5b599f53d9d729ab720c43bbe0c209`. The application uses the official Rust client by path dependency and commits its Cargo lockfile. Server 1.6.0 and PostgreSQL/pgvector are pinned by image digest.
 
 | Action | PowerShell from repository root | POSIX from repository root |
 |---|---|---|

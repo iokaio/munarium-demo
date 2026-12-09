@@ -429,10 +429,11 @@ async fn semantic_hits(
 
 fn server_client(role: &str) -> Result<ServerApiClient> {
     Ok(ServerApiClient::rest(
-        MunariumClientOptions::new("http://server:8080")
+        MunariumClientOptions::new("https://server:8080")
             .token(env::var(role)?)
             .uid("slice-demo")
-            .request_timeout(Duration::from_secs(180)),
+            .request_timeout(Duration::from_secs(180))
+            .with_ca_bundle_file("/trust/ca.crt"),
     )?)
 }
 
@@ -440,9 +441,16 @@ fn server_client(role: &str) -> Result<ServerApiClient> {
 async fn main() -> Result<()> {
     let server = server_client("DEMO_SERVER_RW")?;
     let management = server_client("DEMO_SERVER_MGMT")?;
-    let matrix = MatrixClient::new("http://dynamodb:8180", Some(&env::var("DEMO_MATRIX_RW")?));
-    let matrix_management =
-        MatrixClient::new("http://dynamodb:8180", Some(&env::var("DEMO_MATRIX_MGMT")?));
+    let matrix = MatrixClient::with_ca_bundle_file(
+        "https://dynamodb:8180",
+        Some(&env::var("DEMO_MATRIX_RW")?),
+        "/trust/ca.crt",
+    )?;
+    let matrix_management = MatrixClient::with_ca_bundle_file(
+        "https://dynamodb:8180",
+        Some(&env::var("DEMO_MATRIX_MGMT")?),
+        "/trust/ca.crt",
+    )?;
     timeout(Duration::from_secs(180), async {
         loop {
             match matrix.healthz().await {
@@ -456,9 +464,9 @@ async fn main() -> Result<()> {
             match matrix.version().await {
                 Ok(version) if version.server_compatibility.as_deref() == Some("exact") => {
                     ensure!(
-                        version.version == "1.5.3"
-                            && version.server_version.as_deref() == Some("1.5.3"),
-                        "Expected Matrix and Server 1.5.3"
+                        version.version == "1.6.0"
+                            && version.server_version.as_deref() == Some("1.6.0"),
+                        "Expected Matrix and Server 1.6.0"
                     );
                     return Ok(());
                 }

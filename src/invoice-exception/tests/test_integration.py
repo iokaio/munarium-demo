@@ -16,7 +16,7 @@ from invoice_demo.server import client, query_client
 pytestmark = pytest.mark.integration
 INPUTS = Path("/inputs")
 CREDENTIALS = Path("/credentials")
-FIXTURE = "http://provider-fixture:11434"
+FIXTURE = "https://tls-bridge:11434"
 
 
 def count():

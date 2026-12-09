@@ -23,10 +23,10 @@ class IntegrationTest {
     private OrderEvent event() throws Exception { return Fixtures.events(Path.of("/inputs")).getFirst(); }
     private Inbox inbox(String name) throws Exception { return new Inbox(directory(name), AcceptanceTest.identity(grant)); }
     private static int calls() throws Exception {
-        return Json.MAPPER.readTree(HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("http://provider-fixture:11434/calls")).build(), HttpResponse.BodyHandlers.ofString()).body()).path("calls").asInt();
+        return Json.MAPPER.readTree(HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("https://tls-bridge:11434/calls")).build(), HttpResponse.BodyHandlers.ofString()).body()).path("calls").asInt();
     }
     private static void fixture(String action) throws Exception {
-        assertEquals(200, HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("http://provider-fixture:11434/" + action)).build(), HttpResponse.BodyHandlers.discarding()).statusCode());
+        assertEquals(200, HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("https://tls-bridge:11434/" + action)).build(), HttpResponse.BodyHandlers.discarding()).statusCode());
     }
     @Test void scopedCapabilityCannotOpenAnotherExistingRunbook() throws Exception {
         try (var issuer = Bootstrap.ops(true)) {
@@ -40,7 +40,7 @@ class IntegrationTest {
     @Test void expiredCapabilityFailsBeforeProviderWork() throws Exception {
         try (var issuer = Bootstrap.ops(true)) {
             var token = issuer.tokens.mint(new Tokens.IssueTokenRequest(grant.uid(), 0, List.of(), List.of("query"), List.of(grant.runbooks().get("event-001").split("@")[0]), 1L));
-            // Server 1.5.3 allows 30 seconds of JWT clock skew. Wait beyond the issued expiry and allowance.
+            // Server 1.6.0 allows 30 seconds of JWT clock skew. Wait beyond the issued expiry and allowance.
             long remaining = java.time.Duration.between(java.time.Instant.now(), java.time.Instant.parse(token.expiresAt()).plusSeconds(32)).toMillis();
             if (remaining > 0) Thread.sleep(remaining);
             int before = calls();

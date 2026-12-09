@@ -22,7 +22,7 @@ public final class LedgerImport {
     private void save(ObjectNode j) throws Exception { FilesUtil.save(directory.resolve("ledger-journal.json"),j); }
     private MunariumClient writer() {
         String token=System.getenv("MUNARIUM_TOKEN"); if(token==null) throw new IllegalStateException("Trusted write credential absent");
-        return MunariumClient.rest(MunariumClientOptions.of(endpoint).withToken(token).withUid("reconcile-writer").withReadRetries(0));
+        return MunariumClient.rest(MunariumClientOptions.of(endpoint).withToken(token).withUid("reconcile-writer").withReadRetries(0).withCaBundleFile(java.nio.file.Path.of("/trust/ca.crt")));
     }
     public void run(boolean stopAfterDispute) throws Exception {
         try(var lease=new Lease(directory);var c=writer()) {

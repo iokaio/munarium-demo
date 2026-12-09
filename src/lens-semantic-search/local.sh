@@ -10,7 +10,7 @@ case "$selection" in
   python|dotnet|rust) set -- "$selection" ;;
   *) echo 'Use all, python, dotnet or rust' >&2; exit 2 ;;
 esac
-case "$project" in demo-b-?*|demo-d-?*) ;; *) echo 'Use a demo-b- or demo-d- project name' >&2; exit 2 ;; esac
+case "$project" in demo-b-?*|demo-d-?*|d01-demo-b-?*|d01-demo-d-?*) ;; *) echo 'Use a demo-b- or demo-d- project name' >&2; exit 2 ;; esac
 case "$project" in *[!a-z0-9-]*) exit 2 ;; esac
 case "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" in
   unix://*|npipe://*) ;;
@@ -52,6 +52,7 @@ finish() {
   exit "$status"
 }
 trap finish 0
+compose up -d tls-bridge
 compose build "$@"
 for language do
   case "$language" in

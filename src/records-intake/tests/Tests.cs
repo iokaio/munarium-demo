@@ -95,19 +95,19 @@ public sealed class Tests
     [Fact, Trait("Kind", "failure")]
     public async Task FailedBuildRequestKeepsPreviousActiveIndexAndDoesNotRetry()
     {
-        var c = Case(5); await Change(5); using var http = new HttpClient(); await http.GetStringAsync("http://faults:11435/control/fail");
-        try { await Assert.ThrowsAnyAsync<MunariumException>(() => c.App.Build(c.File, "http://faults:11435")); }
-        finally { await http.GetStringAsync("http://faults:11435/control/normal"); }
+        var c = Case(5); await Change(5); using var http = new HttpClient(); await http.GetStringAsync("https://tls-bridge:11435/control/fail");
+        try { await Assert.ThrowsAnyAsync<MunariumException>(() => c.App.Build(c.File, "https://tls-bridge:11435")); }
+        finally { await http.GetStringAsync("https://tls-bridge:11435/control/normal"); }
         Assert.Contains("RECORD-05-A", (await Search(c.File)).Hits.Single().Text); Assert.Equal("build-submitted", c.App.Entries()[c.File].State);
         await Assert.ThrowsAsync<InvalidDataException>(() => c.App.Build(c.File)); await Assert.ThrowsAsync<InvalidDataException>(() => c.App.Resume(c.File));
     }
     [Fact, Trait("Kind", "failure")]
     public async Task LostBuildResponseIsAdoptedOnlyForItsUniqueRunbook()
     {
-        var c = Case(6); await Change(6); using var http = new HttpClient(); await http.GetStringAsync("http://faults:11435/control/drop");
-        try { await Assert.ThrowsAnyAsync<MunariumException>(() => c.App.Build(c.File, "http://faults:11435")); }
-        finally { await http.GetStringAsync("http://faults:11435/control/normal"); }
-        var status = JsonDocument.Parse(await http.GetStringAsync("http://faults:11435/control/normal")).RootElement; var run = status.GetProperty("lastRun").GetString()!;
+        var c = Case(6); await Change(6); using var http = new HttpClient(); await http.GetStringAsync("https://tls-bridge:11435/control/drop");
+        try { await Assert.ThrowsAnyAsync<MunariumException>(() => c.App.Build(c.File, "https://tls-bridge:11435")); }
+        finally { await http.GetStringAsync("https://tls-bridge:11435/control/normal"); }
+        var status = JsonDocument.Parse(await http.GetStringAsync("https://tls-bridge:11435/control/normal")).RootElement; var run = status.GetProperty("lastRun").GetString()!;
         await Assert.ThrowsAsync<InvalidDataException>(() => c.App.Resume(c.File, Case(2).App.Entries()[Relative(2)].RunId));
         await c.App.Resume(c.File, run); Assert.Equal("verified", c.App.Entries()[c.File].State); await c.App.Approve(c.File, run); Assert.Contains("RECORD-06-B", (await Search(c.File)).Hits.Single().Text);
     }

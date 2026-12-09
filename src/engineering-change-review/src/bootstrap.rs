@@ -16,14 +16,15 @@ pub struct Grant {
     pub scopes: BTreeMap<String, String>,
 }
 pub fn endpoint() -> String {
-    env::var("MUNARIUM_REST_URL").unwrap_or("http://server:8080".into())
+    env::var("MUNARIUM_REST_URL").unwrap_or("https://server:8080".into())
 }
 pub fn client_at(url: &str, token: &str, uid: &str) -> Result<MunariumClient> {
     Ok(MunariumClient::rest(
         MunariumClientOptions::new(url)
             .token(token)
             .uid(uid)
-            .read_retries(0),
+            .read_retries(0)
+            .with_ca_bundle_file("/trust/ca.crt"),
     )?)
 }
 pub fn ops(management: bool) -> Result<MunariumClient> {
@@ -43,7 +44,7 @@ pub fn grant() -> Result<Grant> {
 pub async fn ready(c: &MunariumClient) -> Result<()> {
     for _ in 0..60 {
         if let Ok(v) = c.server_version().await {
-            ensure!(v.version == "1.5.3", "Server 1.5.3 required");
+            ensure!(v.version == "1.6.0", "Server 1.6.0 required");
             return Ok(());
         }
         tokio::time::sleep(Duration::from_secs(1)).await;
@@ -107,7 +108,7 @@ pub async fn run(provider: &str, approve: bool) -> Result<()> {
     let api = ops(false)?;
     ready(&api).await?;
     let connection = if provider == "fixture" {
-        "endpoint: http://provider-fixture:11434".into()
+        "endpoint: https://tls-bridge:11434".into()
     } else {
         format!(
             "credentialRef: {{env: {}_API_KEY}}",

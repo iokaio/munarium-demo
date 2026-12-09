@@ -5,8 +5,8 @@ namespace Meetings;
 
 public static class Bootstrap
 {
-    public static string Endpoint => Environment.GetEnvironmentVariable("MUNARIUM_REST_URL") ?? "http://server:8080";
-    public static MunariumClient Client(string token, string uid, string? endpoint = null) => MunariumClient.Rest(new() { Endpoint = endpoint ?? Endpoint, Token = token, Uid = uid, ReadRetries = 0 });
+    public static string Endpoint => Environment.GetEnvironmentVariable("MUNARIUM_REST_URL") ?? "https://server:8080";
+    public static MunariumClient Client(string token, string uid, string? endpoint = null) => MunariumClient.Rest(new() { CaBundleFile = Environment.GetEnvironmentVariable("MUNARIUM_CA_BUNDLE_FILE"), Endpoint = endpoint ?? Endpoint, Token = token, Uid = uid, ReadRetries = 0 });
     public static MunariumClient Writer(string? endpoint = null) => Client(Environment.GetEnvironmentVariable("MUNARIUM_TOKEN") ?? throw new InvalidOperationException("Trusted writer credential required"), "meeting-writer", endpoint);
     public static MunariumClient Reader() => Client("meetings-ro", "meeting-reader");
     public static async Task Ready()
@@ -14,7 +14,7 @@ public static class Bootstrap
         await using var api = Reader();
         for (var attempt = 0; attempt < 60; attempt++)
         {
-            try { Storage.Require((await api.ServerVersionAsync()).Version == "1.5.3", "Server 1.5.3 required"); return; }
+            try { Storage.Require((await api.ServerVersionAsync()).Version == "1.6.0", "Server 1.6.0 required"); return; }
             catch (MunariumException) { await Task.Delay(1000); }
         }
         throw new InvalidOperationException("Server not ready");
@@ -31,7 +31,7 @@ public static class Bootstrap
         var revision = Storage.Hash(File.ReadAllText("/inputs/manifest.json") + template + shape + provider + model);
         var prefix = "meetings-" + revision[..12]; var config = prefix + "-model";
         await using var api = Writer();
-        var connection = provider == "fixture" ? "endpoint: http://provider-fixture:11434" : $"credentialRef: {{ env: {provider.ToUpperInvariant()}_API_KEY }}";
+        var connection = provider == "fixture" ? "endpoint: https://tls-bridge:11434" : $"credentialRef: {{ env: {provider.ToUpperInvariant()}_API_KEY }}";
         await api.Providers.ApplyConfigAsync($$"""
             apiVersion: munarium.ioka.io/v1
             kind: ProviderConfig

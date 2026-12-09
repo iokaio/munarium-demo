@@ -4,7 +4,7 @@
 
 A distributor or retailer can accumulate order holds caused by stock shortages, address problems, missing export documents or substitution requests. Staff must identify the right team and consult the relevant procedure before resolving each hold, and duplicate events can create repeated work. A similar consumer could turn those events into durable, cited review packets and route proposed work consistently. The business value is a clearer exception queue, fewer repeated investigations and traceable handoffs between fulfillment, procurement and customer service. People and existing order systems retain control of shipment and cancellation; the demo's synthetic results are not a measured throughput improvement.
 
-Current runtime: Server **1.5.3**, official Server client source packages **1.5.3**. See the [1.5.3 compatibility record](../../releases/server-1.5.3.md) for current checks. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
+Current runtime: Server **1.6.0**, official Server client source packages **1.6.0**. See the [1.6.0 compatibility record](../../releases/server-1.6.0.md) for the published pins. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
 
 ## Application
 
@@ -18,7 +18,7 @@ Source and harness: [src/order-exception-triage](../../../src/order-exception-tr
 
 ## Run locally
 
-Use Docker Desktop with Linux containers on Windows or macOS, or Docker Engine with Compose on Linux, plus Git. The image contains Java 21, Gradle, generators, and tests; no host JDK is needed. The full official Java client source is fetched at commit `3518883efcede1edb07bdf4dbf94db9618cfad03`, including the Server protobuf definitions. Server 1.5.3, PostgreSQL/pgvector, and the Java base image are pinned by digest. Gradle resolves the application dependency graph using [gradle.lockfile](../../../src/order-exception-triage/gradle.lockfile).
+Use Docker Desktop with Linux containers on Windows or macOS, or Docker Engine with Compose on Linux, plus Git. The image contains Java 21, Gradle, generators, and tests; no host JDK is needed. The full official Java client source is fetched at commit `958c8df42f5b599f53d9d729ab720c43bbe0c209`, including the Server protobuf definitions. Server 1.6.0, PostgreSQL/pgvector, and the Java base image are pinned by digest. Gradle resolves the application dependency graph using [gradle.lockfile](../../../src/order-exception-triage/gradle.lockfile).
 
 From the repository root:
 

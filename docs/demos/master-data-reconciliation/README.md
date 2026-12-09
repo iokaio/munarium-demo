@@ -4,7 +4,7 @@
 
 Companies often receive different supplier details from purchasing, finance and regional directories. A steward must determine whether two rows describe the same supplier, explain the discrepancy, and preserve the reason for any correction. A similar CLI could prepare a consistent review packet and retain both conflicting submissions and approved changes. Plausible benefits include less repeated investigation and clearer accountability for directory maintenance; this synthetic demo measures neither productivity nor financial outcomes. People remain responsible for source truth and approvals, and existing ERP or master-data systems remain responsible for operational updates.
 
-Current runtime: Server **1.5.3**, official Server client source packages **1.5.3**. See the [1.5.3 compatibility record](../../releases/server-1.5.3.md) for current checks. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
+Current runtime: Server **1.6.0**, official Server client source packages **1.6.0**. See the [1.6.0 compatibility record](../../releases/server-1.6.0.md) for the published pins. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
 
 ## Application
 
@@ -16,7 +16,7 @@ The image is a Java2D rendering of actual captured CLI status, not an operating-
 
 ## Run locally
 
-Use local Docker with Linux containers and Compose. Dependencies are downloaded during the first build: the pinned Java 21 image, complete official Munarium checkout `3518883efcede1edb07bdf4dbf94db9618cfad03`, Gradle distribution and locked application dependencies. Server 1.5.3 and pgvector are pinned by digest. Subsequent test commands use Gradle offline mode. No host JDK or database installation is required.
+Use local Docker with Linux containers and Compose. Dependencies are downloaded during the first build: the pinned Java 21 image, complete official Munarium checkout `958c8df42f5b599f53d9d729ab720c43bbe0c209`, Gradle distribution and locked application dependencies. Server 1.6.0 and pgvector are pinned by digest. Subsequent test commands use Gradle offline mode. No host JDK or database installation is required.
 
 | Action | PowerShell from repository root | POSIX from repository root |
 |---|---|---|
@@ -47,7 +47,7 @@ The CSV contract is deliberately narrow: a header and three unquoted columns (`s
 
 [LedgerImport.java](../../../src/master-data-reconciliation/src/main/java/io/ioka/demo/reconcile/LedgerImport.java) uses typed `ClaimInput` values with `reconcile-record@1`. It saves each command body, expected head and idempotency key before submission, and records claim IDs, disputes and findings afterward. The evidence object carries a reconciliation command marker and input hash; provenance uses the supported `backfilled` or `repaired` value, and connector `origin` remains absent. A block-severity conflict is a successful recorded dispute, not an exception or a claim silently discarded.
 
-Server 1.5.3 also records a claim that violates its shape as disputed, with a `shape.schema-violation` block finding. The integration test verifies that the malformed claim remains inspectable but does not enter accepted facts. Applications must inspect returned outcomes instead of assuming that every governance failure throws an exception.
+Server 1.6.0 also records a claim that violates its shape as disputed, with a `shape.schema-violation` block finding. The integration test verifies that the malformed claim remains inspectable but does not enter accepted facts. Applications must inspect returned outcomes instead of assuming that every governance failure throws an exception.
 
 The durable write loop follows the SDK's head-conflict contract while owning the keys so they can be checkpointed before dispatch. Only a typed `HeadConflictException` causes a fresh read and rebuilt attempt with a new key. A correction additionally checks that the accepted value still matches the reviewed baseline. The tests separately exercise the official `proposeClaimWithRetry` helper against a real concurrent write. Identical confirmed completed commands may replay their saved key and body; uncertain commands cannot. `reconcile WORK baseline` can adopt a uniquely matching recorded claim by its command evidence and body, then the import can continue. An ambiguous version-creation response remains blocked for operator investigation because the application has no confirmed version identity to query.
 

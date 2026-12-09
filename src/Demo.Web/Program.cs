@@ -24,7 +24,8 @@ var munariumOptions = new MunariumOptions
 {
     BaseUrl = Environment.GetEnvironmentVariable("MUNARIUM_BASE_URL")
               ?? builder.Configuration["Munarium:BaseUrl"]
-              ?? "http://localhost:8080",
+              ?? "https://localhost:8080",
+    CaBundleFile = builder.Configuration["MUNARIUM_CA_BUNDLE_FILE"],
     MgmtToken = Environment.GetEnvironmentVariable("MUNARIUM_MGMT_TOKEN")
                 ?? builder.Configuration["Munarium:MgmtToken"]
                 ?? "",
@@ -34,20 +35,6 @@ if (!Uri.TryCreate(munariumOptions.BaseUrl, UriKind.Absolute, out var backendUri
     throw new InvalidOperationException("MUNARIUM_BASE_URL must be an HTTP(S) origin without credentials.");
 builder.Services.AddSingleton(munariumOptions);
 builder.Services.AddSingleton(new DemoIdentity(builder.Configuration));
-
-var matrixOptions = new MatrixOptions
-{
-    BaseUrl = Environment.GetEnvironmentVariable("MATRIX_BASE_URL")
-              ?? builder.Configuration["Matrix:BaseUrl"]
-              ?? "",
-    MgmtToken = Environment.GetEnvironmentVariable("MATRIX_MGMT_TOKEN")
-                ?? builder.Configuration["Matrix:MgmtToken"]
-                ?? "",
-    AdminConsoleShown = (Environment.GetEnvironmentVariable("MATRIX_ADMIN_SHOWN")
-                         ?? builder.Configuration["Matrix:AdminShown"]
-                         ?? "") is "1" or "true",
-};
-builder.Services.AddSingleton(matrixOptions);
 
 var corpora = builder.Configuration.GetSection("Corpora").Get<Dictionary<string, CorpusConfig>>()
               ?? new Dictionary<string, CorpusConfig>();
@@ -845,68 +832,6 @@ app.MapGet("/admin/{**rest}", async (
         http.Response.StatusCode = (int)resp.StatusCode;
         http.Response.ContentType = resp.Content.Headers.ContentType?.ToString() ?? "text/html";
         await resp.Content.CopyToAsync(http.Response.Body, ct);
-    }
-    return Results.Empty;
-});
-
-// View-only passthrough to Munarium MATRIX's /admin operator console
-// (WP-7.7, 2026-08-31). Same contract as the server console proxy above —
-// GET only, gate-cookie required, the BFF injects Matrix's mgmt bearer so
-// its login page is never needed, and Matrix honours the same
-// X-Munarium-Admin-View-Only header (it refuses writes as well as hiding the
-// buttons). One difference of shape: Matrix's pages emit root-relative
-// /admin/... links from its own nav, and /admin here is the SERVER console —
-// so HTML bodies are rewritten "/admin → "/matrix-admin to keep navigation
-// inside this proxy. The console is zero-JavaScript server-rendered HTML
-// with inline SVG, which is what makes a quoted-attribute rewrite complete;
-// non-HTML bodies stream byte-for-byte. Disabled (404) when no Matrix is
-// configured, so a deployment without one never grows a dead route.
-app.MapGet("/matrix-admin/{**rest}", async (
-    string? rest, HttpContext http, IHttpClientFactory httpFactory, MatrixOptions matrix,
-    CancellationToken ct) =>
-{
-    if (!app.Configuration.GetValue<bool>("OperatorConsole:Enabled")) return Results.NotFound();
-    var operatorGate = http.RequestServices.GetRequiredService<GateService>();
-    if (!operatorGate.ValidateAdminSession(http.Request.Cookies[GateService.AdminCookieName])) return Results.Unauthorized();
-    if (!matrix.ConsoleVisible)
-    {
-        return Results.NotFound();
-    }
-    var target = matrix.BaseUrl.TrimEnd('/') + "/admin"
-                 + (string.IsNullOrEmpty(rest) ? "" : "/" + rest)
-                 + http.Request.QueryString;
-    using var upstream = new HttpRequestMessage(HttpMethod.Get, target);
-    upstream.Headers.TryAddWithoutValidation("Authorization", $"Bearer {matrix.MgmtToken}");
-    upstream.Headers.TryAddWithoutValidation("X-Munarium-Admin-View-Only", "1");
-    var client = httpFactory.CreateClient("admin-proxy");
-    HttpResponseMessage resp;
-    try
-    {
-        resp = await client.SendAsync(upstream, HttpCompletionOption.ResponseHeadersRead, ct);
-    }
-    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
-    {
-        return Results.Json(new
-        {
-            error = "asleep",
-            message = "Munarium Matrix is unreachable — it scales to zero when parked.",
-        }, statusCode: 503);
-    }
-    using (resp)
-    {
-        http.Response.StatusCode = (int)resp.StatusCode;
-        var contentType = resp.Content.Headers.ContentType?.ToString() ?? "text/html";
-        http.Response.ContentType = contentType;
-        if (contentType.Contains("text/html", StringComparison.OrdinalIgnoreCase))
-        {
-            var body = await resp.Content.ReadAsStringAsync(ct);
-            body = body.Replace("\"/admin", "\"/matrix-admin", StringComparison.Ordinal);
-            await http.Response.WriteAsync(body, ct);
-        }
-        else
-        {
-            await resp.Content.CopyToAsync(http.Response.Body, ct);
-        }
     }
     return Results.Empty;
 });

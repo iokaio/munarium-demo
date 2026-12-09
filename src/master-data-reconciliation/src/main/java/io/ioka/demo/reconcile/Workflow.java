@@ -19,7 +19,7 @@ public final class Workflow {
     public Workflow(Path directory, Bootstrap.Grant grant, String endpoint) { this.directory = directory; this.grant = grant; this.endpoint = endpoint; }
     public ObjectNode journal() throws Exception { return (ObjectNode) FilesUtil.read(directory.resolve("draft-journal.json")); }
     private void save(ObjectNode journal) throws Exception { FilesUtil.save(directory.resolve("draft-journal.json"), journal); }
-    private MunariumClient client() { return MunariumClient.rest(MunariumClientOptions.of(endpoint).withToken(grant.token()).withUid(grant.uid()).withReadRetries(0)); }
+    private MunariumClient client() { return MunariumClient.rest(MunariumClientOptions.of(endpoint).withToken(grant.token()).withUid(grant.uid()).withReadRetries(0).withCaBundleFile(java.nio.file.Path.of("/trust/ca.crt"))); }
     public void prepare(Fixtures.Row row) throws Exception {
         try (var lease = new Lease(directory)) {
             String hash = FilesUtil.hash(FilesUtil.json(row));

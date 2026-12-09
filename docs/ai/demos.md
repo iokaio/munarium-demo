@@ -30,7 +30,7 @@ Every demo is self-contained.
 | Run reports | `artifacts/<demo-name>/` (ignored) |
 
 The thirteen original demos build the official clients from the public Server
-1.5.3 release commit, pinned in each demo's build. Their wrappers take the
+1.6.0 release commit, pinned in each demo's build. Their wrappers take the
 actions `test`, `cloud` and `stop`. `test` runs the keyless workflow against a
 real Server and a controlled provider fixture. `cloud` calls real providers
 and needs authorization and keys. The employee policy assistant adds

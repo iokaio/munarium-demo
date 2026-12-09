@@ -6,16 +6,16 @@ the fictional Juniper Workshop. Each app exits nonzero on a failed assertion.
 
 ## Local stack
 
-Use a unique project and five consecutive loopback ports. Use a base port from
+Use a unique project and loopback ports at offsets zero, two and four. Use a base port from
 18300 through 18395 for `demo-c-*`, or 18400 through 18495 for `demo-d-*`.
 Use a different base for concurrent runs.
 
 | Service | Host default | Inside Compose | Port variable |
 | --- | --- | --- | --- |
-| Server REST | `http://127.0.0.1:18300` | `http://server:8080` | `DEMO_SERVER_PORT` |
-| Matrix REST | `http://127.0.0.1:18301` | `http://dynamodb:8180` | `DEMO_MATRIX_PORT` |
-| Lens CPU | `http://127.0.0.1:18302` | `http://lens:8787` | `DEMO_LENS_PORT` |
-| DynamoDB Local | `http://127.0.0.1:18303` | `http://dynamodb:8000` | `DEMO_DYNAMO_PORT` |
+| Server REST | `https://127.0.0.1:18300` | `https://server:8080` | `DEMO_SERVER_PORT` |
+| Matrix REST | Server console Matrix group | `https://dynamodb:8180` | â€” |
+| Lens CPU | `https://127.0.0.1:18302` | `https://lens:8787` | `DEMO_LENS_PORT` |
+| DynamoDB Local | — | `https://tls-bridge:8000` | — |
 | Fictional PostgreSQL | `127.0.0.1:18304` | `source-db:5432` | `DEMO_SOURCE_PORT` |
 
 Server and Matrix use tenant `slices` and app uid `slice-demo`. Matrix shares

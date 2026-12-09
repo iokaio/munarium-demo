@@ -8,11 +8,11 @@ import java.util.*;
 
 public final class Bootstrap {
     private Bootstrap() {}
-    public static final String REVISION = "3518883efcede1edb07bdf4dbf94db9618cfad03";
+    public static final String REVISION = "958c8df42f5b599f53d9d729ab720c43bbe0c209";
     public record Grant(String token, String uid, String namespace, String provider, String model, String config, Map<String,String> runbooks) {}
-    public static String endpoint() { return FilesUtil.env("MUNARIUM_REST_URL", "http://server:8080"); }
+    public static String endpoint() { return FilesUtil.env("MUNARIUM_REST_URL", "https://server:8080"); }
     public static MunariumClient client(String token, String uid) {
-        return MunariumClient.rest(MunariumClientOptions.of(endpoint()).withToken(token).withUid(uid).withReadRetries(0));
+        return MunariumClient.rest(MunariumClientOptions.of(endpoint()).withToken(token).withUid(uid).withReadRetries(0).withCaBundleFile(java.nio.file.Path.of("/trust/ca.crt")));
     }
     public static MunariumClient ops(boolean management) {
         String token = System.getenv(management ? "MUNARIUM_MGMT_TOKEN" : "MUNARIUM_TOKEN");
@@ -36,11 +36,11 @@ public final class Bootstrap {
         try (var ops = ops(false)) {
             for (int attempt = 0; ; attempt++) {
                 try {
-                    if (!ops.serverVersion().version().equals("1.5.3")) throw new IllegalStateException("Server 1.5.3 required.");
+                    if (!ops.serverVersion().version().equals("1.6.0")) throw new IllegalStateException("Server 1.6.0 required.");
                     break;
                 } catch (io.ioka.munarium.client.errors.MunariumException e) { if (attempt == 59) throw e; Thread.sleep(2000); }
             }
-            String connection = provider.equals("fixture") ? "endpoint: http://provider-fixture:11434" : "credentialRef: {env: " + provider.toUpperCase(Locale.ROOT) + "_API_KEY}";
+            String connection = provider.equals("fixture") ? "endpoint: https://tls-bridge:11434" : "credentialRef: {env: " + provider.toUpperCase(Locale.ROOT) + "_API_KEY}";
             ops.providers.applyConfig("""
                 apiVersion: munarium.ioka.io/v1
                 kind: ProviderConfig

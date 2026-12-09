@@ -6,7 +6,7 @@
     },
     {
       "path": "vendor/providers/demo-ollama.yaml",
-      "sha256": "6d725c8150a2d1454d477b35d155c80dcb0a5cafa090704e8044751ec098e102"
+      "sha256": "cc7d930b4ab77adaffb6e17f8397e5133ccec9e629b42c0d7db8f07a6221152f"
     },
     {
       "path": "vendor/providers/demo-openai.yaml",

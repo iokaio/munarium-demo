@@ -19,7 +19,7 @@ Usage (from anywhere; paths resolve from the repo root):
   py loader.py --corpus history-newspapers
 
 Env:
-  MUNARIUM_BASE_URL   (default http://localhost:8080)
+  MUNARIUM_BASE_URL   (default https://localhost:8080)
   MUNARIUM_TOKEN      bearer token with ingest rights
   MUNARIUM_UID        X-Munarium-Uid (default bulk-loader)
 """
@@ -77,7 +77,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--corpus", required=True, choices=sorted(LAYOUTS))
     ap.add_argument("--root", default=str(REPO_ROOT), help="repo root (default: derived)")
-    ap.add_argument("--base-url", default=os.environ.get("MUNARIUM_BASE_URL", "http://localhost:8080"))
+    ap.add_argument("--base-url", default=os.environ.get("MUNARIUM_BASE_URL", "https://localhost:8080"))
     ap.add_argument("--uid", default=os.environ.get("MUNARIUM_UID", "bulk-loader"))
     ap.add_argument("--label", default=None)
     ap.add_argument("--resume", default=None, metavar="BULK_ID")

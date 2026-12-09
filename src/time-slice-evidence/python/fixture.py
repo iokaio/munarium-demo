@@ -36,7 +36,8 @@ def stage_dynamo(revision: str) -> None:
     token = os.environ["DEMO_MATRIX_RW"]
     client = boto3.client(
         "dynamodb",
-        endpoint_url="http://dynamodb:8000",
+        endpoint_url="https://tls-bridge:8000",
+        verify="/trust/ca.crt",
         region_name="us-east-1",
         aws_access_key_id=token,
         aws_secret_access_key=token,

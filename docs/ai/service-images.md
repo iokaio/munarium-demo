@@ -8,19 +8,22 @@ document settings the demos do not use.
 
 ## Pinned images
 
-The 1.5.3 demos pin each image by tag and OCI index digest.
+The 1.6.0 demos pin each image by tag and OCI index digest.
 
 | Service | Image reference |
 |---|---|
-| Server | `docker.io/iokaio/munarium:1.5.3@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb` |
-| Matrix | `docker.io/iokaio/munarium-matrix:1.5.3@sha256:87f90cd6e427bc3fa136209ec796925295df48925a57d2cae09c27d7bdb93c2a` |
-| Lens (CPU) | `docker.io/iokaio/munarium-lens:1.5.3@sha256:b12cdc96cc9b84c29cc1fcf6a4b38b3b12295ad75037023484250e232a2382be` |
+| Server | `docker.io/iokaio/munarium:1.6.0@sha256:bf502a33eef289dc4bb8e53ceee0d748f25891d13c868a3afd60ad87f1565e36` |
+| Matrix | `docker.io/iokaio/munarium-matrix:1.6.0@sha256:6f059876fd1a4a0a3d37315babd754dc022d693e9a45c1d5fa74275360090907` |
+| Lens (CPU) | `docker.io/iokaio/munarium-lens:1.6.0@sha256:05e14e421fd445adda773f3610aad97b27322aa4e2c34d5b49489f90eabd7990` |
 
-The root web stack uses the same Server 1.5.3 index. Check
-[compatibility](../releases/README.md) and the
-[1.5.3 record](../releases/server-1.5.3.md) before choosing a version, and pin
-by digest as the demos do. Do not assume a newer tag is compatible with a
-demo's clients.
+The root web stack uses the same Server 1.6.0 index. Check the release record
+before changing a service or client pin. [1.6.0 release set](../releases/server-1.6.0.md)
+
+The demo Compose files include a `tls-init` job and mount a service-specific
+directory from the generated volume. Server and Matrix use their
+`*_TLS_CERT_FILE`, `*_TLS_KEY_FILE` and `*_CA_BUNDLE_FILE` settings. Lens uses
+`LENS_TLS_CERT_FILE` and `LENS_TLS_KEY_FILE`. Pass the public CA to each SDK
+through its CA bundle option. [Local TLS setup](../guides/quickstart.md#trust-the-local-ca)
 
 ## Which reference stack to copy
 
@@ -39,10 +42,14 @@ before starting Server.
 
 ```yaml
 server:
-  image: docker.io/iokaio/munarium:1.5.3@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb
+  image: docker.io/iokaio/munarium:1.6.0@sha256:bf502a33eef289dc4bb8e53ceee0d748f25891d13c868a3afd60ad87f1565e36
   depends_on:
+    tls-distribute: {condition: service_completed_successfully}
     server-db: {condition: service_healthy}
   environment:
+    MUNARIUM_TLS_CERT_FILE: /tls/server.crt
+    MUNARIUM_TLS_KEY_FILE: /tls/server.key
+    MUNARIUM_CA_BUNDLE_FILE: /tls/ca.crt
     MUNARIUM_HTTP_ADDR: 0.0.0.0:8080
     MUNARIUM_STORE: postgres
     MUNARIUM_SOURCE_STORE: pg
@@ -101,22 +108,27 @@ cutover of the run you started.
 
 Matrix has its own PostgreSQL database, connects to a source with a read-only
 credential, and seals results to Server.
+Its operator pages appear in the **Matrix** group of Server's console.
 
 ```yaml
 matrix:
-  image: docker.io/iokaio/munarium-matrix:1.5.3@sha256:87f90cd6e427bc3fa136209ec796925295df48925a57d2cae09c27d7bdb93c2a
+  image: docker.io/iokaio/munarium-matrix:1.6.0@sha256:6f059876fd1a4a0a3d37315babd754dc022d693e9a45c1d5fa74275360090907
   depends_on:
+    tls-distribute: {condition: service_completed_successfully}
     matrix-db: {condition: service_healthy}
     source-db: {condition: service_healthy}
     server: {condition: service_healthy}
   environment:
+    MUNARIUM_MATRIX_TLS_CERT_FILE: /tls/matrix.crt
+    MUNARIUM_MATRIX_TLS_KEY_FILE: /tls/matrix.key
+    MUNARIUM_MATRIX_CA_BUNDLE_FILE: /tls/ca.crt
     MUNARIUM_MATRIX_ROLE: all
     MUNARIUM_MATRIX_HTTP_ADDR: 0.0.0.0:8180
     MUNARIUM_MATRIX_DATABASE_URL: postgres://matrix_owner:${DEMO_MATRIX_OWNER_PASSWORD}@matrix-db:5432/matrix
     MUNARIUM_MATRIX_AUTH_MODE: static
     MUNARIUM_MATRIX_STATIC_TOKENS: ${DEMO_MATRIX_RW}:slices:rw,${DEMO_MATRIX_MGMT}:slices:mgmt
-    MUNARIUM_MATRIX_TARGET_SERVER_VERSION: '1.5.3'
-    MUNARIUM_MATRIX_SERVER_URL: http://server:8080
+    MUNARIUM_MATRIX_TARGET_SERVER_VERSION: '1.6.0'
+    MUNARIUM_MATRIX_SERVER_URL: https://server:8080
     MUNARIUM_MATRIX_SERVER_TOKEN_REF: env:DEMO_SERVER_RW
     DEMO_SERVER_RW: ${DEMO_SERVER_RW}
     DEMO_SOURCE_READER: postgres://slice_reader:${DEMO_SOURCE_READER_PASSWORD}@source-db:5432/orders
@@ -146,8 +158,12 @@ The CPU Lens image contains its models and needs no provider account or key.
 
 ```yaml
 lens:
-  image: docker.io/iokaio/munarium-lens:1.5.3@sha256:b12cdc96cc9b84c29cc1fcf6a4b38b3b12295ad75037023484250e232a2382be
+  image: docker.io/iokaio/munarium-lens:1.6.0@sha256:05e14e421fd445adda773f3610aad97b27322aa4e2c34d5b49489f90eabd7990
+  depends_on:
+    tls-distribute: {condition: service_completed_successfully}
   environment:
+    LENS_TLS_CERT_FILE: /tls/lens.crt
+    LENS_TLS_KEY_FILE: /tls/lens.key
     LENS_HOST: 0.0.0.0
     LENS_ALLOW_UNAUTHENTICATED_NON_LOOPBACK: '1'
 ```
@@ -164,7 +180,7 @@ kind: ProviderConfig
 metadata: {name: support-lens}
 spec:
   provider: openai-compatible
-  endpoint: http://lens:8081/v1
+  endpoint: https://lens:8081/v1
   models:
     embed: [gte-modernbert-base-int8]
     rerank: [gte-reranker-modernbert-base-int8]
@@ -187,20 +203,20 @@ The Lens search demo then follows this sequence:
 6. Roll back and confirm that the original hash results are served again.
 
 See the [Lens search walkthrough](../demos/lens-semantic-search/README.md) and
-[Server's Lens guide](https://github.com/iokaio/munarium/blob/3518883efcede1edb07bdf4dbf94db9618cfad03/server/docs/guides/lens.md).
+[Server's Lens guide](https://github.com/iokaio/munarium/blob/958c8df42f5b599f53d9d729ab720c43bbe0c209/server/docs/guides/lens.md).
 
 ## Clients
 
 | Language | Server client | Matrix client |
 |---|---|---|
-| Python | PyPI `munarium-client==1.5.3` | PyPI `munarium-matrix==1.5.3` |
-| C# | NuGet `Ioka.Munarium.Client` 1.5.3 | NuGet `Ioka.Munarium.Matrix.Client` 1.5.3 |
-| Rust | crates.io `munarium-client` 1.5.3, `rest` feature | Git dependency on the public Matrix client release commit |
-| Java | Built from the public Server 1.5.3 release source | Not used by a demo |
+| Python | PyPI `munarium-client==1.6.0` | PyPI `munarium-matrix==1.6.0` |
+| C# | NuGet `Ioka.Munarium.Client` 1.6.0 | NuGet `Ioka.Munarium.Matrix.Client` 1.6.0 |
+| Rust | crates.io `munarium-client` 1.6.0, `rest` feature | Git dependency on the public Matrix client release commit |
+| Java | Built from the public Server 1.6.0 release source | Not used by a demo |
 
 The two newer demos install these published packages. The thirteen original
 demos build the Server clients from the public release commit
-`3518883efcede1edb07bdf4dbf94db9618cfad03`. Read the demo's lockfile for the
+`958c8df42f5b599f53d9d729ab720c43bbe0c209`. Read the demo's lockfile for the
 exact pin before adding a dependency.
 
 ## Practices to keep

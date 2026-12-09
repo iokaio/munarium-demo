@@ -40,7 +40,7 @@ fn report(dir: &str, rows: &[Value]) -> Result<()> {
     write(format!("{dir}/tests.xml"), &xml)
 }
 async fn control(mode: &str) -> Result<()> {
-    reqwest::get(format!("http://faults:11435/control/{mode}"))
+    reqwest::get(format!("https://tls-bridge:11435/control/{mode}"))
         .await?
         .error_for_status()?;
     Ok(())
@@ -236,7 +236,7 @@ pub async fn run(kind: &str, dir: &str) -> Result<()> {
             event.value = "Reviewed office follow-up note".into();
             write(&file, &(serde_json::to_string(&event)? + "\n"))?;
             control("drop").await?;
-            let result = scan(&file, &path, "http://faults:11435", false).await;
+            let result = scan(&file, &path, "https://tls-bridge:11435", false).await;
             control("normal").await?;
             ensure!(result.is_err(), "Fault did not interrupt response");
             ensure!(
@@ -254,7 +254,7 @@ pub async fn run(kind: &str, dir: &str) -> Result<()> {
             let path = format!("{dir}/offline");
             let file = input(&path, "shift-004", false)?;
             control("outage").await?;
-            let result = scan(&file, &path, "http://faults:11435", false).await;
+            let result = scan(&file, &path, "https://tls-bridge:11435", false).await;
             control("normal").await?;
             ensure!(result.is_err(), "Outage unexpectedly passed");
             ensure!(

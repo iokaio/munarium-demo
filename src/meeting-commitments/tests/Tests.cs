@@ -13,9 +13,9 @@ public sealed class Tests
 {
     private static string Root => Environment.GetEnvironmentVariable("MEETINGS_REPORT_DIR") ?? "/work/tests";
     private static string Work(string name) => Path.Combine(Root, name);
-    private static async Task Mode(string mode) { using var http = new HttpClient(); (await http.PostAsJsonAsync("http://provider-fixture:11434/mode", new { mode })).EnsureSuccessStatusCode(); }
-    private static async Task Fault(string mode) { using var http = new HttpClient(); (await http.GetAsync("http://faults:11435/control/" + mode)).EnsureSuccessStatusCode(); }
-    private static async Task<int> Calls() { using var http = new HttpClient(); return (await http.GetFromJsonAsync<JsonElement>("http://provider-fixture:11434/state")).GetProperty("calls").GetInt32(); }
+    private static async Task Mode(string mode) { using var http = new HttpClient(); (await http.PostAsJsonAsync("https://tls-bridge:11434/mode", new { mode })).EnsureSuccessStatusCode(); }
+    private static async Task Fault(string mode) { using var http = new HttpClient(); (await http.GetAsync("https://tls-bridge:11435/control/" + mode)).EnsureSuccessStatusCode(); }
+    private static async Task<int> Calls() { using var http = new HttpClient(); return (await http.GetFromJsonAsync<JsonElement>("https://tls-bridge:11434/state")).GetProperty("calls").GetInt32(); }
     private static async Task<int> Child(params string[] args)
     {
         var start = new ProcessStartInfo("dotnet") { UseShellExecute = false }; start.ArgumentList.Add("/app/Meetings/bin/Release/net10.0/Meetings.dll"); foreach (var arg in args) start.ArgumentList.Add(arg);
@@ -108,7 +108,7 @@ public sealed class Tests
     public async Task LostTurnUsesTranscriptWithoutReplay()
     {
         var path = Work("lost-turn"); await Fault("drop-turn");
-        try { await Assert.ThrowsAnyAsync<MunariumException>(() => Workflow.Prepare(path, "case-002", endpoint: "http://faults:11435")); }
+        try { await Assert.ThrowsAnyAsync<MunariumException>(() => Workflow.Prepare(path, "case-002", endpoint: "https://tls-bridge:11435")); }
         finally { await Fault("normal"); }
         var count = await Calls(); Assert.Equal("ready_for_review", (await Workflow.Prepare(path, "case-002", recover: true)).Status); Assert.Equal(count, await Calls());
     }
@@ -143,7 +143,7 @@ public sealed class Tests
     public async Task LostCommandResponse(string mode, string name)
     {
         var path = Work(mode); Reviewed(path, await Prepared(path, "case-001")); await Fault(mode);
-        try { await Assert.ThrowsAnyAsync<MunariumException>(() => Ledger.Import(path, endpoint: "http://faults:11435")); } finally { await Fault("normal"); }
+        try { await Assert.ThrowsAnyAsync<MunariumException>(() => Ledger.Import(path, endpoint: "https://tls-bridge:11435")); } finally { await Fault("normal"); }
         await Assert.ThrowsAsync<InvalidDataException>(() => Ledger.Import(path)); await Ledger.Reconcile(path, name); await Ledger.Import(path);
         var journal = Storage.Read<ImportJournal>(Path.Combine(path, "import.json")); await using var api = Bootstrap.Reader(); Assert.Equal(3, (await api.Query.FactsAsync(journal.Version!)).Facts.Count); Assert.Single(await api.Query.PromisesAsync(journal.Version!));
     }

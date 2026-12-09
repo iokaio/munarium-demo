@@ -7,7 +7,7 @@ param(
     [ValidateSet('win-x64', 'linux-x64', 'linux-arm64', 'osx-x64', 'osx-arm64')][string]$Runtime = 'win-x64'
 )
 $ErrorActionPreference = 'Stop'
-if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?policy-[a-z0-9-]+$') { throw 'Use a dedicated policy- project name with lowercase letters, digits, and hyphens.' }
+if ($Project -notmatch '^(?:d01-)?(?:demo-[a-z0-9]+-)?policy-[a-z0-9-]+$') { throw 'Use a dedicated policy- project name with lowercase letters, digits, and hyphens.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     if (($Action -eq 'cloud' -or ($Action -eq 'desktop' -and $Provider -ne 'fixture')) -and $fixtureProfile -ne 'default') { throw 'Online qualification uses the default corpus' }
@@ -32,6 +32,7 @@ try {
     }
     Invoke-PolicyCompose @('config', '--quiet')
     if ($Action -eq 'stop') { Invoke-PolicyCompose @('stop'); return }
+    Invoke-PolicyCompose @('up', '-d', 'tls-bridge')
     Invoke-PolicyCompose @('build', 'tests')
     if ($Action -eq 'publish') {
         Invoke-PolicyCompose @('run', '--rm', '--no-deps', '--entrypoint', 'dotnet', 'tests', 'publish', 'Policy.Desktop/Policy.Desktop.csproj', '-c', 'Release', '-r', $Runtime, '--self-contained', 'true', '-o', "/work/desktop/$Runtime")
@@ -57,7 +58,8 @@ try {
     Invoke-PolicyCompose @('run', '--rm', '--no-deps', 'bootstrap', 'bootstrap', $selectedProvider, '--approve')
     if ($Action -eq 'desktop') {
         Invoke-PolicyCompose @('run', '--rm', '--no-deps', '--entrypoint', 'sh', 'bootstrap', '-c', 'mkdir -p /work/desktop/credentials && cp /credentials/*.json /work/desktop/credentials/')
-        Write-Output 'Desktop Server: http://127.0.0.1:18082; issued tutorial grants: artifacts/employee-policy-assistant/desktop/credentials'
+        Invoke-PolicyCompose @('cp', 'tls-distribute:/tls/trust/ca.crt', '../../artifacts/employee-policy-assistant/desktop/credentials/ca.crt')
+        Write-Output 'Desktop Server: https://127.0.0.1:18082; issued tutorial grants: artifacts/employee-policy-assistant/desktop/credentials'
         return
     }
     Invoke-PolicyCompose @('run', '--rm', '--no-deps', '-e', "POLICY_REPORT_DIR=/work/$Action/$run", 'tests', 'test')

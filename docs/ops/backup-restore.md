@@ -16,7 +16,7 @@ containers/network, and retains its dump and evidence privately under `.local/`.
 It does not replace the separate visitor SQLite backup or restore your provider
 credentials. No model endpoint is required for its database/index checks.
 
-The drill reads `MUNARIUM_IMAGE` from settings and otherwise starts Server 1.5.3.
+The drill reads `MUNARIUM_IMAGE` from settings and otherwise starts Server 1.6.0.
 It does not discover the source deployment's Server image. Set it to the
 matching digest for the database being restored. Vocabulary
 defaults, terms and revisions, pinned chunk provenance, and publication-governance

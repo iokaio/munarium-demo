@@ -15,7 +15,8 @@ from .fixtures import REVISION, SETTINGS, digest, encode, read, save, verify
 def client(token, uid):
     return MunariumClient.rest(
         ClientOptions(
-            os.environ.get("MUNARIUM_REST_URL", "http://server:8080"),
+            os.environ.get("MUNARIUM_REST_URL", "https://server:8080"),
+            ca_bundle_file=os.environ.get("MUNARIUM_CA_BUNDLE_FILE", "/trust/ca.crt"),
             token=token,
             uid=uid,
             read_retries=0,
@@ -27,8 +28,8 @@ def ready():
     for _ in range(60):
         try:
             with client("bench-rw", "bootstrap") as api:
-                if api.server_version().version != "1.5.3":
-                    raise ValueError("Server 1.5.3 required")
+                if api.server_version().version != "1.6.0":
+                    raise ValueError("Server 1.6.0 required")
                 return
         except MunariumError:
             time.sleep(1)
@@ -55,7 +56,7 @@ def bootstrap(inputs, work, provider, model):
         "budgets": {"rpm": 60, "dailyTokens": {"fast": 150000}},
     }
     if provider == "fixture":
-        spec["endpoint"] = "http://provider-fixture:11434"
+        spec["endpoint"] = "https://tls-bridge:11434"
     else:
         spec["credentialRef"] = {"env": provider.upper() + "_API_KEY"}
     report = {

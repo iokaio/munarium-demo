@@ -6,9 +6,9 @@ namespace Policy.Harness;
 
 public static class Bootstrap
 {
-    public const string ClientRevision = "3518883efcede1edb07bdf4dbf94db9618cfad03";
-    public static string Endpoint => Environment.GetEnvironmentVariable("MUNARIUM_REST_URL") ?? "http://server:8080";
-    public static MunariumClient Ops(bool management = false) => MunariumClient.Rest(new() { Endpoint = Endpoint, Token = Environment.GetEnvironmentVariable(management ? "MUNARIUM_MGMT_TOKEN" : "MUNARIUM_TOKEN") ?? throw new InvalidOperationException("Bootstrap credential absent."), Uid = "policy-bootstrap" });
+    public const string ClientRevision = "958c8df42f5b599f53d9d729ab720c43bbe0c209";
+    public static string Endpoint => Environment.GetEnvironmentVariable("MUNARIUM_REST_URL") ?? "https://server:8080";
+    public static MunariumClient Ops(bool management = false) => MunariumClient.Rest(new() { CaBundleFile = Environment.GetEnvironmentVariable("MUNARIUM_CA_BUNDLE_FILE"), Endpoint = Endpoint, Token = Environment.GetEnvironmentVariable(management ? "MUNARIUM_MGMT_TOKEN" : "MUNARIUM_TOKEN") ?? throw new InvalidOperationException("Bootstrap credential absent."), Uid = "policy-bootstrap" });
     public static string Model(string provider) => provider switch { "fixture" => "policy-selected", _ => Environment.GetEnvironmentVariable(provider.ToUpperInvariant() + "_MODEL") ?? throw new InvalidOperationException("Preferred model missing.") };
     public static async Task Run(string provider, string inputs, string credentials, string work, bool approve)
     {
@@ -17,7 +17,7 @@ public static class Bootstrap
         await using var ops = Ops();
         for (var attempt = 0; ; attempt++)
         {
-            try { var version = await ops.ServerVersionAsync(); if (version.Version != "1.5.3") throw new InvalidDataException("Server 1.5.3 required."); break; }
+            try { var version = await ops.ServerVersionAsync(); if (version.Version != "1.6.0") throw new InvalidDataException("Server 1.6.0 required."); break; }
             catch (MunariumException) when (attempt < 60) { await Task.Delay(2000); }
         }
         var template = File.ReadAllText("runbooks/policy.yaml");
@@ -26,7 +26,7 @@ public static class Bootstrap
         var revision = Storage.Hash(File.ReadAllText(Path.Combine(inputs, "manifest.json")) + template + shape + provider + model)[..12];
         var name = "policy-" + revision;
         var config = name + "-model";
-        var connection = provider == "fixture" ? "endpoint: http://provider-fixture:11434" : $"credentialRef: {{ env: {provider.ToUpperInvariant()}_API_KEY }}";
+        var connection = provider == "fixture" ? "endpoint: https://tls-bridge:11434" : $"credentialRef: {{ env: {provider.ToUpperInvariant()}_API_KEY }}";
         await ops.Providers.ApplyConfigAsync($$"""
             apiVersion: munarium.ioka.io/v1
             kind: ProviderConfig

@@ -12,11 +12,15 @@ public sealed class ServerVersionClient(HttpClient http, MunariumOptions options
     {
         try
         {
-            await using var server = ServerApiClient.Rest(new MunariumClientOptions
+            var connection = new MunariumClientOptions
             {
                 Endpoint = options.BaseUrl,
+                CaBundleFile = options.CaBundleFile,
                 RequestTimeout = TimeSpan.FromSeconds(1),
-            }, http);
+            };
+            await using var server = connection.CaBundleFile is null
+                ? ServerApiClient.Rest(connection, http)
+                : ServerApiClient.Rest(connection);
             var response = await server.VersionInfoAsync(ct: ct);
             var version = response.Json().Deserialize<VersionResponse>(JsonSerializerOptions.Web);
             return version is { Name: "munarium-server", Version.Length: > 0 and <= 64 }

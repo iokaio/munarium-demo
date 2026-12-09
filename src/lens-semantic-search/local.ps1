@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [ValidateSet('up','test','down','clean')][string]$Action = 'test',
-    [ValidatePattern('^demo-[bd]-[a-z0-9-]+$')][string]$Project = 'demo-b-lens',
+    [ValidatePattern('^(?:d01-)?demo-[bd]-[a-z0-9-]+$')][string]$Project = 'demo-b-lens',
     [ValidateSet('all','python','dotnet','rust')][string]$Language = 'all'
 )
 $ErrorActionPreference = 'Stop'
@@ -55,6 +55,8 @@ try {
     Write-Output "Reports: artifacts/lens-semantic-search/test/$run"
     & git rev-parse HEAD | Set-Content "$report/demo-revision.txt"
     try {
+        & docker @compose up -d tls-bridge
+        if ($LASTEXITCODE -ne 0) { throw "TLS setup failed" }
         & docker @compose build @languages
         if ($LASTEXITCODE -ne 0) { throw 'Runner build failed' }
         $gates = @{

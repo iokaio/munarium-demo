@@ -13,7 +13,7 @@ import sys
 
 DEMO = Path(__file__).resolve().parent
 STATE_ROOT = DEMO.parents[1] / ".local" / "time-slice-evidence"
-PORTS = ("SERVER", "MATRIX", "LENS", "DYNAMO", "SOURCE")
+PORTS = {"SERVER": 0, "LENS": 2, "SOURCE": 4}
 CREDENTIALS = (
     "SERVER_RW", "SERVER_MGMT", "MATRIX_RW", "MATRIX_MGMT", "SERVER_TOKEN_SECRET",
     "SERVER_DB_PASSWORD", "MATRIX_DB_PASSWORD", "MATRIX_OWNER_PASSWORD",
@@ -35,7 +35,7 @@ def setup(state: Path, base_port: int) -> dict[str, str]:
         settings = {f"DEMO_{key}": secrets.token_hex(24) for key in CREDENTIALS}
         settings.update({
             f"DEMO_{name}_PORT": str(base_port + offset)
-            for offset, name in enumerate(PORTS)
+            for name, offset in PORTS.items()
         })
         folder = Path("..", "..", ".local", "time-slice-evidence", state.name, "folder")
         settings["DEMO_FOLDER_ROOT"] = folder.as_posix()
@@ -65,10 +65,10 @@ def test_dotnet(state: Path, settings: dict[str, str], compose: tuple[str, ...])
         ):
             subprocess.run(("dotnet", *args), cwd=dotnet, env=environment, check=True)
         run(*compose, "up", "-d", "--wait", "--wait-timeout", "180")
-        app = dotnet / "bin/Release/net10.0/TimeSliceEvidence.dll"
+        run(*compose, "build", "dotnet")
         with (reports / "dotnet.txt").open("w", encoding="utf-8") as output:
-            subprocess.run(("dotnet", str(app), str(DEMO / "fixtures"), str(state / "folder")),
-                           cwd=dotnet, env=environment, stdout=output, check=True)
+            subprocess.run((*compose, "run", "--rm", "--no-deps", "-T", "dotnet"),
+                           cwd=DEMO, stdout=output, check=True)
         actual = (reports / "dotnet.txt").read_text(encoding="utf-8")
         expected = (DEMO / "CONTRACT.md").read_text(encoding="utf-8").split("```text\n")[1].split("```")[0]
         sys.stdout.write(actual)
@@ -84,11 +84,11 @@ def main() -> None:
     parser.add_argument("project")
     parser.add_argument("base_port", type=int)
     args = parser.parse_args()
-    project = re.fullmatch(r"demo-([cd])-[a-z0-9-]+", args.project)
+    project = re.fullmatch(r"(?:d01-)?demo-([cd])-[a-z0-9-]+", args.project)
     if project is None:
         parser.error("Use a unique demo-c- or demo-d- project name.")
     first_port = {"c": 18300, "d": 18400}[project[1]]
-    if not first_port <= args.base_port <= first_port + 100 - len(PORTS):
+    if not first_port <= args.base_port <= first_port + 99 - max(PORTS.values()):
         parser.error(f"Choose a base port from {first_port} through {first_port + 95}.")
     endpoint = run("docker", "context", "inspect", "--format",
                    "{{.Endpoints.docker.Host}}", capture=True)
@@ -109,7 +109,7 @@ def main() -> None:
 
     settings = setup(state, args.base_port)
     current_ports = [int(settings[f"DEMO_{name}_PORT"]) for name in PORTS]
-    if current_ports != list(range(args.base_port, args.base_port + len(PORTS))):
+    if current_ports != [args.base_port + offset for offset in PORTS.values()]:
         parser.error("Use this project's original base port.")
     if any(key in os.environ for key in settings):
         parser.error("Unset exported DEMO settings before running the wrapper.")

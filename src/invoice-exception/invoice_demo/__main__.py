@@ -15,7 +15,7 @@ from .cloud_plan import CLOUD_CASES
 from .fixtures import generate, save, verify
 
 # These upstream cases need kernel chronology, the optional Office extra,
-# or a locally built Server binary with its own platform deployment.
+# a locally built Server binary, or the separate operator fixture.
 SDK_SKIP_PREFIXES = (
     "test_gates_chronology_certain_only[",
     "test_office_round_trip_passive_and_byte_identical",
@@ -25,6 +25,7 @@ SDK_SKIP_PREFIXES = (
     "test_action_records_require_governed_roles_and_current_principals[",
     "test_platform_records_require_current_principals_and_keep_reserved_custody[",
     "test_platform_authority_over_real_mtls_and_both_transports[",
+    "test_operator_conformance[",
 )
 
 
@@ -37,7 +38,7 @@ def check_report(path: Path, sdk: bool = False) -> None:
             sdk and case.get("name", "").startswith(SDK_SKIP_PREFIXES)
         ):
             raise RuntimeError("Unexpected skipped test: " + case.get("name", "unknown"))
-    if sdk and (len(cases), sum(case.find("skipped") is not None for case in cases)) != (331, 15):
+    if sdk and (len(cases), sum(case.find("skipped") is not None for case in cases)) != (354, 19):
         raise RuntimeError("Pinned Python SDK qualification did not execute all required cases")
 
 

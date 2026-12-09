@@ -33,7 +33,7 @@ python tools/setup.py verify --corpus support
 python tools/verify_demo.py --corpus support --allow-model-calls --family ollama
 ```
 
-`verify_demo.py` defaults to `http://127.0.0.1:5310`; pass `--base-url` for other
+`verify_demo.py` defaults to `https://127.0.0.1:5310`; pass `--base-url` for other
 ports or hosts. For a gated installation, supply an authorized visitor cookie
 privately in `DEMO_VERIFY_COOKIE`. Completed run IDs remain in `.local/`; rerunning
 setup reuses them rather than automatically creating a new indexing run for

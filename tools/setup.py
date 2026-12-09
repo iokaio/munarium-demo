@@ -14,6 +14,7 @@ import urllib.request
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+LOCAL_CA = ROOT / ".local" / "ca.crt"
 RUNBOOKS = {"history": "history-revolution", "support": "support-knowledge", "dd": "due-diligence",
             "fin": "financial-advisory", "patents": "patent-analysis", "intel": "threat-intelligence"}
 
@@ -68,17 +69,23 @@ def main() -> None:
         print("Created private .env. No secrets printed.")
         return
     config = settings()
-    base = config.get("MUNARIUM_BASE_URL", "http://127.0.0.1:" + config.get("SERVER_HOST_PORT", "8080")).rstrip("/")
+    base = config.get("MUNARIUM_BASE_URL", "https://127.0.0.1:" + config.get("SERVER_HOST_PORT", "8080")).rstrip("/")
     token = config["MUNARIUM_API_TOKEN"]
     selected = list(RUNBOOKS) if args.corpus == "all" else [args.corpus]
     if args.action == "start":
         profile = ("--profile", "local-model") if args.provider == "ollama" else ()
         command("docker", "compose", *profile, "up", "-d", "--build", env=config)
+        LOCAL_CA.parent.mkdir(exist_ok=True)
+        command("docker", "compose", "cp", "tls-distribute:/tls/trust/ca.crt", str(LOCAL_CA), env=config)
         if args.provider == "ollama":
             for model in ("qwen3:1.7b", "all-minilm:22m"):
                 command("docker", "compose", "exec", "-T", "ollama", "ollama", "pull", model, env=config)
         print("Next: python tools/setup.py load --provider " + args.provider + " --approve")
         return
+    ca_bundle = config.get("MUNARIUM_CA_BUNDLE_FILE")
+    if ca_bundle or ("MUNARIUM_BASE_URL" not in config and LOCAL_CA.is_file()):
+        os.environ["SSL_CERT_FILE"] = ca_bundle or str(LOCAL_CA)
+        config["SSL_CERT_FILE"] = os.environ["SSL_CERT_FILE"]
     for attempt in range(120):
         try:
             api(base, token, "GET", "/readyz")

@@ -29,7 +29,7 @@ The resolved NuGet graph is recorded in `src/Demo.Web/packages.lock.json`.
 | `Grpc.Core.Api/2.66.0` | Apache-2.0 |
 | `Grpc.Net.Client/2.66.0` | Apache-2.0 |
 | `Grpc.Net.Common/2.66.0` | Apache-2.0 |
-| `Ioka.Munarium.Client/1.5.3` | Apache-2.0, [retained notice](licenses/ioka-munarium-client-NOTICE.txt) |
+| `Ioka.Munarium.Client/1.6.0` | Apache-2.0, [retained notice](licenses/ioka-munarium-client-NOTICE.txt) |
 | `Microsoft.Data.Sqlite/11.0.0` | MIT |
 | `Microsoft.Data.Sqlite.Core/11.0.0` | MIT |
 | `SQLite/3.53.4` | Public domain |

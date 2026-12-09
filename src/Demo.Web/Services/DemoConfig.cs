@@ -4,42 +4,11 @@ namespace Demo.Web.Services;
 /// <summary>Connection settings for the munarium-server backend.</summary>
 public sealed class MunariumOptions
 {
-    public string BaseUrl { get; set; } = "http://localhost:8080";
+    public string BaseUrl { get; set; } = "https://localhost:8080";
+    public string? CaBundleFile { get; set; }
     public string MgmtToken { get; set; } = "";
     /// <summary>The uid every BFF call asserts (JWT sub + X-Munarium-Uid).</summary>
     public string Uid { get; set; } = "demo-web";
-}
-
-/// <summary>Connection settings for the Munarium Matrix operator console
-/// (WP-7.7). An empty BaseUrl means "no Matrix here": the nav shows no tab and
-/// the passthrough answers 404, so a deployment without a Matrix never grows a
-/// dead link.</summary>
-public sealed class MatrixOptions
-{
-    /// <summary>Matrix's REST base (the /admin console lives on it), e.g.
-    /// http://localhost:8180. Empty = feature off.</summary>
-    public string BaseUrl { get; set; } = "";
-
-    /// <summary>The Matrix mgmt token the BFF injects server-side. The rw
-    /// token the server itself holds is deliberately NOT reused: Matrix's
-    /// /admin refuses it, and the demo should hold no credential stronger
-    /// than the page it fronts.</summary>
-    public string MgmtToken { get; set; } = "";
-
-    public bool Enabled => !string.IsNullOrWhiteSpace(BaseUrl);
-
-    /// <summary>Whether the /matrix-admin console is SHOWN (nav tab, links,
-    /// the passthrough route). Off by default (owner-directed, 2026-09-01:
-    /// the Matrix console is not shown yet); a configured Matrix with
-    /// <c>MATRIX_ADMIN_SHOWN=1</c> turns it back on without a code change.
-    /// Deliberately a separate switch from <see cref="Enabled"/>: BaseUrl is
-    /// terraform-managed and removing it would drift the deployed config,
-    /// which azuredeploy's preflight refuses.</summary>
-    public bool AdminConsoleShown { get; set; }
-
-    /// <summary>The console is reachable only when a Matrix exists AND the
-    /// show switch is on.</summary>
-    public bool ConsoleVisible => Enabled && AdminConsoleShown;
 }
 
 /// <summary>One demo corpus: which runbook it fronts, what clearance the demo token

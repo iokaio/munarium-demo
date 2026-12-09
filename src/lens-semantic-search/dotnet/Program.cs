@@ -30,6 +30,7 @@ sealed class Demo(ServerApiClient api, ServerApiClient control, CancellationToke
 
     public static ServerApiClient Client(string tokenVariable) => ServerApiClient.Rest(new()
     {
+        CaBundleFile = Environment.GetEnvironmentVariable("MUNARIUM_CA_BUNDLE_FILE"),
         Endpoint = Environment.GetEnvironmentVariable("MUNARIUM_REST_URL")
             ?? throw new InvalidOperationException("Set MUNARIUM_REST_URL"),
         Token = Environment.GetEnvironmentVariable(tokenVariable)
@@ -64,8 +65,8 @@ sealed class Demo(ServerApiClient api, ServerApiClient control, CancellationToke
                 await Task.Delay(1000, ct);
                 continue;
             }
-            Require((await api.VersionInfoAsync(ct: ct)).Json().GetProperty("version").GetString() == "1.5.3",
-                "Expected Server 1.5.3");
+            Require((await api.VersionInfoAsync(ct: ct)).Json().GetProperty("version").GetString() == "1.6.0",
+                "Expected Server 1.6.0");
             return;
         }
         throw new TimeoutException("Server readiness timed out");

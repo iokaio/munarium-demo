@@ -8,7 +8,7 @@ import random
 import uuid
 from pathlib import Path
 
-REV = "3518883efcede1edb07bdf4dbf94db9618cfad03"
+REV = "958c8df42f5b599f53d9d729ab720c43bbe0c209"
 CLOUD_CASES = {"openai": (1, 3, 5), "anthropic": (2, 4, 6), "openrouter": (7, 8)}
 
 

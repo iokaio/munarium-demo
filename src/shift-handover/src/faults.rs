@@ -11,13 +11,22 @@ use std::sync::{
     Arc,
 };
 pub async fn run() -> anyhow::Result<()> {
+    let mut builder = reqwest::Client::builder();
+    for certificate in reqwest::Certificate::from_pem_bundle(&std::fs::read("/trust/ca.crt")?)? {
+        builder = builder.add_root_certificate(certificate);
+    }
+    let client = builder.build()?;
     let mode = Arc::new(AtomicU8::new(0));
-    let app = Router::new().fallback(any(forward)).with_state(mode);
+    let app = Router::new()
+        .fallback(any(forward))
+        .layer(axum::Extension(client))
+        .with_state(mode);
     axum::serve(tokio::net::TcpListener::bind("0.0.0.0:11435").await?, app).await?;
     Ok(())
 }
 async fn forward(
     State(mode): State<Arc<AtomicU8>>,
+    axum::Extension(client): axum::Extension<reqwest::Client>,
     req: Request<Body>,
 ) -> Result<Response<Body>, StatusCode> {
     let path = req.uri().path().to_string();
@@ -42,10 +51,10 @@ async fn forward(
     let bytes = to_bytes(body, 1_048_576)
         .await
         .map_err(|_| StatusCode::BAD_REQUEST)?;
-    let mut request = reqwest::Client::new()
+    let mut request = client
         .request(
             parts.method.clone(),
-            format!("http://server:8080{}", parts.uri),
+            format!("https://server:8080{}", parts.uri),
         )
         .body(bytes);
     for name in [

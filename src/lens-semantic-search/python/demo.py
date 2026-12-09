@@ -30,6 +30,7 @@ def client(token_variable: str) -> ServerApiClient:
     return ServerApiClient(
         ClientOptions(
             os.environ["MUNARIUM_REST_URL"],
+            ca_bundle_file=os.environ.get("MUNARIUM_CA_BUNDLE_FILE", "/trust/ca.crt"),
             token=os.environ[token_variable],
             uid="lens-demo",
         )
@@ -44,7 +45,7 @@ def wait_for_server(api: ServerApiClient) -> None:
             time.sleep(1)
         else:
             require(
-                api.version_info().json()["version"] == "1.5.3", "Expected Server 1.5.3"
+                api.version_info().json()["version"] == "1.6.0", "Expected Server 1.6.0"
             )
             return
     raise RuntimeError("Server readiness timed out")

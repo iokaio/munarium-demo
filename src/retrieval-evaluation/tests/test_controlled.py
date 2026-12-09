@@ -19,7 +19,7 @@ ROOT = Path(os.environ["BENCH_REPORT_DIR"])
 
 
 def calls():
-    return httpx.get("http://provider-fixture:11434/state").json()["calls"]
+    return httpx.get("https://tls-bridge:11434/state").json()["calls"]
 
 
 @pytest.mark.parametrize("number", range(1, 9))
@@ -96,14 +96,14 @@ def test_allowed_override_is_explicit():
 
 def test_lost_stream_recovery(monkeypatch):
     path = ROOT / "diagnostics/lost"
-    httpx.get("http://faults:11435/control/drop").raise_for_status()
+    httpx.get("https://tls-bridge:11435/control/drop").raise_for_status()
     try:
         with monkeypatch.context() as patch:
-            patch.setenv("MUNARIUM_REST_URL", "http://faults:11435")
+            patch.setenv("MUNARIUM_REST_URL", "https://tls-bridge:11435")
             with pytest.raises(MunariumError):
                 run("/inputs", "/credentials", path, "case-001", complete=True)
     finally:
-        httpx.get("http://faults:11435/control/normal").raise_for_status()
+        httpx.get("https://tls-bridge:11435/control/normal").raise_for_status()
     before = calls()
     assess(
         run("/inputs", "/credentials", path, "case-001", complete=True, recover=True), path, True
@@ -115,13 +115,13 @@ def test_lost_stream_recovery(monkeypatch):
 def test_empty_transcript_does_not_retry():
     path = ROOT / "diagnostics/outage"
     httpx.post(
-        "http://provider-fixture:11434/mode", json={"mode": "unavailable"}
+        "https://tls-bridge:11434/mode", json={"mode": "unavailable"}
     ).raise_for_status()
     try:
         with pytest.raises(MunariumError):
             run("/inputs", "/credentials", path, "case-003", complete=True)
     finally:
-        httpx.post("http://provider-fixture:11434/mode", json={"mode": "ok"}).raise_for_status()
+        httpx.post("https://tls-bridge:11434/mode", json={"mode": "ok"}).raise_for_status()
     before = calls()
     with pytest.raises(RuntimeError):
         run("/inputs", "/credentials", path, "case-003", complete=True, recover=True)
@@ -154,7 +154,7 @@ def test_process_crash_checkpoint():
 
 def test_fluent_irrelevant_answer_is_measured():
     path = ROOT / "diagnostics/irrelevant"
-    httpx.post("http://provider-fixture:11434/mode", json={"mode": "irrelevant"}).raise_for_status()
+    httpx.post("https://tls-bridge:11434/mode", json={"mode": "irrelevant"}).raise_for_status()
     try:
         record = run("/inputs", "/credentials", path, "case-001", complete=True)
         measured = score(record, read("/oracle/labels.json"))
@@ -162,4 +162,4 @@ def test_fluent_irrelevant_answer_is_measured():
         assert not measured["required_terms_present"]
         save(path / "quality.json", measured)
     finally:
-        httpx.post("http://provider-fixture:11434/mode", json={"mode": "ok"}).raise_for_status()
+        httpx.post("https://tls-bridge:11434/mode", json={"mode": "ok"}).raise_for_status()

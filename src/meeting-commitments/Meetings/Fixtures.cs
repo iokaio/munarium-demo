@@ -5,7 +5,7 @@ namespace Meetings;
 
 public static class Fixtures
 {
-    public const string Revision = "3518883efcede1edb07bdf4dbf94db9618cfad03";
+    public const string Revision = "958c8df42f5b599f53d9d729ab720c43bbe0c209";
     public static System.Text.Json.JsonElement Settings(string profile) => Storage.Read<System.Text.Json.JsonElement>("/app/fixture-profiles.json").GetProperty(profile);
     public static Manifest Generate(string inputs, string oracle, string profile = "default")
     {

@@ -1,11 +1,28 @@
 # SPDX-License-Identifier: Apache-2.0
+x-trust: &trust
+  type: volume
+  source: demo-tls
+  target: /trust
+  read_only: true
+  volume: {subpath: trust}
+
 x-runner: &runner
-  image: munarium-shift-runner:local
+  image: ${COMPOSE_PROJECT_NAME}-shift-runner
   build: .
   environment: &runtime
-    MUNARIUM_REST_URL: http://server:8080
+    MUNARIUM_REST_URL: https://server:8080
+    MUNARIUM_CA_BUNDLE_FILE: /trust/ca.crt
+    SSL_CERT_FILE: /trust/ca.crt
+    MUNARIUM_TEST_CA_BUNDLE_FILE: /trust/ca.crt
     MUNARIUM_READ_TOKEN: shift-ro
-  volumes: [inputs:/inputs:ro, credentials:/credentials:ro, '../../artifacts/shift-handover:/work']
+  volumes:
+    - *trust
+    - inputs:/inputs:ro
+    - credentials:/credentials:ro
+    - '../../artifacts/shift-handover:/work'
+include:
+  - ../../tools/demo-tls/compose.yaml
+
 services:
   postgres:
     image: pgvector/pgvector:pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b
@@ -17,9 +34,15 @@ services:
       timeout: 2s
       retries: 30
   server:
-    image: iokaio/munarium:1.5.3@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb
-    depends_on: {postgres: {condition: service_healthy}}
+    image: iokaio/munarium:1.6.0@sha256:bf502a33eef289dc4bb8e53ceee0d748f25891d13c868a3afd60ad87f1565e36
+    depends_on:
+      postgres: {condition: service_healthy}
+      tls-bridge: {condition: service_started}
+      tls-distribute: {condition: service_completed_successfully}
     environment:
+      MUNARIUM_TLS_CERT_FILE: /tls/server.crt
+      MUNARIUM_TLS_KEY_FILE: /tls/server.key
+      MUNARIUM_CA_BUNDLE_FILE: /tls/ca.crt
       MUNARIUM_STORE: postgres
       MUNARIUM_SOURCE_STORE: pg
       MUNARIUM_RETRIEVAL_MODE: postgres
@@ -27,10 +50,18 @@ services:
       MUNARIUM_AUTH_MODE: static
       MUNARIUM_STATIC_TOKENS: shift-rw:shift:rw,shift-ro:shift:ro,shift-mgmt:shift:mgmt
       MUNARIUM_TOKEN_SECRET: shift-local-only-signing-secret-at-least-32-bytes
+    volumes:
+      - type: volume
+        source: demo-tls
+        target: /tls
+        read_only: true
+        volume: {subpath: server}
   faults:
     <<: *runner
-    environment: {}
-    volumes: []
+    environment:
+      SSL_CERT_FILE: /trust/ca.crt
+    volumes:
+      - *trust
     command: [faults]
   generator:
     <<: *runner
@@ -41,7 +72,11 @@ services:
   bootstrap:
     <<: *runner
     environment: {<<: *runtime, MUNARIUM_TOKEN: shift-rw, MUNARIUM_MGMT_TOKEN: shift-mgmt}
-    volumes: [inputs:/inputs:ro, credentials:/credentials, '../../artifacts/shift-handover:/work']
+    volumes:
+      - inputs:/inputs:ro
+      - credentials:/credentials
+      - '../../artifacts/shift-handover:/work'
+      - *trust
     command: [bootstrap]
   app:
     <<: *runner
@@ -56,8 +91,13 @@ services:
     command: [close, /work/manual/shift-001/state, shift-001]
   tests:
     <<: *runner
-    environment: {<<: *runtime, MUNARIUM_GRPC_URL: 'http://server:50051', MUNARIUM_TOKEN: shift-rw, MUNARIUM_MGMT_TOKEN: shift-mgmt}
-    volumes: [inputs:/inputs:ro, oracle:/oracle:ro, credentials:/credentials:ro, '../../artifacts/shift-handover:/work']
+    environment: {<<: *runtime, MUNARIUM_GRPC_URL: 'https://server:50051', MUNARIUM_TOKEN: shift-rw, MUNARIUM_MGMT_TOKEN: shift-mgmt}
+    volumes:
+      - inputs:/inputs:ro
+      - oracle:/oracle:ro
+      - credentials:/credentials:ro
+      - '../../artifacts/shift-handover:/work'
+      - *trust
     entrypoint: [sh, /app/coordinator.sh]
   race-a:
     <<: *runner
@@ -71,7 +111,8 @@ services:
     <<: *runner
     environment: {}
     network_mode: none
-    volumes: ['../../artifacts/shift-handover:/work']
+    volumes:
+      - '../../artifacts/shift-handover:/work'
     entrypoint: [sh, /app/coordinator.sh]
     command: [unit]
 volumes:

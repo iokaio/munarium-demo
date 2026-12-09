@@ -4,7 +4,7 @@
 
 A company receiving procedures and office records in shared folders needs to make approved revisions searchable without exposing incomplete uploads or unfinished indexes. Manual copying and ad hoc rebuilds can leave staff searching obsolete material, while an automatic cutover can publish an unintended revision. A similar background service could track each arrival and replacement, resume interrupted work, and give an operator a clear approval checkpoint. The expected business value is more dependable document availability and a traceable publishing process. Department owners retain responsibility for document content and activation decisions; this synthetic demo does not measure cost savings or compliance outcomes.
 
-Current runtime: Server **1.5.3**, official Server client source packages **1.5.3**. See the [1.5.3 compatibility record](../../releases/server-1.5.3.md) for current checks. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
+Current runtime: Server **1.6.0**, official Server client source packages **1.6.0**. See the [1.6.0 compatibility record](../../releases/server-1.6.0.md) for the published pins. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
 
 ## Application
 
@@ -16,7 +16,7 @@ The image is rendered from actual captured worker status using Pillow and contai
 
 ## Run and inspect
 
-Prerequisites are Git and local Docker with Compose and Linux containers. The runner contains .NET 10 and the complete official client checkout pinned at `3518883efcede1edb07bdf4dbf94db9618cfad03`. Server 1.5.3, PostgreSQL/pgvector and the SDK base image are pinned by digest. Application and test NuGet graphs use committed lockfiles. Tests execute without package restoration after provisioning.
+Prerequisites are Git and local Docker with Compose and Linux containers. The runner contains .NET 10 and the complete official client checkout pinned at `958c8df42f5b599f53d9d729ab720c43bbe0c209`. Server 1.6.0, PostgreSQL/pgvector and the SDK base image are pinned by digest. Application and test NuGet graphs use committed lockfiles. Tests execute without package restoration after provisioning.
 
 | Action | PowerShell from repository root | POSIX from repository root |
 |---|---|---|

@@ -20,7 +20,8 @@ fn client(token_variable: &str) -> Result<ServerApiClient> {
     Ok(ServerApiClient::rest(
         MunariumClientOptions::new(env::var("MUNARIUM_REST_URL")?)
             .token(env::var(token_variable)?)
-            .uid("lens-demo"),
+            .uid("lens-demo")
+            .with_ca_bundle_file("/trust/ca.crt"),
     )?)
 }
 
@@ -42,7 +43,7 @@ async fn wait_for_server(api: &ServerApiClient) -> Result<()> {
     for _ in 0..90 {
         if api.readyz(ApiRequest::default()).await.is_ok() {
             let version: Value = api.version_info(ApiRequest::default()).await?.json()?;
-            ensure!(version["version"] == "1.5.3", "Expected Server 1.5.3");
+            ensure!(version["version"] == "1.6.0", "Expected Server 1.6.0");
             return Ok(());
         }
         sleep(TICK).await;

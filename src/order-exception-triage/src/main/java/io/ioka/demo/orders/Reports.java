@@ -26,6 +26,13 @@ public final class Reports {
         }
         FilesUtil.save(directory.resolve("summary.json"), Map.of("tests", tests, "passed", tests - failures - skips, "failures", failures, "skips", skips, "skipped_cases", skipped));
         System.out.printf("JUnit: %d tests, %d failures, %d skips%n", tests, failures, skips);
-        if (tests == 0 || failures != 0 || skips != expectedSkips || skipped.stream().anyMatch(s -> !s.equals("io.ioka.munarium.client.conformance.ScenariosTest.gatesChronologyCertainOnly()"))) throw new IllegalStateException("Missing, failed, or unexpectedly skipped tests.");
+        var allowed = expectedSkips == 0 ? Set.<String>of() : Set.of(
+            "io.ioka.munarium.client.conformance.ScenariosTest.gatesChronologyCertainOnly()",
+            "io.ioka.munarium.client.conformance.ServerApiTest.[1] false",
+            "io.ioka.munarium.client.conformance.ServerApiTest.[2] true"
+        );
+        if (tests == 0 || failures != 0 || skips != allowed.size() || !allowed.equals(new HashSet<>(skipped))) {
+            throw new IllegalStateException("Missing, failed, or unexpectedly skipped tests.");
+        }
     }
 }

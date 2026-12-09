@@ -33,7 +33,7 @@ class Handler(BaseHTTPRequestHandler):
         }
         response = httpx.request(
             self.command,
-            "http://server:8080" + self.path,
+            "https://server:8080" + self.path,
             headers=headers,
             content=self.rfile.read(size),
             timeout=120,

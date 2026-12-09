@@ -19,7 +19,8 @@ from .fixtures import digest, save, verify
 def client(token: str, uid: str) -> MunariumClient:
     return MunariumClient.rest(
         ClientOptions(
-            os.environ.get("MUNARIUM_REST_URL", "http://server:8080"), token=token, uid=uid
+            ca_bundle_file=os.environ.get("MUNARIUM_CA_BUNDLE_FILE", "/trust/ca.crt"),
+            endpoint=os.environ.get("MUNARIUM_REST_URL", "https://server:8080"), token=token, uid=uid
         )
     )
 
@@ -30,8 +31,8 @@ def ready() -> None:
         try:
             with client("invoice-rw", "bootstrap") as ops:
                 version = ops.server_version()
-                if (version.name, version.version) != ("munarium-server", "1.5.3"):
-                    raise ValueError("This demo requires Munarium Server 1.5.3")
+                if (version.name, version.version) != ("munarium-server", "1.6.0"):
+                    raise ValueError("This demo requires Munarium Server 1.6.0")
                 return
         except ValueError:
             raise
@@ -62,18 +63,18 @@ def bootstrap(
         "budgets": {"rpm": 60, "dailyTokens": {"fast": 150000}},
     }
     if provider == "fixture":
-        spec["endpoint"] = "http://provider-fixture:11434"
+        spec["endpoint"] = "https://tls-bridge:11434"
         spec["budgets"]["rpm"] = max(60, manifest["case_count"] * 3 + 8)
     else:
         spec["credentialRef"] = {"env": provider.upper() + "_API_KEY"}
     report: dict[str, Any] = {
-        "server_version": "1.5.3",
+        "server_version": "1.6.0",
         "fixture_manifest": manifest,
         "provider": provider,
         "model": model,
         "provider_budgets": spec["budgets"],
         "namespace": namespace,
-        "client_revision": "3518883efcede1edb07bdf4dbf94db9618cfad03",
+        "client_revision": "958c8df42f5b599f53d9d729ab720c43bbe0c209",
         "runs": {},
         "runbooks": {},
     }
@@ -132,7 +133,7 @@ def bootstrap(
         grant = issuer.tokens.mint(
             uid="invoice-reviewer",
             scopes=["query"],
-            # Server 1.5.3 checks the metadata name; sessions still pin name@version.
+            # Server 1.6.0 checks the metadata name; sessions still pin name@version.
             runbook_refs=[ref.rsplit("@", 1)[0] for ref in report["runbooks"].values()],
             ttl_secs=3600,
         )

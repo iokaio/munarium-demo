@@ -88,8 +88,8 @@
       },
       "Ioka.Munarium.Client": {
         "type": "Transitive",
-        "resolved": "1.5.3",
-        "contentHash": "DdNNiGYsC+N+Q+FqGSuZlpAbV+lVKpKls08yMtneQtBtwzbWSFPiEEDvNtSYDEJWnTuaUf25aQUPeyOokPV7Kg==",
+        "resolved": "1.6.0",
+        "contentHash": "Zd59jioZV29zEkNGRlc84AHiVOJHBvVjRR30FT2XcMNmSwl07QASee+CHPGluD+x3sFuOz1D9iuUT4/WNMGeTg==",
         "dependencies": {
           "Google.Api.CommonProtos": "2.16.0",
           "Google.Protobuf": "3.28.3",
@@ -98,8 +98,8 @@
       },
       "Ioka.Munarium.Matrix.Client": {
         "type": "Transitive",
-        "resolved": "1.5.3",
-        "contentHash": "XXqLWI3OPddEVJG7wNuYKPDlALWwk9F+T5OckcTnxNlSxptsuxey/h5ECK2reF5NkHoKmXJBipo5X+fHay/MaQ=="
+        "resolved": "1.6.0",
+        "contentHash": "q5XkRlhRJj6ZFU6hBFvKX+/mIHs/ejMmr49eo3I0U5WJj9jpAlfD2Kwaa4AeIVI5o4rFQT/eEkU6pLBAOYhhiQ=="
       },
       "Microsoft.CodeCoverage": {
         "type": "Transitive",
@@ -189,8 +189,8 @@
         "type": "Project",
         "dependencies": {
           "AWSSDK.DynamoDBv2": "[4.1.0.4, 4.1.0.4]",
-          "Ioka.Munarium.Client": "[1.5.3, 1.5.3]",
-          "Ioka.Munarium.Matrix.Client": "[1.5.3, 1.5.3]",
+          "Ioka.Munarium.Client": "[1.6.0, 1.6.0]",
+          "Ioka.Munarium.Matrix.Client": "[1.6.0, 1.6.0]",
           "Npgsql": "[10.0.4, 10.0.4]"
         }
       }

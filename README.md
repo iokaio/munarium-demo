@@ -12,7 +12,7 @@ are selectable demonstration roles; they are not assigned to visitors by an
 organization's identity system. Local model results should be evaluated against
 your own questions and acceptance criteria.
 
-The default web deployment uses **Munarium Server 1.5.3**, PostgreSQL 16, **.NET 10**
+The default web deployment uses **Munarium Server 1.6.0**, PostgreSQL 16, **.NET 10**
 and optional **Ollama 0.11.10**. The web app is built from this checkout; this
 repository has no published GitHub release as of **2026-12-07**. See
 [release compatibility](docs/releases/README.md) for the pinned Server digest
@@ -21,10 +21,10 @@ and recorded validation.
 The web starts with **Claude / Fast**, using Haiku 5.5. See the
 [1.4.0 web upgrade guide](docs/releases/server-1.4.0.md) for provider settings,
 streaming behavior and migrations. The web app uses runbook sessions. The
-thirteen original additional apps use Server 1.5.3 and official 1.5.3 client
-source. Inventory also uses Matrix 1.5.3. The Lens search and time-slice
-evidence demos have their own 1.5.3 service and client pins.
-See the [1.5.3 compatibility record](docs/releases/server-1.5.3.md)
+thirteen original additional apps use Server 1.6.0 and official 1.6.0 client
+source. Inventory also uses Matrix 1.6.0. The Lens search and time-slice
+evidence demos have their own 1.6.0 service and client pins.
+See the [release compatibility](docs/releases/README.md)
 and the historical [1.3.0 upgrade and database restoration guide](docs/releases/server-1.3.0.md).
 
 ![Munarium Demo overview](docs/images/overview.png)
@@ -41,7 +41,7 @@ python tools/setup.py load --corpus support --provider ollama --approve
 python tools/setup.py verify --corpus support
 ```
 
-Open <http://localhost:5310/support> for the first workspace. Other workspaces
+Open <https://localhost:5310/support> for the first workspace. Other workspaces
 become searchable after their corpora are loaded. To load all six, run
 `python tools/setup.py load --provider ollama --approve`, then
 `python tools/setup.py verify`.

@@ -128,12 +128,16 @@ async fn provider(State(s): State<Arc<Control>>, request: Request) -> Response {
     };
     (status, axum::Json(value)).into_response()
 }
-async fn proxy(State(s): State<Arc<Control>>, request: Request) -> Response {
+async fn proxy(
+    State(s): State<Arc<Control>>,
+    axum::Extension(client): axum::Extension<reqwest::Client>,
+    request: Request,
+) -> Response {
     let path = request.uri().to_string();
     let (parts, body) = request.into_parts();
     let bytes = to_bytes(body, 1_000_000).await.unwrap_or_default();
-    let mut forward = reqwest::Client::new()
-        .request(parts.method, format!("http://server:8080{path}"))
+    let mut forward = client
+        .request(parts.method, format!("https://server:8080{path}"))
         .body(bytes);
     for (name, value) in &parts.headers {
         if name != "host" && name != "content-length" {
@@ -176,7 +180,15 @@ pub async fn run() -> Result<()> {
     let provider = Router::new()
         .fallback(any(provider))
         .with_state(state.clone());
-    let proxy = Router::new().fallback(any(proxy)).with_state(state);
+    let mut builder = reqwest::Client::builder();
+    for certificate in reqwest::Certificate::from_pem_bundle(&std::fs::read("/trust/ca.crt")?)? {
+        builder = builder.add_root_certificate(certificate);
+    }
+    let client = builder.build()?;
+    let proxy = Router::new()
+        .fallback(any(proxy))
+        .layer(axum::Extension(client))
+        .with_state(state);
     let a = tokio::net::TcpListener::bind("0.0.0.0:11434").await?;
     let b = tokio::net::TcpListener::bind("0.0.0.0:11435").await?;
     println!("Canned protocol fixture and lost-response proxy ready; no inference.");

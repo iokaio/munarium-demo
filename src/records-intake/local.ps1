@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('test','cloud','stop')][string]$Action='test',[string]$Project='records-wave2')
 $ErrorActionPreference='Stop'
-if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?records-[a-z0-9-]+$') { throw 'Use an isolated records- project name.' }
+if ($Project -notmatch '^(?:d01-)?(?:demo-[a-z0-9]+-)?records-[a-z0-9-]+$') { throw 'Use an isolated records- project name.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     & (Join-Path $PSScriptRoot '../../tools/demo_preflight.ps1') -Demo 'records-intake' -Profile $fixtureProfile
@@ -22,8 +22,9 @@ try {
     git rev-parse HEAD | Set-Content "$local/demo-revision.txt"
     docker info --format '{{.OSType}} {{.Architecture}} {{.NCPU}} {{.MemTotal}}' | Set-Content "$local/host.txt"
     "PowerShell local.ps1 -Action $Action -Project $Project; $([Environment]::OSVersion)" | Set-Content "$local/command.txt"
+    Invoke-RecordIntake @('up', '-d', 'tls-bridge')
     Invoke-RecordIntake @('build','tests')
-    docker image inspect munarium-records-runner:local --format '{{.Id}} {{.Size}}' | Set-Content "$local/runner.txt"
+    docker image inspect "${Project}-records-runner" --format '{{.Id}} {{.Size}}' | Set-Content "$local/runner.txt"
     Invoke-RecordIntake @('run','--rm','--no-deps','-e',"RECORDS_REPORT_DIR=$report/unit",'unit','unit')
     Invoke-RecordIntake @('up','-d','server','faults')
     Invoke-RecordIntake @('run','--rm','--no-deps','generator')

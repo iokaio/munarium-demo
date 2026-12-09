@@ -4,7 +4,7 @@
 
 A distributor or manufacturer may want planners to review low stock alongside supplier and quality procedures. Searching documents cannot establish which inventory items are below their reorder levels, and a fluent answer based on an incomplete register can lead to the wrong purchasing decision. A similar solution could combine an authorized database result with cited procedural advice and make incomplete or stale evidence visible before a planner acts. People retain responsibility for supplier commitments, quality release and purchase approval. The fictional fixtures demonstrate those boundaries; they do not establish reduced shortages or financial savings.
 
-Current runtime: Server **1.5.3**, official Server client source packages **1.5.3**. See the [1.5.3 compatibility record](../../releases/server-1.5.3.md) for current checks. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
+Current runtime: Server **1.6.0**, Matrix **1.6.0**, and official client source packages for both. See the [1.6.0 compatibility record](../../releases/server-1.6.0.md) for the published pins. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
 
 ## Application
 
@@ -16,7 +16,7 @@ The PNG is rendered from the executable's actual Markdown output. It is not an o
 
 ## Run and inspect
 
-Prerequisites are Git and Docker with Compose and local Linux containers. The Python runner pins Python 3.12, locks its dependencies and fetches the complete official checkout at `3518883efcede1edb07bdf4dbf94db9618cfad03`. The runner installs the Server SDK from that checkout and the Matrix Python SDK from the separate public Matrix release commit `a4ed51261e9fda6245c63afc926c819c59aefb8f`. Server 1.5.3, Matrix 1.5.3 and PostgreSQL/pgvector are pinned by digest. The wrapper records the pulled Matrix image identity. Matrix must report exact compatibility with the running Server.
+Prerequisites are Git and Docker with Compose and local Linux containers. The Python runner pins Python 3.12, locks its dependencies and fetches the complete official checkout at `958c8df42f5b599f53d9d729ab720c43bbe0c209`. The runner installs the Server SDK from that checkout and the Matrix Python SDK from the separate public Matrix release commit `6c1a506859f5e3fb2a67d5980fef319e44c227fd`. Server 1.6.0, Matrix 1.6.0 and PostgreSQL/pgvector are pinned by digest. The wrapper records the pulled Matrix image identity. Matrix must report exact compatibility with the running Server.
 
 | Action | PowerShell from repository root | POSIX from repository root |
 |---|---|---|
@@ -75,7 +75,7 @@ Shared [capacity checks, workload measurement, image download sizes and native-h
 
 ## Held-out and stress profiles
 
-The [profile definitions](../../../src/inventory-replenishment/fixture-profiles.json) select `default` (seed 13091, 41 database rows), `heldout` (seed 93091, 41 rows with independently generated stock levels), or `stress` (seed 103091, 401 rows: 50 per warehouse plus the restricted sentinel). Stress returns 17–18 governed rows in each of seven warehouses, exercising the application's two-row evidence pages; the first warehouse retains two selected rows for the explicit contract-verification question. All eight warehouses are independently checked against private exact rows/counts and grounded row citations. Selected rows are sorted by SKU to match the declared SQL ordering.
+The [profile definitions](../../../src/inventory-replenishment/fixture-profiles.json) select `default` (seed 13091, 41 database rows), `heldout` (seed 93091, 41 rows with independently generated stock levels), or `stress` (seed 103091, 401 rows: 50 per warehouse plus the restricted sentinel). Stress returns 17â€“18 governed rows in each of seven warehouses, exercising the application's two-row evidence pages; the first warehouse retains two selected rows for the explicit contract-verification question. All eight warehouses are independently checked against private exact rows/counts and grounded row citations. Selected rows are sorted by SKU to match the declared SQL ordering.
 
 Manifests record profile, seed, generator/template revisions, warehouse/row/document counts, logical date, timezone, locale, procedure hashes and the SQL seed hash. Two separate network-disabled Python processes reproduce every public input, private oracle and SQL byte for each profile. Generation refuses a different profile in existing state. Raw stock rows and the private oracle remain outside the application mount. Online runs require the default profile.
 

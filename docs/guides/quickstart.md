@@ -10,20 +10,74 @@ python tools/setup.py load --corpus support --provider ollama --approve
 python tools/setup.py verify --corpus support
 ```
 
-Open <http://localhost:5310/support>. Initialization creates ignored `.env` with
+Open <https://localhost:5310/support> after trusting `.local/ca.crt`.
+Initialization creates ignored `.env` with
 six independent random secrets only when that file does not already exist. If
 it exists, `init` leaves it unchanged, including any missing or empty settings.
-Starting creates PostgreSQL, Server 1.5.3, Ollama, and the web app, then downloads
+Starting creates PostgreSQL, Server 1.6.0, Ollama, and the web app, then downloads
 the completion and embedding models. Loading verifies source hashes, applies
 the provider and shapes, binds runbook default models to your selected provider,
 uploads documents, and builds indexes. `--approve` authorizes cutover only for
 runs recorded by this checkout.
 
-These defaults pin the published Server 1.5.3 digest. Existing installations
-should preserve their settings and follow the
-[web upgrade guide](../releases/server-1.5.3.md#upgrade-an-existing-web-deployment).
-Review automatic vocabulary generation before starting an upgraded installation
-with provider credentials. Existing session-based search/chat remains the UI path.
+These defaults pin the published Server 1.6.0 digest. Back up an existing
+installation before starting the new stack and reload its Ollama provider
+configuration with the HTTPS endpoint. [Release compatibility](../releases/README.md)
+
+## Trust the local CA
+
+The `tls-init` job generates a CA and leaves for each Compose project on first
+start. The certificates stay in the project's TLS volume across restarts.
+`setup.py start` copies the public CA to `.local/ca.crt`. For a Compose project
+started directly, copy it with:
+
+```console
+docker compose cp tls-distribute:/tls/trust/ca.crt .local/ca.crt
+```
+
+Import `.local/ca.crt` as a trusted root in the store your browser uses. On
+Windows, use **Certificates – Current User** → **Trusted Root Certification
+Authorities**. In a browser with its own trust store, import it in the browser's
+certificate settings and enable trust for websites. Visit the HTTPS page again
+and confirm the browser accepts the certificate. Remove the test root from that
+store when you remove the project.
+
+For corporate PKI, keep the PEM bundle `ca.crt` and each certificate chain and
+key in a private directory outside the checkout. Set `DEMO_TLS_CERT_DIR` to that
+directory before starting the stack. Name the pairs after the services, for
+example `server.crt` and `server.key` or `demo-web.crt` and `demo-web.key`.
+Each leaf must cover the DNS names used by its clients, including the Compose
+service name and any browser name. Restart with `docker compose down` followed
+by the start command so each listener reloads its certificates. The distribution
+job adds the corporate CA to the client bundle. For a corporate deployment,
+use the normal organization-managed browser trust store.
+
+## Try proxy sign-on
+
+For a loopback rehearsal, add `DEMO_PROXY_CLIENT_SECRET` and
+`DEMO_PROXY_COOKIE_SECRET` to the ignored `.env`. Use two independent random
+values and use URL-safe base64 of 32 random bytes for the cookie secret.
+For the project's first proxy run, set `DEMO_PROXY_CONSOLE_AUTH=token` in
+`.env` and start Server with the overlay. Enable console sessions after
+Server has registered its replica:
+
+```console
+docker compose -f docker-compose.yml -f compose.proxy-sign-on.yaml --profile proxy-sign-on up -d server
+docker compose -f docker-compose.yml -f compose.proxy-sign-on.yaml --profile proxy-sign-on exec -T server /munarium-server console-fleet enable --expected-replicas 1 --actor local-demo
+```
+
+Remove `DEMO_PROXY_CONSOLE_AUTH` from `.env` and start the full stack. The
+project's database retains the fleet setting for later starts.
+
+```console
+docker compose -f docker-compose.yml -f compose.proxy-sign-on.yaml --profile proxy-sign-on up -d --build
+```
+
+Trust its CA, then open <https://localhost:4180/> and sign in using the
+fixture account. The issuer serves only fictional identities and publishes its
+discovery document at `https://issuer.localhost:19443`. Use this profile only on
+loopback. The Server console's **Matrix** group hosts the operator pages when a
+Matrix service is configured.
 
 `verify --corpus support` checks the support runbook, populated active indexes
 and document count. To check its actual page, retrieval and local-model answer:

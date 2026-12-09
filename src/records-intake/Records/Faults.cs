@@ -16,7 +16,7 @@ public static class Faults
             if (path.StartsWith("/control/", StringComparison.Ordinal)) { mode = path.Split('/').Last(); await context.Response.WriteAsJsonAsync(new { mode, lastRun }); return; }
             var start = path.EndsWith("/runs", StringComparison.Ordinal) && context.Request.Method == "POST";
             if (start && mode == "fail") { context.Response.StatusCode = 503; await context.Response.WriteAsJsonAsync(new { type = "https://munarium.ioka.io/problems/overloaded", detail = "Controlled build service unavailable" }); return; }
-            using var request = new HttpRequestMessage(new(context.Request.Method), "http://server:8080" + path + context.Request.QueryString);
+            using var request = new HttpRequestMessage(new(context.Request.Method), "https://server:8080" + path + context.Request.QueryString);
             using var body = new MemoryStream(); await context.Request.Body.CopyToAsync(body); request.Content = new ByteArrayContent(body.ToArray());
             foreach (var header in context.Request.Headers.Where(h => h.Key is not ("Host" or "Content-Length"))) if (!request.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray())) request.Content.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray());
             using var response = await http.SendAsync(request); var bytes = await response.Content.ReadAsByteArrayAsync();

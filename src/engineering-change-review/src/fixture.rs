@@ -82,16 +82,23 @@ pub async fn run() -> Result<()> {
     Ok(())
 }
 pub async fn faults() -> Result<()> {
+    let mut builder = reqwest::Client::builder();
+    for certificate in reqwest::Certificate::from_pem_bundle(&std::fs::read("/trust/ca.crt")?)? {
+        builder = builder.add_root_certificate(certificate);
+    }
+    let client = builder.build()?;
     let state = Arc::new(Mutex::new(("normal".into(), 0)));
     let app = Router::new()
         .route("/control/{value}", get(mode))
         .fallback(proxy)
+        .layer(axum::Extension(client))
         .with_state(state);
     axum::serve(tokio::net::TcpListener::bind("0.0.0.0:11435").await?, app).await?;
     Ok(())
 }
 async fn proxy(
     State(state): State<StateData>,
+    axum::Extension(client): axum::Extension<reqwest::Client>,
     request: axum::extract::Request,
 ) -> axum::response::Response {
     let (parts, body) = request.into_parts();
@@ -100,8 +107,8 @@ async fn proxy(
         && parts.uri.path().contains("/turns");
     let response = async {
         let bytes = axum::body::to_bytes(body, 1024 * 1024).await?;
-        let mut req = reqwest::Client::new()
-            .request(parts.method, format!("http://server:8080{}", parts.uri))
+        let mut req = client
+            .request(parts.method, format!("https://server:8080{}", parts.uri))
             .body(bytes);
         for (k, v) in &parts.headers {
             if k.as_str() != "host" && k.as_str() != "content-length" {

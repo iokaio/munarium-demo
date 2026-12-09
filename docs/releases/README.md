@@ -1,17 +1,15 @@
 # Release compatibility
 
 The root web stack and additional demos use the
-[7 December 2026 release set](server-1.5.3.md). The release record lists
-image indexes, source revisions, client registry availability and web upgrade
-steps.
+[Munarium 1.6.0 release set](server-1.6.0.md).
 
 | Stack | Default |
 |---|---|
-| Root web Compose and restore drill | Server 1.5.3. The web app uses the published Server .NET client 1.5.3. |
-| Thirteen original additional demos | Server 1.5.3 and clients built from the pinned Server release commit |
-| Inventory replenishment | Server 1.5.3, Matrix 1.5.3 and the pinned Matrix Python client source |
-| Lens semantic search | Server and CPU Lens 1.5.3 with published Python, .NET and Rust Server clients |
-| Time-slice evidence | Server, Matrix and CPU Lens 1.5.3 with published .NET and Python clients, the published Rust Server client and the pinned Matrix Rust source |
+| Root web Compose and restore drill | Server 1.6.0. The web app uses the published Server .NET client 1.6.0. |
+| Thirteen original additional demos | Server 1.6.0 and clients built from the pinned Server release commit |
+| Inventory replenishment | Server 1.6.0, Matrix 1.6.0 and the pinned Matrix Python client source |
+| Lens semantic search | Server and CPU Lens 1.6.0 with published Python, .NET and Rust Server clients |
+| Time-slice evidence | Server, Matrix and CPU Lens 1.6.0 with published .NET and Python clients, the published Rust Server client and the pinned Matrix Rust source |
 | Web runtime and SDK | .NET 10 |
 | PostgreSQL image | pgvector PostgreSQL 16 |
 | Optional web Ollama baseline | 0.11.10, qwen3:1.7b and all-minilm:22m |
@@ -19,7 +17,7 @@ steps.
 The root stack's `MUNARIUM_IMAGE` override applies to the web stack. Each
 additional demo has its own Compose image and SDK pins.
 
-Earlier release records cover [1.5.2](server-1.5.2.md), the
+Earlier release records cover [1.5.3](server-1.5.3.md), [1.5.2](server-1.5.2.md), the
 [1.4.0 web integration](server-1.4.0.md), [1.3.0](server-1.3.0.md),
 [1.2.1](server-1.2.1.md) and [1.2](server-1.2.md).
 
@@ -89,8 +87,7 @@ These local runs made no hosted deployment or paid-provider calls. The separate
 
 ## Reproduce the current web default
 
-The [Server 1.5.3 recipe](server-1.5.3.md#reproduce-the-current-web-default)
-shows how to select the published image or build the pinned Server source.
+The [local quickstart](../guides/quickstart.md) starts the published Server digest and provisions TLS.
 
 ## Recorded 1.2.1 online acceptance
 
