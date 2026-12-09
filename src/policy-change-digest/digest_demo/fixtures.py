@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 from uuid import uuid4
 
-REVISION = "3518883efcede1edb07bdf4dbf94db9618cfad03"
+REVISION = "958c8df42f5b599f53d9d729ab720c43bbe0c209"
 
 
 def digest(raw):

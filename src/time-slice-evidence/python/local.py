@@ -25,7 +25,7 @@ TOKEN_NAMES = (
     "DEMO_SOURCE_DB_PASSWORD",
     "DEMO_SOURCE_READER_PASSWORD",
 )
-SERVICES = ("SERVER", "MATRIX", "LENS", "DYNAMO", "SOURCE")
+PORTS = {"SERVER": 0, "LENS": 2, "SOURCE": 4}
 
 
 def main() -> None:
@@ -36,10 +36,10 @@ def main() -> None:
     parser.add_argument("port", type=int)
     parser.add_argument("--powershell", action="store_true")
     args = parser.parse_args()
-    if not re.fullmatch(r"demo-d-[a-z0-9]+(?:-[a-z0-9]+)*", args.project):
+    if not re.fullmatch(r"(?:d01-)?demo-d-[a-z0-9]+(?:-[a-z0-9]+)*", args.project):
         parser.error("Use an isolated demo-d- project name")
     if not 18400 <= args.port <= 18495:
-        parser.error("Choose a base port in 18400–18495")
+        parser.error("Choose a base port in 18400â€“18495")
 
     project = (REPO / ".local" / "time-slice-evidence" / args.project).resolve()
     project.relative_to(REPO / ".local" / "time-slice-evidence")
@@ -47,7 +47,7 @@ def main() -> None:
     names = {
         *TOKEN_NAMES,
         "DEMO_FOLDER_ROOT",
-        *(f"DEMO_{name}_PORT" for name in SERVICES),
+        *(f"DEMO_{name}_PORT" for name in PORTS),
     }
     environment = {
         key: value for key, value in os.environ.items() if key.upper() not in names
@@ -154,7 +154,7 @@ def main() -> None:
     (project / "language").write_text(args.language + "\n", encoding="utf-8")
     values = {key: secrets.token_hex(24) for key in TOKEN_NAMES}
     values.update(
-        {f"DEMO_{name}_PORT": str(args.port + i) for i, name in enumerate(SERVICES)}
+        {f"DEMO_{name}_PORT": str(args.port + offset) for name, offset in PORTS.items()}
     )
     values["DEMO_FOLDER_ROOT"] = (project / "folder").as_posix()
     with env_file.open("x", encoding="utf-8") as file:
@@ -170,6 +170,7 @@ def main() -> None:
         datetime.now(UTC).isoformat() + "\n", encoding="utf-8"
     )
     compose("config", "--quiet")
+    compose("up", "-d", "tls-bridge")
     compose("build", "walkthrough")
     gate: tuple[str, ...]
     if args.language == "python":

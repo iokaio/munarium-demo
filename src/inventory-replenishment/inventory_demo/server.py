@@ -17,13 +17,18 @@ from .fixtures import REV, digest, read, save, verify
 def client(token, uid):
     return MunariumClient.rest(
         ClientOptions(
-            os.environ.get("MUNARIUM_REST_URL", "http://server:8080"), token=token, uid=uid
+            ca_bundle_file=os.environ.get("MUNARIUM_CA_BUNDLE_FILE", "/trust/ca.crt"),
+            endpoint=os.environ.get("MUNARIUM_REST_URL", "https://server:8080"),
+            token=token,
+            uid=uid,
         )
     )
 
 
 def matrix():
-    return MatrixClient("http://matrix:8180", token="inventory-matrix-rw")
+    return MatrixClient(
+        "https://matrix:8180", token="inventory-matrix-rw", ca_bundle_file="/trust/ca.crt"
+    )
 
 
 def ready_server():
@@ -31,8 +36,8 @@ def ready_server():
     while True:
         try:
             with client("inventory-rw", "bootstrap") as api:
-                if api.server_version().version != "1.5.3":
-                    raise ValueError("Expected Server 1.5.3")
+                if api.server_version().version != "1.6.0":
+                    raise ValueError("Expected Server 1.6.0")
                 return
         except MunariumError:
             if time.monotonic() > deadline:
@@ -45,8 +50,8 @@ def ready():
     while True:
         try:
             with client("inventory-rw", "bootstrap") as api, matrix() as mx:
-                if api.server_version().version != "1.5.3":
-                    raise ValueError("Expected Server 1.5.3")
+                if api.server_version().version != "1.6.0":
+                    raise ValueError("Expected Server 1.6.0")
                 if not mx.version().lockstep_ok:
                     raise ValueError("Matrix must report exact Server compatibility")
                 return
@@ -132,7 +137,7 @@ def bootstrap(inputs, credentials, work, provider, model):
         "budgets": {"rpm": 60, "dailyTokens": {"fast": 150000}},
     }
     if provider == "fixture":
-        spec["endpoint"] = "http://provider-fixture:11434"
+        spec["endpoint"] = "https://tls-bridge:11434"
     else:
         spec["credentialRef"] = {"env": provider.upper() + "_API_KEY"}
     with client(os.environ["MUNARIUM_TOKEN"], "inventory-bootstrap") as ops:

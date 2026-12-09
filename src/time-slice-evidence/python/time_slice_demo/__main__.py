@@ -421,8 +421,8 @@ def run(
         if version.server_compatibility != "exact":
             return None
         require(
-            version.version == "1.5.3" and version.server_version == "1.5.3",
-            "Expected Matrix and Server 1.5.3",
+            version.version == "1.6.0" and version.server_version == "1.6.0",
+            "Expected Matrix and Server 1.6.0",
         )
         return True
 
@@ -510,7 +510,10 @@ def main() -> None:
     def connect(role: str) -> ServerApiClient:
         return ServerApiClient(
             ClientOptions(
-                "http://server:8080",
+                "https://server:8080",
+                ca_bundle_file=os.environ.get(
+                    "MUNARIUM_CA_BUNDLE_FILE", "/trust/ca.crt"
+                ),
                 token=os.environ[role],
                 uid="slice-demo",
                 request_timeout=180,
@@ -522,10 +525,14 @@ def main() -> None:
     try:
         with (
             MatrixClient(
-                "http://dynamodb:8180", token=os.environ["DEMO_MATRIX_RW"]
+                "https://dynamodb:8180",
+                token=os.environ["DEMO_MATRIX_RW"],
+                ca_bundle_file="/trust/ca.crt",
             ) as matrix,
             MatrixClient(
-                "http://dynamodb:8180", token=os.environ["DEMO_MATRIX_MGMT"]
+                "https://dynamodb:8180",
+                token=os.environ["DEMO_MATRIX_MGMT"],
+                ca_bundle_file="/trust/ca.crt",
             ) as matrix_mgmt,
         ):
             print("\n".join(run(server, management, matrix, matrix_mgmt)))

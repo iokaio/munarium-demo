@@ -11,25 +11,25 @@ import java.util.*;
 @SuppressWarnings("try")
 public final class Bootstrap {
     private Bootstrap() {}
-    public static final String REVISION="3518883efcede1edb07bdf4dbf94db9618cfad03";
+    public static final String REVISION="io.ioka.munarium:munarium-client:1.6.0";
     public record Grant(String token,String uid,String namespace,String provider,String model,String config,Map<String,String> runbooks) {}
-    public static String endpoint() {return FilesUtil.env("MUNARIUM_REST_URL","http://server:8080");}
-    public static MunariumClient client(String token,String uid,String endpoint) {return MunariumClient.rest(MunariumClientOptions.of(endpoint).withToken(token).withUid(uid).withReadRetries(0));}
+    public static String endpoint() {return FilesUtil.env("MUNARIUM_REST_URL","https://server:8080");}
+    public static MunariumClient client(String token,String uid,String endpoint) {return MunariumClient.rest(MunariumClientOptions.of(endpoint).withToken(token).withUid(uid).withReadRetries(0).withCaBundleFile(java.nio.file.Path.of("/trust/ca.crt")));}
     public static MunariumClient ops(boolean management) {return client(Objects.requireNonNull(System.getenv(management?"MUNARIUM_MGMT_TOKEN":"MUNARIUM_TOKEN")),"quality-operator",endpoint());}
     public static MunariumClient reader() {return client("quality-ro","quality-reader",endpoint());}
     public static Grant grant() throws Exception {return Json.MAPPER.treeToValue(FilesUtil.read(Path.of("/credentials/query.json")),Grant.class);}
     public static ObjectNode registry() throws Exception {return (ObjectNode)FilesUtil.read(Path.of("/credentials/registry.json"));}
-    public static void ready() throws Exception {try(var api=reader()) {for(int n=0;;n++) {try {Fixtures.require(api.serverVersion().version().equals("1.5.3"),"Server 1.5.3 required");return;}catch(io.ioka.munarium.client.errors.MunariumException error) {if(n==59) throw error;Thread.sleep(1000);}}}}
+    public static void ready() throws Exception {try(var api=reader()) {for(int n=0;;n++) {try {Fixtures.require(api.serverVersion().version().equals("1.6.0"),"Server 1.6.0 required");return;}catch(io.ioka.munarium.client.errors.MunariumException error) {if(n==59) throw error;Thread.sleep(1000);}}}}
     private static void save(ObjectNode value) throws Exception {FilesUtil.save(Path.of("/credentials/registry.json"),value);}
     public static void run(String provider,boolean approve) throws Exception {
         Fixtures.require(approve,"Explicit --approve required for isolated verified index cutovers");Fixtures.assignments(provider);Fixtures.verify(Path.of("/inputs"));
         var manifest=FilesUtil.read(Path.of("/inputs/manifest.json"));int count=manifest.path("record_count").asInt();Fixtures.require(provider.equals("fixture")||manifest.path("profile").asText().equals("default"),"Online qualification requires the default profile");ready();
         String model=provider.equals("fixture")?"quality-fixture":Objects.requireNonNull(System.getenv(provider.toUpperCase(Locale.ROOT)+"_MODEL"));
-        String template=Files.readString(Path.of("/app/runbooks/investigation.yaml"));String namespace="quality-"+FilesUtil.hash(Files.readString(Path.of("/inputs/manifest.json"))+template+provider+model).substring(0,12),config=namespace+"-model";
+        String template=Files.readString(Path.of("/app/runbooks/investigation.yaml"));String namespace="quality-"+FilesUtil.hash(Files.readString(Path.of("/inputs/manifest.json"))+template+REVISION+provider+model).substring(0,12),config=namespace+"-model";
         var registry=Files.exists(Path.of("/credentials/registry.json"))?registry():Json.MAPPER.createObjectNode();
         var refs=new TreeMap<String,String>();
         try(var api=ops(false)) {
-            String connection=provider.equals("fixture")?"endpoint: http://provider-fixture:11434":"credentialRef: {env: "+provider.toUpperCase(Locale.ROOT)+"_API_KEY}";
+            String connection=provider.equals("fixture")?"endpoint: https://tls-bridge:11434":"credentialRef: {env: "+provider.toUpperCase(Locale.ROOT)+"_API_KEY}";
             api.providers.applyConfig("""
                 apiVersion: munarium.ioka.io/v1
                 kind: ProviderConfig

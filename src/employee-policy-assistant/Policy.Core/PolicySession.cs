@@ -37,7 +37,7 @@ public sealed class PolicySession : IAsyncDisposable
             await client.DisposeAsync();
         }
         Identity = grant; SessionId = null; Answer = null; journal = null;
-        client = factory(new MunariumClientOptions { Endpoint = endpoint, Token = grant.Token, Uid = grant.Uid });
+        client = factory(new MunariumClientOptions { CaBundleFile = Environment.GetEnvironmentVariable("MUNARIUM_CA_BUNDLE_FILE"), Endpoint = endpoint, Token = grant.Token, Uid = grant.Uid });
         LoadPending();
     }
     public async Task RefreshAsync(IdentityGrant grant)
@@ -46,7 +46,7 @@ public sealed class PolicySession : IAsyncDisposable
             throw new InvalidOperationException("Refresh must preserve the same identity and configuration.");
         if (client is not null) await client.DisposeAsync();
         Identity = grant;
-        client = factory(new MunariumClientOptions { Endpoint = endpoint, Token = grant.Token, Uid = grant.Uid });
+        client = factory(new MunariumClientOptions { CaBundleFile = Environment.GetEnvironmentVariable("MUNARIUM_CA_BUNDLE_FILE"), Endpoint = endpoint, Token = grant.Token, Uid = grant.Uid });
     }
     public static string BuildQuery(string question, string? previousQuestion)
     {

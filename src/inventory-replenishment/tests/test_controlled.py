@@ -21,7 +21,7 @@ ROOT = Path(os.environ["INVENTORY_REPORT_DIR"])
 
 
 def calls():
-    return httpx.get("http://provider-fixture:11434/state").json()["calls"]
+    return httpx.get("https://tls-bridge:11434/state").json()["calls"]
 
 
 @pytest.mark.parametrize("number", range(1, 9))
@@ -118,7 +118,7 @@ def test_expired_artifact_is_explicitly_unresolved():
     # The SDK intentionally has no destructive evidence operation. The test
     # operator purges only this newly sealed disposable artifact via REST.
     response = httpx.delete(
-        "http://server:8080/v1/evidence/" + ident,
+        "https://server:8080/v1/evidence/" + ident,
         headers={
             "Authorization": "Bearer " + os.environ["MUNARIUM_MGMT_TOKEN"],
             "x-munarium-uid": "retention-test",
@@ -139,14 +139,14 @@ def test_expired_artifact_is_explicitly_unresolved():
 
 def test_lost_stream_recovers_without_new_turn(monkeypatch):
     path = ROOT / "lost-stream"
-    httpx.get("http://faults:11435/control/drop").raise_for_status()
+    httpx.get("https://tls-bridge:11435/control/drop").raise_for_status()
     try:
         with monkeypatch.context() as patch:
-            patch.setenv("MUNARIUM_REST_URL", "http://faults:11435")
+            patch.setenv("MUNARIUM_REST_URL", "https://tls-bridge:11435")
             with pytest.raises(MunariumError):
                 process("/inputs", "/credentials", path, "case-002")
     finally:
-        httpx.get("http://faults:11435/control/normal").raise_for_status()
+        httpx.get("https://tls-bridge:11435/control/normal").raise_for_status()
     before = calls()
     with pytest.raises(RuntimeError, match="Uncertain"):
         process("/inputs", "/credentials", path, "case-002")
@@ -162,14 +162,12 @@ def test_lost_stream_recovers_without_new_turn(monkeypatch):
 
 def test_provider_outage_leaves_uncertain_work():
     path = ROOT / "provider-outage"
-    httpx.post(
-        "http://provider-fixture:11434/mode", json={"mode": "unavailable"}
-    ).raise_for_status()
+    httpx.post("https://tls-bridge:11434/mode", json={"mode": "unavailable"}).raise_for_status()
     try:
         with pytest.raises(MunariumError):
             process("/inputs", "/credentials", path, "case-003")
     finally:
-        httpx.post("http://provider-fixture:11434/mode", json={"mode": "ok"}).raise_for_status()
+        httpx.post("https://tls-bridge:11434/mode", json={"mode": "ok"}).raise_for_status()
     before = calls()
     with pytest.raises(RuntimeError):
         process("/inputs", "/credentials", path, "case-003", recover=True)
@@ -200,12 +198,12 @@ def test_crash_checkpoint_and_work_lease():
 
 
 def test_fabricated_row_citation_is_rejected():
-    httpx.post("http://provider-fixture:11434/mode", json={"mode": "irrelevant"}).raise_for_status()
+    httpx.post("https://tls-bridge:11434/mode", json={"mode": "irrelevant"}).raise_for_status()
     try:
         packet = process("/inputs", "/credentials", ROOT / "irrelevant", "case-005")
         assert packet["analysis_status"] == "unverified" and packet["errors"]
     finally:
-        httpx.post("http://provider-fixture:11434/mode", json={"mode": "ok"}).raise_for_status()
+        httpx.post("https://tls-bridge:11434/mode", json={"mode": "ok"}).raise_for_status()
 
 
 def test_sealed_parameter_binding_cannot_cross_warehouses():

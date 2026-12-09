@@ -24,8 +24,9 @@ docker info --format '{{.OSType}} {{.Architecture}} {{.NCPU}} {{.MemTotal}}' > "
 git rev-parse HEAD > "$local_report/demo-revision.txt"
 echo "POSIX local.sh $action $project; host=$(uname -s -m)" > "$local_report/command.txt"
 sh ../../tools/demo_preflight.sh order-exception-triage "${DEMO_PROFILE:-default}"
+compose up -d server
 compose build tests
-docker image inspect munarium-orders-runner:local --format '{{.Id}} {{.Size}}' > "$local_report/runner-image.txt"
+docker image inspect "${project}-orders-runner" --format '{{.Id}} {{.Size}}' > "$local_report/runner-image.txt"
 compose run --rm --no-deps -e "ORDER_REPORT_DIR=$report/unit" tests unit
 compose up -d server provider-fixture
 compose run --rm --no-deps generator

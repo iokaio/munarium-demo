@@ -22,8 +22,14 @@ public static class Reports
         var directory = Path.GetDirectoryName(path)!;
         var quality = Directory.GetFiles(directory, "*.quality.json").Select(Storage.Read<object>).ToArray();
         if (quality.Length > 0) Storage.Save(Path.Combine(directory, "quality.json"), new { cases = quality });
-        if (results.Length == 0 || skipped.Length != allowedChronologySkips || skipped.Any(r => !((string?)r.Attribute("testName") ?? "").Contains("Chronology", StringComparison.OrdinalIgnoreCase)) || failed > 0)
+        var chronology = skipped.Count(r => ((string?)r.Attribute("testName") ?? "").Contains("Chronology", StringComparison.OrdinalIgnoreCase));
+        var operatorCases = skipped.Count(r => ((string?)r.Attribute("testName") ?? "")
+            .StartsWith("Ioka.Munarium.Client.Conformance.ServerApiTests.OperatorConformance(", StringComparison.Ordinal));
+        // The separate upstream operator fixture is outside the demo stack.
+        var allowedOperatorSkips = allowedChronologySkips == 0 ? 0 : 2;
+        if (results.Length == 0 || chronology != allowedChronologySkips || operatorCases != allowedOperatorSkips
+            || skipped.Length != chronology + operatorCases || failed > 0)
             throw new InvalidDataException("Missing tests, unexpected skips, or failed tests in " + Path.GetFileName(path));
-        Console.WriteLine($"Verified {results.Length - skipped.Length} passed; {skipped.Length} documented chronology skips.");
+        Console.WriteLine($"Verified {results.Length - skipped.Length} passed; {chronology} chronology and {operatorCases} operator fixture skips.");
     }
 }

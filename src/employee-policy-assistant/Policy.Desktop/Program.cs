@@ -21,7 +21,7 @@ public sealed class PolicyApplication : Application
         {
             var credentials = Environment.GetEnvironmentVariable("POLICY_CREDENTIALS") ?? "credentials";
             var work = Environment.GetEnvironmentVariable("POLICY_WORK") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MunariumPolicy");
-            var endpoint = Environment.GetEnvironmentVariable("MUNARIUM_REST_URL") ?? "http://127.0.0.1:18082";
+            var endpoint = Environment.GetEnvironmentVariable("MUNARIUM_REST_URL") ?? "https://127.0.0.1:18082";
             var vm = new PolicyViewModel(new PolicySession(endpoint, work), credentials);
             desktop.MainWindow = new PolicyWindow(vm);
         }

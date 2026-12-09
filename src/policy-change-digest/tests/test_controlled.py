@@ -18,7 +18,7 @@ ROOT = Path(os.environ["DIGEST_REPORT_DIR"])
 
 
 def calls():
-    return httpx.get("http://provider-fixture:11434/state").json()["calls"]
+    return httpx.get("https://tls-bridge:11434/state").json()["calls"]
 
 
 @pytest.mark.parametrize(
@@ -77,14 +77,14 @@ def test_access_and_expiry():
 
 def test_lost_stream_and_explicit_recovery(monkeypatch):
     path = ROOT / "lost-stream"
-    httpx.get("http://faults:11435/control/drop").raise_for_status()
+    httpx.get("https://tls-bridge:11435/control/drop").raise_for_status()
     try:
         with monkeypatch.context() as patch:
-            patch.setenv("MUNARIUM_REST_URL", "http://faults:11435")
+            patch.setenv("MUNARIUM_REST_URL", "https://tls-bridge:11435")
             with pytest.raises(MunariumError):
                 process("/inputs", "/credentials", path, "case-002")
     finally:
-        httpx.get("http://faults:11435/control/normal").raise_for_status()
+        httpx.get("https://tls-bridge:11435/control/normal").raise_for_status()
     assert read(path / "journal.json")["state"] == "uncertain"
     before = calls()
     with pytest.raises(RuntimeError, match="Uncertain"):
@@ -95,14 +95,12 @@ def test_lost_stream_and_explicit_recovery(monkeypatch):
 
 def test_provider_outage_never_blindly_replays():
     path = ROOT / "provider-outage"
-    httpx.post(
-        "http://provider-fixture:11434/mode", json={"mode": "unavailable"}
-    ).raise_for_status()
+    httpx.post("https://tls-bridge:11434/mode", json={"mode": "unavailable"}).raise_for_status()
     try:
         with pytest.raises(MunariumError):
             process("/inputs", "/credentials", path, "case-003")
     finally:
-        httpx.post("http://provider-fixture:11434/mode", json={"mode": "ok"}).raise_for_status()
+        httpx.post("https://tls-bridge:11434/mode", json={"mode": "ok"}).raise_for_status()
     before = calls()
     with pytest.raises(RuntimeError):
         process("/inputs", "/credentials", path, "case-003", recover=True)
@@ -123,13 +121,13 @@ def test_crash_after_server_response():
 
 def test_fluent_irrelevant_citation_fails():
     path = ROOT / "irrelevant"
-    httpx.post("http://provider-fixture:11434/mode", json={"mode": "irrelevant"}).raise_for_status()
+    httpx.post("https://tls-bridge:11434/mode", json={"mode": "irrelevant"}).raise_for_status()
     try:
         packet = process("/inputs", "/credentials", path, "case-005")
         assert packet["analysis_status"] == "unverified" and packet["errors"]
         assert "Candidate checklist-005" not in (path / "digest.md").read_text()
     finally:
-        httpx.post("http://provider-fixture:11434/mode", json={"mode": "ok"}).raise_for_status()
+        httpx.post("https://tls-bridge:11434/mode", json={"mode": "ok"}).raise_for_status()
 
 
 def test_changed_pair_cannot_reuse_work():

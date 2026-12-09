@@ -105,7 +105,7 @@ internal sealed partial class Workflow
 
     private async Task<JsonElement> RestAsync(HttpMethod method, string path, object? body = null)
     {
-        // These 1.5.3 operations are absent from the published named SDK API.
+        // These 1.6.0 operations are absent from the published named SDK API.
         using var request = new HttpRequestMessage(method, path);
         if (body is not null)
         {

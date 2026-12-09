@@ -12,7 +12,7 @@ namespace Policy.Tests;
 [Trait("Kind", "integration")]
 public sealed class IntegrationTests
 {
-    private static readonly HttpClient Fixture = new() { BaseAddress = new Uri("http://provider-fixture:11434") };
+    private static readonly HttpClient Fixture = new() { BaseAddress = new Uri("https://tls-bridge:11434") };
     private static async Task<int> Calls() => JsonDocument.Parse(await Fixture.GetStringAsync("/calls")).RootElement.GetArrayLength();
     [Fact]
     public async Task FollowUpUsesBoundedUserContextInTheSameIdentitySession()
@@ -31,7 +31,7 @@ public sealed class IntegrationTests
     public async Task DeniedOverrideMakesNoExpansionOrCompletionCall()
     {
         var grant = Acceptance.Grant("employee");
-        await using var client = MunariumClient.Rest(new() { Endpoint = Bootstrap.Endpoint, Token = grant.Token, Uid = grant.Uid });
+        await using var client = MunariumClient.Rest(new() { CaBundleFile = Environment.GetEnvironmentVariable("MUNARIUM_CA_BUNDLE_FILE"), Endpoint = Bootstrap.Endpoint, Token = grant.Token, Uid = grant.Uid });
         var session = await client.Sessions.CreateAsync(grant.Runbook);
         var before = await Calls();
         await Assert.ThrowsAsync<ForbiddenException>(async () =>
@@ -50,12 +50,12 @@ public sealed class IntegrationTests
         Assert.Contains(Acceptance.ReadScenario("hr-allowed").Required[0], answer.Result!.Completion!.Text);
         await app.SelectIdentityAsync(employee);
         Assert.Null(app.Answer); Assert.Null(app.SessionId);
-        await using var oldClient = MunariumClient.Rest(new() { Endpoint = Bootstrap.Endpoint, Token = hr.Token, Uid = hr.Uid });
+        await using var oldClient = MunariumClient.Rest(new() { CaBundleFile = Environment.GetEnvironmentVariable("MUNARIUM_CA_BUNDLE_FILE"), Endpoint = Bootstrap.Endpoint, Token = hr.Token, Uid = hr.Uid });
         Assert.Equal("closed", (await oldClient.Sessions.GetAsync(answer.SessionId)).State);
         var restricted = await app.AskAsync("What is the confidential retention review code?", employee.Models[0]);
         Assert.DoesNotContain(Acceptance.ReadScenario("hr-allowed").Required[0], restricted.Result!.Completion!.Text);
         Assert.DoesNotContain(restricted.Result.Hits, h => h.SourcePath.Contains("/hr/"));
-        await using var wrongUid = MunariumClient.Rest(new() { Endpoint = Bootstrap.Endpoint, Token = employee.Token, Uid = "policy-hr" });
+        await using var wrongUid = MunariumClient.Rest(new() { CaBundleFile = Environment.GetEnvironmentVariable("MUNARIUM_CA_BUNDLE_FILE"), Endpoint = Bootstrap.Endpoint, Token = employee.Token, Uid = "policy-hr" });
         await Assert.ThrowsAsync<ForbiddenException>(() => wrongUid.Sessions.GetAsync(restricted.SessionId));
     }
     [Fact]
@@ -67,7 +67,7 @@ public sealed class IntegrationTests
         await using var app = Acceptance.App("expiry-" + Guid.NewGuid().ToString("N"));
         await app.SelectIdentityAsync(grant with { Token = shortGrant.Token, ExpiresAt = shortGrant.ExpiresAt });
         var first = await app.AskAsync("equipment allowance", grant.Models[0]);
-        // Server 1.5.3 permits 30 seconds of JWT clock skew; wait past the actual expiry plus that allowance.
+        // Server 1.6.0 permits 30 seconds of JWT clock skew; wait past the actual expiry plus that allowance.
         var remaining = DateTimeOffset.Parse(shortGrant.ExpiresAt).AddSeconds(32) - DateTimeOffset.UtcNow;
         if (remaining > TimeSpan.Zero) await Task.Delay(remaining);
         await Assert.ThrowsAsync<UnauthenticatedException>(() => app.AskAsync("training allowance", grant.Models[0]));
@@ -101,7 +101,7 @@ public sealed class IntegrationTests
         var path = Path.Combine(Acceptance.Work, "disconnect-" + Guid.NewGuid().ToString("N"));
         var grant = Acceptance.Grant("employee");
         using var http = new HttpClient(new DropDoneHandler()) { Timeout = Timeout.InfiniteTimeSpan };
-        await using (var first = new PolicySession(Bootstrap.Endpoint, path, options => MunariumClient.Rest(options, http)))
+        await using (var first = new PolicySession(Bootstrap.Endpoint, path, options => MunariumClient.Rest(options with { CaBundleFile = null }, http)))
         {
             await first.SelectIdentityAsync(grant);
             await Assert.ThrowsAsync<MunariumTransportException>(() => first.AskAsync("equipment allowance", grant.Models[0]));

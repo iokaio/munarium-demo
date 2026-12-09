@@ -5,6 +5,8 @@ These are functional checks, not a reproduction of historical answer-quality sco
 Supply DEMO_VERIFY_COOKIE privately when testing an installation with its gate enabled.
 """
 import argparse
+import ssl
+from pathlib import Path
 import html
 import json
 import os
@@ -22,12 +24,16 @@ PAGES = {"revolution": "Revolution", "support": "Support", "dataroom": "Dataroom
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base-url", default="http://127.0.0.1:5310")
+    parser.add_argument("--base-url", default="https://127.0.0.1:5310")
     parser.add_argument("--corpus", choices=["all", *PAGES], default="all")
     parser.add_argument("--allow-model-calls", action="store_true", help="enable searches and answers, including configured model query expansion")
     parser.add_argument("--family", choices=["ollama", "claude", "gpt", "openrouter"], default="ollama")
     parser.add_argument("--output", type=Path, default=ROOT / ".local/acceptance.json")
+    parser.add_argument("--ca-bundle", type=Path, default=Path(".local/ca.crt"))
     args = parser.parse_args()
+    tls = ssl.create_default_context()
+    if args.ca_bundle.is_file():
+        tls.load_verify_locations(cafile=str(args.ca_bundle))
     config = json.loads((ROOT / "src/Demo.Web/appsettings.json").read_text())["Corpora"]
     checks = []
 
@@ -38,7 +44,7 @@ def main():
         req = urllib.request.Request(args.base_url.rstrip("/") + path,
             data=json.dumps(body).encode() if body is not None else None, headers=headers)
         try:
-            with urllib.request.urlopen(req, timeout=180) as response:
+            with urllib.request.urlopen(req, timeout=180, context=tls) as response:
                 raw = response.read().decode()
                 if document:
                     assert "/gate" not in response.url, "Visitor authentication required"

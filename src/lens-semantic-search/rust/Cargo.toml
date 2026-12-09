@@ -8,7 +8,7 @@ license = "Apache-2.0"
 [dependencies]
 anyhow = "1"
 base64 = "0.22"
-munarium-client = { version = "=1.5.3", default-features = false, features = ["rest"] }
+munarium-client = { version = "=1.6.0", default-features = false, features = ["rest"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"

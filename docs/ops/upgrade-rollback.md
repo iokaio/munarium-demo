@@ -4,8 +4,8 @@ For the 1.2 upgrade, follow the [Server 1.2 procedure](../releases/server-1.2.md
 including the automatic vocabulary generation controls and required database
 restore for rollback to 1.1.
 
-The root web stack and additional demos pin Server 1.5.3. See the
-[1.5.3 compatibility record](../releases/server-1.5.3.md) for the image
+The root web stack and additional demos pin Server 1.6.0. See the
+[1.6.0 compatibility record](../releases/server-1.6.0.md) for the image
 identities and the [1.4.0 provider integration guide](../releases/server-1.4.0.md)
 for the Haiku 5.5 configuration. Earlier schema changes can prevent
 image-only downgrades. See the [1.3.0 upgrade guide](../releases/server-1.3.0.md)

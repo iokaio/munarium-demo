@@ -9,6 +9,11 @@ services:
       DEMO_MATRIX_MGMT: ${DEMO_MATRIX_MGMT}
       DEMO_SOURCE_DB_PASSWORD: ${DEMO_SOURCE_DB_PASSWORD}
     volumes:
+      - type: volume
+        source: demo-tls
+        target: /trust
+        read_only: true
+        volume: {subpath: trust}
       - ./fixtures:/fixtures:ro
       - ./python/fixture.py:/fixture.py:ro
       - ${DEMO_FOLDER_ROOT}/policies:/policies

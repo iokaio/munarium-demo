@@ -2,7 +2,6 @@
 @inject Demo.Web.Services.DemoIdentity Identity
 @using Demo.Web.Services
 @inject Dictionary<string, CorpusConfig> Corpora
-@inject MatrixOptions Matrix
 @{
     var active = ViewData["NavActive"] as string ?? "";
     // "Collections" reads active on any corpus page, and the registry decides
@@ -61,18 +60,6 @@
                 </li>
                 <li class="nav-item"><a href="https://ioka.io" class="nav-link">About Munarium <i class="mdi mdi-arrow-top-right" aria-hidden="true"></i></a></li>
                 <li class="nav-item dm-nav-session"><a href="/logout" class="nav-link">Log out</a></li>
-                @if (Matrix.ConsoleVisible)
-                {
-                    @* WP-7.7: the structured-evidence plane's own console,
-                       view-only through /matrix-admin. Config-gated so a
-                       deployment without a Matrix shows no tab — and hidden
-                       by default since 2026-09-01 (owner-directed; the
-                       MATRIX_ADMIN_SHOWN switch re-enables). Proxied pages
-                       are not Razor, so the tab never reads active. *@
-                    <li class="nav-item">
-                        <a href="/matrix-admin" class="nav-link">Matrix</a>
-                    </li>
-                }
             </ul>
         </div>
     </div>

@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import ssl
 import subprocess
 import sys
 import time
@@ -28,6 +29,7 @@ def main():
     directory = ROOT / ".local" / purpose
     directory.mkdir(parents=True)
     owned = []
+    tls_compose = ("docker", "compose", "-p", purpose, "-f", "tools/demo-tls/compose.yaml")
 
     def run(*command):
         return subprocess.check_output(command, cwd=ROOT, text=True, encoding="utf-8", errors="replace").strip()
@@ -51,6 +53,9 @@ def main():
         "MUNARIUM_STORE=postgres", "MUNARIUM_SOURCE_STORE=pg", "MUNARIUM_RETRIEVAL_MODE=postgres",
         "MUNARIUM_AUTH_MODE=static", "MUNARIUM_STATIC_TOKENS=" + config["MUNARIUM_API_TOKEN"] + ":demo:rw," + config["MUNARIUM_MGMT_TOKEN"] + ":demo:mgmt",
         "MUNARIUM_TOKEN_SECRET=" + config["MUNARIUM_TOKEN_SECRET"],
+        "MUNARIUM_TLS_CERT_FILE=/tls/server.crt",
+        "MUNARIUM_TLS_KEY_FILE=/tls/server.key",
+        "MUNARIUM_CA_BUNDLE_FILE=/tls/ca.crt",
         f"MUNARIUM_DATABASE_URL=postgres://demo:{password}@{pg}:5432/demo",
     ]) + "\n")
     for path in (pg_env, server_env, dump):
@@ -58,11 +63,15 @@ def main():
     network = purpose + "-network"
     created_network = False
     try:
+        run(*tls_compose, "up", "-d", "tls-bridge")
+        ca = directory / "ca.crt"
+        run(*tls_compose, "cp", "tls-distribute:/tls/trust/ca.crt", str(ca))
         run("docker", "network", "create", "--label", "munarium.purpose=" + purpose, network)
         created_network = True
         for name, image, env, ports in [
             (pg, info["Config"]["Image"], pg_env, []),
-            (server, config.get("MUNARIUM_IMAGE", "iokaio/munarium@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb"), server_env, ["-p", "127.0.0.1::8080"]),
+            (server, config.get("MUNARIUM_IMAGE", "docker.io/iokaio/munarium:1.6.0@sha256:bf502a33eef289dc4bb8e53ceee0d748f25891d13c868a3afd60ad87f1565e36"), server_env,
+             ["-p", "127.0.0.1::8080", "--mount", f"type=volume,src={purpose}_demo-tls,dst=/tls,readonly,volume-subpath=server"]),
         ]:
             if name == server:
                 run("docker", "cp", str(dump), pg + ":/tmp/server.dump")
@@ -79,10 +88,11 @@ def main():
                         if attempt == 59:
                             raise
                         time.sleep(1)
-        base = "http://" + run("docker", "port", server, "8080/tcp").splitlines()[0]
+        base = "https://" + run("docker", "port", server, "8080/tcp").splitlines()[0]
+        context = ssl.create_default_context(cafile=str(ca))
         for attempt in range(120):
             try:
-                with urllib.request.urlopen(base + "/readyz", timeout=3) as response:
+                with urllib.request.urlopen(base + "/readyz", timeout=3, context=context) as response:
                     assert response.status == 200
                 break
             except OSError:
@@ -90,10 +100,10 @@ def main():
                     raise
                 time.sleep(1)
         subprocess.run([sys.executable, str(ROOT / "tools/setup.py"), "verify"], cwd=ROOT,
-                       env=config | {"MUNARIUM_BASE_URL": base}, check=True)
+                       env=config | {"MUNARIUM_BASE_URL": base, "MUNARIUM_CA_BUNDLE_FILE": str(ca)}, check=True)
         record = {"status": "passed", "dump_sha256": digest, "dump_bytes": dump.stat().st_size,
                   "checked": "all bundled source counts and active indexes after PostgreSQL restore",
-                  "server_image": config.get("MUNARIUM_IMAGE", "iokaio/munarium@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb"),
+                  "server_image": config.get("MUNARIUM_IMAGE", "docker.io/iokaio/munarium:1.6.0@sha256:bf502a33eef289dc4bb8e53ceee0d748f25891d13c868a3afd60ad87f1565e36"),
                   "completedUtc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     finally:
         for name in reversed(owned):
@@ -104,6 +114,7 @@ def main():
             inspect = json.loads(run("docker", "network", "inspect", network))[0]
             assert inspect["Labels"].get("munarium.purpose") == purpose, "Network ownership changed"
             run("docker", "network", "rm", network)
+        run(*tls_compose, "down", "-v")
     (directory / "evidence.json").write_text(json.dumps(record, indent=2) + "\n")
     print("Isolated database restore passed; private evidence:", directory)
 

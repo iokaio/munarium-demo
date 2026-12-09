@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("controlled")
 class IntegrationTest {
-    static void control(String host,String action) throws Exception {assertEquals(200,HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("http://"+host+"/"+action)).build(),HttpResponse.BodyHandlers.discarding()).statusCode());}
-    static int calls() throws Exception {return Json.MAPPER.readTree(HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("http://provider-fixture:11434/calls")).build(),HttpResponse.BodyHandlers.ofString()).body()).path("calls").asInt();}
+    static void control(String host,String action) throws Exception {assertEquals(200,HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("https://"+host+"/"+action)).build(),HttpResponse.BodyHandlers.discarding()).statusCode());}
+    static int calls() throws Exception {return Json.MAPPER.readTree(HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("https://tls-bridge:11434/calls")).build(),HttpResponse.BodyHandlers.ofString()).body()).path("calls").asInt();}
     static Fixtures.Row row() throws Exception {return Fixtures.rows(Path.of("/inputs")).getFirst();}
     Path work(String name) {return AcceptanceTest.report().resolve(name);}
     Path reviewed(String name) throws Exception {Path path=work(name);new Workflow(path,Bootstrap.grant()).prepare(row());Workflow.review(path,true,"test-steward","Reviewed against independent fixture");return path;}
@@ -31,15 +31,15 @@ class IntegrationTest {
         var g=Bootstrap.grant();try(var issuer=Bootstrap.ops(true)) {var token=issuer.tokens.mint(new Tokens.IssueTokenRequest(g.uid(),0,List.of(),List.of("query"),List.of(g.runbooks().get("case-001").split("@")[0]),1L));Thread.sleep(33_000);int before=calls();try(var c=Bootstrap.client(token.token(),g.uid())) {assertThrows(UnauthenticatedException.class,()->c.sessions.create(g.runbooks().get("case-001")));}try(var c=Bootstrap.client(g.token(),g.uid())) {assertNotNull(c.sessions.create(g.runbooks().get("case-001")));}assertEquals(before,calls());}
     }
     @Test void providerOutageDoesNotAutomaticallyRepeatTurn() throws Exception {
-        Path path=work("provider-outage");var app=new Workflow(path,Bootstrap.grant());control("provider-fixture:11434","fail");
-        try {assertThrows(Exception.class,()->app.prepare(row()));int count=calls();control("provider-fixture:11434","reset");app.prepare(row());app.recover();assertEquals(count,calls());assertEquals("uncertain",app.journal().path("status").asText());assertFalse(Files.exists(path.resolve("draft.json")));} finally {control("provider-fixture:11434","reset");}
+        Path path=work("provider-outage");var app=new Workflow(path,Bootstrap.grant());control("tls-bridge:11434","fail");
+        try {assertThrows(Exception.class,()->app.prepare(row()));int count=calls();control("tls-bridge:11434","reset");app.prepare(row());app.recover();assertEquals(count,calls());assertEquals("uncertain",app.journal().path("status").asText());assertFalse(Files.exists(path.resolve("draft.json")));} finally {control("tls-bridge:11434","reset");}
     }
     @Test void lostTurnResponseRecoversOneScopedTranscriptWithoutPaymentReplay() throws Exception {
-        Path path=work("lost-turn");control("faults:11435","control/drop-turn");try {assertThrows(Exception.class,()->new Workflow(path,Bootstrap.grant(),"http://faults:11435").prepare(row()));}finally {control("faults:11435","control/normal");}
+        Path path=work("lost-turn");control("tls-bridge:11435","control/drop-turn");try {assertThrows(Exception.class,()->new Workflow(path,Bootstrap.grant(),"https://tls-bridge:11435").prepare(row()));}finally {control("tls-bridge:11435","control/normal");}
         int count=calls();new Workflow(path,Bootstrap.grant()).recover();assertEquals(count,calls());assertTrue(FilesUtil.read(path.resolve("draft.json")).path("recovered").asBoolean());
     }
     @Test void lostClaimResponseIsReconciledByRecordedCommandEvidence() throws Exception {
-        Path path=reviewed("lost-claim");control("faults:11435","control/drop-claim");try {assertThrows(MunariumException.class,()->new LedgerImport(path,"http://faults:11435",(v,h)->{}).run(false));}finally {control("faults:11435","control/normal");}
+        Path path=reviewed("lost-claim");control("tls-bridge:11435","control/drop-claim");try {assertThrows(MunariumException.class,()->new LedgerImport(path,"https://tls-bridge:11435",(v,h)->{}).run(false));}finally {control("tls-bridge:11435","control/normal");}
         var importer=new LedgerImport(path);assertThrows(IllegalStateException.class,()->importer.run(false));importer.reconcile("baseline");importer.run(false);assertTrue(importer.journal().path("steps").path("baseline").get(0).path("recovered").asBoolean());
     }
     @Test void headConflictRebuildsWithFreshKeyAndCompletedReplayKeepsOriginalBody() throws Exception {

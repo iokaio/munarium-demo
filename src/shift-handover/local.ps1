@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('test','cloud','stop')][string]$Action='test',[string]$Project='shift-wave2')
 $ErrorActionPreference='Stop'
-if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?shift-[a-z0-9-]+$') { throw 'Use an isolated shift- project name.' }
+if ($Project -notmatch '^(?:d01-)?(?:demo-[a-z0-9]+-)?shift-[a-z0-9-]+$') { throw 'Use an isolated shift- project name.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     & (Join-Path $PSScriptRoot '../../tools/demo_preflight.ps1') -Demo 'shift-handover' -Profile $fixtureProfile
@@ -22,8 +22,9 @@ try {
     git rev-parse HEAD | Set-Content "$local/demo-revision.txt"
     docker info --format '{{.OSType}} {{.Architecture}} {{.NCPU}} {{.MemTotal}}' | Set-Content "$local/host.txt"
     "PowerShell local.ps1 -Action $Action -Project $Project; $([Environment]::OSVersion)" | Set-Content "$local/command.txt"
+    Invoke-Shift @('up', '-d', 'tls-bridge')
     Invoke-Shift @('build','tests')
-    docker image inspect munarium-shift-runner:local --format '{{.Id}} {{.Size}}' | Set-Content "$local/runner.txt"
+    docker image inspect "${Project}-shift-runner" --format '{{.Id}} {{.Size}}' | Set-Content "$local/runner.txt"
     Invoke-Shift @('run','--rm','--no-deps','-e',"SHIFT_REPORT_DIR=$report/unit",'unit','unit')
     Invoke-Shift @('up','-d','server','faults')
     Invoke-Shift @('run','--rm','--no-deps','generator')

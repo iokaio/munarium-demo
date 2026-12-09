@@ -20,7 +20,8 @@ for each walkthrough with the default fictional fixture profile.
 | Rust | `./src/time-slice-evidence/rust/local.ps1 -Action test -Project demo-d-rust -Port 18405` | `sh src/time-slice-evidence/rust/local.sh test demo-d-rust 18405` |
 
 Use a fresh `demo-d-` project for every run. Choose a base port from 18400
-through 18495. The stack uses five consecutive loopback ports. Its project
+through 18495. Server, Lens and the source database use the base port and
+offsets two and four, respectively. The project
 credentials and writable copy of the policy folder live below
 `.local/time-slice-evidence/<project>/`. The wrapper compares stdout to
 the contract and saves it under `artifacts/time-slice-evidence/<project>/`.
@@ -33,12 +34,12 @@ investigation. The local fixture copy and reports remain available.
 
 ## Runtime and test scope
 
-The shared Compose file pins Server, Matrix, and CPU Lens to the 1.5.3
-image indexes. Python uses PyPI packages `munarium-client==1.5.3` and
-`munarium-matrix==1.5.3`. Rust uses the crates.io Server client
-`munarium-client = 1.5.3` and the REST client crate from Matrix revision
-`a4ed51261e9fda6245c63afc926c819c59aefb8f`, the commit tagged
-`matrix-clients-v1.5.3`.
+The shared Compose file pins Server, Matrix, and CPU Lens to the 1.6.0
+image indexes. Python uses PyPI packages `munarium-client==1.6.0` and
+`munarium-matrix==1.6.0`. Rust uses the crates.io Server client
+`munarium-client = 1.6.0` and the REST client crate from Matrix revision
+`6c1a506859f5e3fb2a67d5980fef319e44c227fd`, the commit tagged
+`matrix-clients-v1.6.0`.
 
 Both applications submit Matrix operations and read Server results through
 their respective SDKs. A shared fixture loader changes only the disposable

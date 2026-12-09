@@ -310,11 +310,16 @@ public sealed class MunariumClient
 
     // ---- plumbing ----------------------------------------------------------
 
-    private ServerApiClient CreateProbeClient() => ServerApiClient.Rest(new MunariumClientOptions
+    private ServerApiClient CreateProbeClient()
     {
-        Endpoint = _options.BaseUrl,
-        RequestTimeout = TimeSpan.FromSeconds(4),
-    }, _http);
+        var options = new MunariumClientOptions
+        {
+            CaBundleFile = _options.CaBundleFile,
+            Endpoint = _options.BaseUrl,
+            RequestTimeout = TimeSpan.FromSeconds(4),
+        };
+        return options.CaBundleFile is null ? ServerApiClient.Rest(options, _http) : ServerApiClient.Rest(options);
+    }
 
     private Uri BuildUri(string path) => new(_options.BaseUrl.TrimEnd('/') + path);
 

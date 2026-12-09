@@ -5,7 +5,7 @@ param(
     [string]$Project = 'invoice-wave1'
 )
 $ErrorActionPreference = 'Stop'
-if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?invoice-[a-z0-9-]+$') { throw 'Use a project name beginning invoice- with lowercase letters, digits, and hyphens.' }
+if ($Project -notmatch '^(?:d01-)?(?:demo-[a-z0-9]+-)?invoice-[a-z0-9-]+$') { throw 'Use a project name beginning invoice- with lowercase letters, digits, and hyphens.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     if ($Action -eq 'cloud' -and $fixtureProfile -ne 'default') { throw 'Cloud qualification uses the fixed default corpus; larger and held-out profiles are keyless' }
@@ -33,6 +33,7 @@ try {
         return
     }
     $testRun=[guid]::NewGuid().ToString('N'); $testReport="/work/test/$testRun"
+    Invoke-InvoiceCompose @('up', '-d', 'tls-bridge')
     Invoke-InvoiceCompose @('build', 'tests')
     Invoke-InvoiceCompose @('run', '--rm', '--no-deps', 'tests', 'unit', '--work', $testReport)
     Invoke-InvoiceCompose @('up', '-d', 'server', 'provider-fixture', 'sdk-fixture', 'semantic-fixture')

@@ -4,7 +4,7 @@
 
 Teams deploying internal knowledge tools need to know whether retrieval finds the right sources before spending time tuning answer wording. A company might build a similar evaluation CLI to compare settings on a fixed, labeled workload and catch access regressions before release. Plausible benefits include more repeatable configuration decisions and earlier discovery of weak evidence; these synthetic measurements do not establish production accuracy, savings or productivity. Domain owners maintain representative questions and relevance labels, security teams define access policy, and people decide whether measured changes justify deployment.
 
-Current runtime: Server **1.5.3**, official Server client source packages **1.5.3**. See the [1.5.3 compatibility record](../../releases/server-1.5.3.md) for current checks. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
+Current runtime: Server **1.6.0**, official Server client source packages **1.6.0**. See the [1.6.0 compatibility record](../../releases/server-1.6.0.md) for the published pins. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
 
 ## Application
 
@@ -16,7 +16,7 @@ The figure plots actual recorded measurements, not an operating-system screensho
 
 ## Run locally
 
-Use local Docker with Linux containers and Compose. The image contains Python 3.12, locked pip dependencies and the complete official Munarium client checkout at `3518883efcede1edb07bdf4dbf94db9618cfad03`. Server 1.5.3, pgvector and the Python image are digest-pinned. A separate system Python installation runs Matplotlib and Pillow for artifact rendering. No host Python environment or notebook is required.
+Use local Docker with Linux containers and Compose. The image contains Python 3.12, locked pip dependencies and the complete official Munarium client checkout at `958c8df42f5b599f53d9d729ab720c43bbe0c209`. Server 1.6.0, pgvector and the Python image are digest-pinned. A separate system Python installation runs Matplotlib and Pillow for artifact rendering. No host Python environment or notebook is required.
 
 | Action | PowerShell from repository root | POSIX from repository root |
 |---|---|---|

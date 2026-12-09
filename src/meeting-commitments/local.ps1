@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('test','cloud','stop')][string]$Action = 'test', [string]$Project = 'meetings-wave2')
 $ErrorActionPreference = 'Stop'
-if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?meetings-[a-z0-9-]+$') { throw 'Use an isolated meetings- project name.' }
+if ($Project -notmatch '^(?:d01-)?(?:demo-[a-z0-9]+-)?meetings-[a-z0-9-]+$') { throw 'Use an isolated meetings- project name.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     & (Join-Path $PSScriptRoot '../../tools/demo_preflight.ps1') -Demo 'meeting-commitments' -Profile $fixtureProfile
@@ -32,8 +32,9 @@ try {
     docker info --format '{{.OSType}} {{.Architecture}} {{.NCPU}} {{.MemTotal}}' | Set-Content "$localReport/docker-host.txt"
     git rev-parse HEAD | Set-Content "$localReport/demo-revision.txt"
     "PowerShell local.ps1 -Action $Action -Project $Project; host=$([Environment]::OSVersion)" | Set-Content "$localReport/command.txt"
+    Invoke-MeetingsCompose @('up', '-d', 'tls-bridge')
     Invoke-MeetingsCompose @('build','tests')
-    docker image inspect munarium-meetings-runner:local --format '{{.Id}} {{.Size}}' | Set-Content "$localReport/runner-image.txt"
+    docker image inspect "${Project}-meetings-runner" --format '{{.Id}} {{.Size}}' | Set-Content "$localReport/runner-image.txt"
     Invoke-MeetingsCompose @('run','--rm','--no-deps','-e',"MEETINGS_REPORT_DIR=$report/unit",'unit','unit')
     Invoke-MeetingsCompose @('up','-d','server','provider-fixture','faults')
     Invoke-MeetingsCompose @('run','--rm','--no-deps','generator')

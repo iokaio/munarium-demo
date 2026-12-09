@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('test','cloud','stop')][string]$Action = 'test', [string]$Project = 'maintenance-wave1')
 $ErrorActionPreference = 'Stop'
-if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?maintenance-[a-z0-9-]+$') { throw 'Use an isolated maintenance- project name.' }
+if ($Project -notmatch '^(?:d01-)?(?:demo-[a-z0-9]+-)?maintenance-[a-z0-9-]+$') { throw 'Use an isolated maintenance- project name.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     & (Join-Path $PSScriptRoot '../../tools/demo_preflight.ps1') -Demo 'maintenance-terminal' -Profile $fixtureProfile
@@ -32,8 +32,9 @@ try {
     docker info --format '{{.OSType}} {{.Architecture}} {{.NCPU}} {{.MemTotal}}' | Set-Content "$localReport/docker-host.txt"
     git rev-parse HEAD | Set-Content "$localReport/demo-revision.txt"
     "PowerShell local.ps1 -Action $Action -Project $Project; host=$([Environment]::OSVersion)" | Set-Content "$localReport/command.txt"
+    Invoke-MaintenanceCompose @('up', '-d', 'tls-bridge')
     Invoke-MaintenanceCompose @('build','tests')
-    docker image inspect munarium-maintenance-runner:local --format '{{.Id}} {{.Size}}' | Set-Content "$localReport/runner-image.txt"
+    docker image inspect "${Project}-maintenance-runner" --format '{{.Id}} {{.Size}}' | Set-Content "$localReport/runner-image.txt"
     Invoke-MaintenanceCompose @('run','--rm','--no-deps','-e',"MAINTENANCE_REPORT_DIR=$report/unit",'unit','unit')
     Invoke-MaintenanceCompose @('up','-d','server','provider-fixture')
     Invoke-MaintenanceCompose @('run','--rm','--no-deps','generator')

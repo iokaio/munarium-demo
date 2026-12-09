@@ -2,7 +2,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:4ea6fe75dd36706bb6d8c3c293d4c4315840f5d76ea28ac97def77e3ec487fa5
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 RUN apt-get update && apt-get install -y --no-install-recommends python3-pil fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
-RUN git init /opt/munarium && cd /opt/munarium && git remote add origin https://github.com/iokaio/munarium.git && git fetch --depth 1 origin 3518883efcede1edb07bdf4dbf94db9618cfad03 && git checkout --detach FETCH_HEAD
+RUN git init /opt/munarium && cd /opt/munarium && git remote add origin https://github.com/iokaio/munarium.git && git fetch --depth 1 origin 958c8df42f5b599f53d9d729ab720c43bbe0c209 && git checkout --detach FETCH_HEAD
 WORKDIR /app
 COPY . .
 RUN dotnet restore tests/Records.Tests.csproj --locked-mode && dotnet restore /opt/munarium/clients/dotnet/tests/Ioka.Munarium.Client.Tests && dotnet restore /opt/munarium/clients/dotnet/tests/Ioka.Munarium.Client.Conformance

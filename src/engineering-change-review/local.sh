@@ -24,8 +24,9 @@ docker info --format '{{.OSType}} {{.Architecture}} {{.NCPU}} {{.MemTotal}}' > "
 git rev-parse HEAD > "$local_report/demo-revision.txt"
 echo "POSIX local.sh $action $project; host=$(uname -s -m)" > "$local_report/command.txt"
 sh ../../tools/demo_preflight.sh engineering-change-review "${DEMO_PROFILE:-default}"
+compose up -d tls-bridge
 compose build tests
-docker image inspect munarium-engineering-runner:local --format '{{.Id}} {{.Size}}' > "$local_report/runner-image.txt"
+docker image inspect "${project}-engineering-runner" --format '{{.Id}} {{.Size}}' > "$local_report/runner-image.txt"
 compose run --rm --no-deps -e "ENGINEERING_REPORT_DIR=$report/unit" unit unit
 compose up -d server provider-fixture faults
 compose run --rm --no-deps generator

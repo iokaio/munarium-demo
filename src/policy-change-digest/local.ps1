@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([ValidateSet('test','cloud','stop')][string]$Action='test',[string]$Project='digest-wave2')
 $ErrorActionPreference='Stop'
-if ($Project -notmatch '^(?:demo-[a-z0-9]+-)?digest-[a-z0-9-]+$') { throw 'Use an isolated digest- project name.' }
+if ($Project -notmatch '^(?:d01-)?(?:demo-[a-z0-9]+-)?digest-[a-z0-9-]+$') { throw 'Use an isolated digest- project name.' }
 if ($Action -ne 'stop') {
     $fixtureProfile = if ($env:DEMO_PROFILE) { $env:DEMO_PROFILE } else { 'default' }
     & (Join-Path $PSScriptRoot '../../tools/demo_preflight.ps1') -Demo 'policy-change-digest' -Profile $fixtureProfile
@@ -26,8 +26,9 @@ try {
     git rev-parse HEAD | Set-Content "$local/demo-revision.txt"
     docker info --format '{{.OSType}} {{.Architecture}} {{.NCPU}} {{.MemTotal}}' | Set-Content "$local/host.txt"
     "PowerShell local.ps1 -Action $Action -Project $Project; $([Environment]::OSVersion)" | Set-Content "$local/command.txt"
+    Invoke-Digest @('up', '-d', 'tls-bridge')
     Invoke-Digest @('build','tests')
-    docker image inspect munarium-digest-runner:local --format '{{.Id}} {{.Size}}' | Set-Content "$local/runner.txt"
+    docker image inspect "${Project}-digest-runner" --format '{{.Id}} {{.Size}}' | Set-Content "$local/runner.txt"
     Invoke-Digest @('run','--rm','--no-deps','unit','unit','--work',"$report/unit")
     Invoke-Digest @('up','-d','server','provider-fixture','sdk-fixture','semantic-fixture','faults')
     Invoke-Digest @('run','--rm','--no-deps','generator')

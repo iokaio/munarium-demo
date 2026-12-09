@@ -17,7 +17,7 @@ public final class Worker {
     private final String endpoint;
     public Worker(Inbox inbox, Bootstrap.Grant grant) { this(inbox, grant, Bootstrap.endpoint()); }
     public Worker(Inbox inbox, Bootstrap.Grant grant, String endpoint) { this.inbox = inbox; this.grant = grant; this.endpoint = endpoint; }
-    private MunariumClient client() { return MunariumClient.rest(MunariumClientOptions.of(endpoint).withToken(grant.token()).withUid(grant.uid()).withReadRetries(0)); }
+    private MunariumClient client() { return MunariumClient.rest(MunariumClientOptions.of(endpoint).withToken(grant.token()).withUid(grant.uid()).withReadRetries(0).withCaBundleFile(java.nio.file.Path.of("/trust/ca.crt"))); }
     public void consume(List<OrderEvent> events) throws Exception {
         // Validate all duplicate IDs before dispatching any new provider work.
         for (var event : events) inbox.accept(event);

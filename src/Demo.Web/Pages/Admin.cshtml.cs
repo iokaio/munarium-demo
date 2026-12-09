@@ -117,14 +117,6 @@ public class AdminModel : PageModel
             Expires = expires,
             Path = "/admin",
         });
-        Response.Cookies.Append(GateService.AdminCookieName, value, new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = Request.IsHttps,
-            SameSite = SameSiteMode.Strict,
-            Expires = expires,
-            Path = "/matrix-admin",
-        });
         // Literal lowercase, never RedirectToPage(): the canonical "/Admin"
         // does not path-match the /admin-scoped cookie (RFC 6265 paths are
         // case-sensitive), which read as a silently failed login.
@@ -134,7 +126,6 @@ public class AdminModel : PageModel
     public IActionResult OnPostLogout()
     {
         Response.Cookies.Delete(GateService.AdminCookieName, new CookieOptions { Path = "/admin" });
-        Response.Cookies.Delete(GateService.AdminCookieName, new CookieOptions { Path = "/matrix-admin" });
         return Redirect("/admin");
     }
 

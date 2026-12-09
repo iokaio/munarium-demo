@@ -54,9 +54,14 @@ A section is a separate read, even when two sections use the same date. The
 date binds the reviewed statement and the evidence identifies the captured
 result. There is no shared transaction across the sections or the two sources.
 The .NET app uses the published `Ioka.Munarium.Client` and
-`Ioka.Munarium.Matrix.Client` packages, both pinned to 1.5.3. It uses Server
+`Ioka.Munarium.Matrix.Client` packages, both pinned to 1.6.0. It uses Server
 REST to check the retirement status and to call evidence and semantic-build
 operations outside the Server package's named API.
+
+To inspect Matrix, export and trust the project's CA, then open the **Matrix**
+group at <https://localhost:18300/admin>. Use the Server management token from
+the project's ignored environment file to sign in. The runners use Matrix's
+internal HTTPS endpoint on the Compose network. [Browser CA setup](../../guides/quickstart.md#trust-the-local-ca)
 
 Model weights and inference are local to the CPU Lens container. Cosmos
 emulator qualification is optional and has not run for this demo. The workflow
@@ -66,9 +71,9 @@ uses the single fictional fixture in the contract.
 
 | Component | Version | Image index SHA-256 |
 | --- | --- | --- |
-| Munarium Server | 1.5.3 | `35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb` |
-| Munarium Matrix | 1.5.3 | `87f90cd6e427bc3fa136209ec796925295df48925a57d2cae09c27d7bdb93c2a` |
-| Munarium Lens CPU | 1.5.3 | `b12cdc96cc9b84c29cc1fcf6a4b38b3b12295ad75037023484250e232a2382be` |
+| Munarium Server | 1.6.0 | `bf502a33eef289dc4bb8e53ceee0d748f25891d13c868a3afd60ad87f1565e36` |
+| Munarium Matrix | 1.6.0 | `6f059876fd1a4a0a3d37315babd754dc022d693e9a45c1d5fa74275360090907` |
+| Munarium Lens CPU | 1.6.0 | `05e14e421fd445adda773f3610aad97b27322aa4e2c34d5b49489f90eabd7990` |
 | pgvector PostgreSQL | 16 | `ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b` |
 | DynamoDB Local | 3.1.0 | `7ef4a2c45b58c2901e70a4f28e0953a422c2c631baaaf5e2c15e0805740c7752` |
 | .NET SDK for the app image | 10.0 | `4ea6fe75dd36706bb6d8c3c293d4c4315840f5d76ea28ac97def77e3ec487fa5` |

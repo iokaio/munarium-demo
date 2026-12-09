@@ -11,15 +11,15 @@ async fn get(url: &str) -> Result<Value> {
     Ok(reqwest::get(url).await?.error_for_status()?.json().await?)
 }
 async fn mode(value: &str) -> Result<()> {
-    get(&format!("http://provider-fixture:11434/mode/{value}")).await?;
+    get(&format!("https://tls-bridge:11434/mode/{value}")).await?;
     Ok(())
 }
 async fn fault(value: &str) -> Result<()> {
-    get(&format!("http://faults:11435/control/{value}")).await?;
+    get(&format!("https://tls-bridge:11435/control/{value}")).await?;
     Ok(())
 }
 async fn calls() -> Result<u64> {
-    Ok(get("http://provider-fixture:11434/calls").await?["calls"]
+    Ok(get("https://tls-bridge:11434/calls").await?["calls"]
         .as_u64()
         .unwrap())
 }
@@ -257,7 +257,7 @@ pub async fn run(kind: &str, dir: &str) -> Result<()> {
                     "billing",
                     false,
                     false,
-                    Some("http://faults:11435"),
+                    Some("https://tls-bridge:11435"),
                 )
                 .await;
                 fault("normal").await?;

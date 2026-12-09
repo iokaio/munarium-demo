@@ -15,8 +15,8 @@ if (args.Length != 2)
 try
 {
     var settings = new Settings();
-    using var matrix = new MatrixClient(settings.MatrixUrl, settings.MatrixRw, Settings.Uid);
-    using var matrixManagement = new MatrixClient(settings.MatrixUrl, settings.MatrixMgmt, Settings.Uid);
+    using var matrix = new MatrixClient(settings.MatrixOptions(settings.MatrixRw));
+    using var matrixManagement = new MatrixClient(settings.MatrixOptions(settings.MatrixMgmt));
     await using var server = ServerApiClient.Rest(settings.ServerOptions(settings.ServerRw));
     await using var serverManagement = ServerApiClient.Rest(settings.ServerOptions(settings.ServerMgmt));
     using var dynamo = new AmazonDynamoDBClient(
@@ -48,9 +48,9 @@ catch (Exception exception) when (exception is InvalidOperationException or Json
 internal sealed class Settings
 {
     public const string Uid = "slice-demo";
-    public string MatrixUrl { get; } = Endpoint("MATRIX", 18301);
-    public string ServerUrl { get; } = Endpoint("SERVER", 18300);
-    public string DynamoUrl { get; } = Endpoint("DYNAMO", 18303);
+    public string MatrixUrl { get; } = Environment.GetEnvironmentVariable("DEMO_MATRIX_URL") ?? "https://dynamodb:8180";
+    public string ServerUrl { get; } = Environment.GetEnvironmentVariable("DEMO_SERVER_URL") ?? "https://server:8080";
+    public string DynamoUrl { get; } = Environment.GetEnvironmentVariable("DEMO_DYNAMO_URL") ?? "https://tls-bridge:8000";
     public string ServerRw { get; } = Required("DEMO_SERVER_RW");
     public string ServerMgmt { get; } = Required("DEMO_SERVER_MGMT");
     public string MatrixRw { get; } = Required("DEMO_MATRIX_RW");
@@ -65,8 +65,17 @@ internal sealed class Settings
         Password = Required("DEMO_SOURCE_DB_PASSWORD"),
     }.ConnectionString;
 
+    public MatrixClientOptions MatrixOptions(string token) => new()
+    {
+        Endpoint = MatrixUrl,
+        Token = token,
+        Uid = Uid,
+        CaBundleFile = Environment.GetEnvironmentVariable("MUNARIUM_CA_BUNDLE_FILE"),
+    };
+
     public MunariumClientOptions ServerOptions(string token) => new()
     {
+        CaBundleFile = Environment.GetEnvironmentVariable("MUNARIUM_CA_BUNDLE_FILE"),
         Endpoint = ServerUrl,
         Token = token,
         Uid = Uid,
@@ -75,9 +84,6 @@ internal sealed class Settings
 
     private static int Port(string service, int fallback) =>
         int.Parse(Environment.GetEnvironmentVariable($"DEMO_{service}_PORT") ?? fallback.ToString());
-
-    private static string Endpoint(string service, int fallback) =>
-        Environment.GetEnvironmentVariable($"DEMO_{service}_URL") ?? $"http://127.0.0.1:{Port(service, fallback)}";
 
     private static string Required(string name) => Environment.GetEnvironmentVariable(name)
         ?? throw new InvalidOperationException($"Missing local fixture setting {name}.");

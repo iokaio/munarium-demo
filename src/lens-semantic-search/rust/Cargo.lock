@@ -512,6 +512,7 @@ dependencies = [
  "hyper",
  "hyper-util",
  "rustls",
+ "rustls-native-certs",
  "tokio",
  "tokio-rustls",
  "tower-service",
@@ -794,9 +795,9 @@ checksum = "1d87ecb2933e8aeadb3e3a02b828fed80a7528047e68b4f424523a0981a3a084"
 
 [[package]]
 name = "munarium-api-types"
-version = "1.5.3"
+version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "241d013a38b8f6d33ebf1867a42a3c4df8809506420b5d3cc52962abb513a046"
+checksum = "24f4784beb313a47e694cc585ae0879b9fc8d5473c57786088325d7b784e2ddc"
 dependencies = [
  "munarium-proto",
  "serde",
@@ -806,9 +807,9 @@ dependencies = [
 
 [[package]]
 name = "munarium-client"
-version = "1.5.3"
+version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "58f5b802e4ddf38bb1aebfc0204002b950160c9512e6f16b85a078fa042418d5"
+checksum = "c81c56d8b14a7847e39005b4484fbd2e7930670fda76c3e7860ec35c5945dd79"
 dependencies = [
  "async-trait",
  "bytes",
@@ -817,6 +818,8 @@ dependencies = [
  "httpdate",
  "munarium-api-types",
  "reqwest",
+ "rustls",
+ "rustls-pemfile",
  "serde",
  "serde_json",
  "thiserror",
@@ -826,9 +829,9 @@ dependencies = [
 
 [[package]]
 name = "munarium-proto"
-version = "1.5.3"
+version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "32f522f2300886435d501b7f268922b77dddd067f0e3b297bb2e8560376b0162"
+checksum = "415971248d6407d8ff75d073a91975879ad2f7014c8ab9eb596fb9bc697df690"
 dependencies = [
  "prost",
  "prost-types",
@@ -1222,6 +1225,7 @@ dependencies = [
  "pin-project-lite",
  "quinn",
  "rustls",
+ "rustls-native-certs",
  "rustls-pki-types",
  "serde",
  "serde_json",

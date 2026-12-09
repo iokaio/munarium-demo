@@ -10,9 +10,9 @@
       },
       "Ioka.Munarium.Client": {
         "type": "Direct",
-        "requested": "[1.5.3, 1.5.3]",
-        "resolved": "1.5.3",
-        "contentHash": "DdNNiGYsC+N+Q+FqGSuZlpAbV+lVKpKls08yMtneQtBtwzbWSFPiEEDvNtSYDEJWnTuaUf25aQUPeyOokPV7Kg==",
+        "requested": "[1.6.0, 1.6.0]",
+        "resolved": "1.6.0",
+        "contentHash": "Zd59jioZV29zEkNGRlc84AHiVOJHBvVjRR30FT2XcMNmSwl07QASee+CHPGluD+x3sFuOz1D9iuUT4/WNMGeTg==",
         "dependencies": {
           "Google.Api.CommonProtos": "2.16.0",
           "Google.Protobuf": "3.28.3",

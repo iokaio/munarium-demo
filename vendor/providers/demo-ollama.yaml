@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
-# Docker Compose endpoint; for a host process use http://127.0.0.1:11434.
+# Docker Compose TLS endpoint for the local model.
 # Pull models in Ollama first. No credential is needed for a local endpoint.
 apiVersion: munarium.ioka.io/v1
 kind: ProviderConfig
 metadata: { name: demo-ollama }
 spec:
   provider: ollama
-  endpoint: http://ollama:11434
+  endpoint: https://tls-bridge:31434
   models:
     complete: [qwen3:1.7b]
     embed: [all-minilm:22m]

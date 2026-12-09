@@ -63,8 +63,8 @@ all three languages and compares their rank tables.
 
 The isolated test operator authorizes both enrollments when you invoke the
 wrapper. In a deployment, review your own shadow results before enrollment.
-See [Server's Lens guide](https://github.com/iokaio/munarium/blob/3518883efcede1edb07bdf4dbf94db9618cfad03/server/docs/guides/lens.md)
-and the [inference endpoint lifecycle](https://github.com/iokaio/munarium/blob/3518883efcede1edb07bdf4dbf94db9618cfad03/server/docs/guides/inference-endpoints.md).
+See [Server's Lens guide](https://github.com/iokaio/munarium/blob/958c8df42f5b599f53d9d729ab720c43bbe0c209/server/docs/guides/lens.md)
+and the [inference endpoint lifecycle](https://github.com/iokaio/munarium/blob/958c8df42f5b599f53d9d729ab720c43bbe0c209/server/docs/guides/inference-endpoints.md).
 
 The offline scorer for each language receives ranked results and the shared
 answer key on a network-disabled container. The online runners and services
@@ -90,12 +90,12 @@ two rerank shadow comparisons per client, and restored every ordered hash result
 
 | Component | Pin |
 |---|---|
-| Server | `iokaio/munarium:1.5.3@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb` |
-| Lens CPU | `iokaio/munarium-lens:1.5.3@sha256:b12cdc96cc9b84c29cc1fcf6a4b38b3b12295ad75037023484250e232a2382be` |
+| Server | `iokaio/munarium:1.6.0@sha256:bf502a33eef289dc4bb8e53ceee0d748f25891d13c868a3afd60ad87f1565e36` |
+| Lens CPU | `iokaio/munarium-lens:1.6.0@sha256:05e14e421fd445adda773f3610aad97b27322aa4e2c34d5b49489f90eabd7990` |
 | PostgreSQL 16.16 with pgvector | `pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f` |
-| Python | PyPI `munarium-client==1.5.3` |
-| C# | NuGet `Ioka.Munarium.Client` 1.5.3 |
-| Rust | crates.io `munarium-client` 1.5.3, REST feature |
+| Python | PyPI `munarium-client==1.6.0` |
+| C# | NuGet `Ioka.Munarium.Client` 1.6.0 |
+| Rust | crates.io `munarium-client` 1.6.0, REST feature |
 
 Fixture provenance and size are recorded in the
 [fixture profile](../../../src/lens-semantic-search/fixture-profiles.yaml).

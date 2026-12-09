@@ -2,11 +2,12 @@
 
 Each demo has its own code, Docker setup, and tests under `src/<demo-name>/`. Each `docs/demos/<demo-name>/` folder contains a `README.md` walkthrough and validation notes. Every walkthrough begins with a business case explaining why a company might build a similar solution.
 
-The thirteen original stacks pin Server **1.5.3** and official client
-source packages **1.5.3** from `3518883efcede1edb07bdf4dbf94db9618cfad03`.
-Inventory also pins Matrix **1.5.3**. The Lens search and time-slice evidence
-demos use separate 1.5.3 pins for their services and clients.
-The [current compatibility record](../releases/server-1.5.3.md)
+The thirteen original stacks pin Server and the official clients to **1.6.0**.
+The three Java applications use Maven Central. The other ten build their
+clients from `958c8df42f5b599f53d9d729ab720c43bbe0c209`.
+Inventory also pins Matrix **1.6.0**. The Lens search and time-slice evidence
+demos use separate 1.6.0 pins for their services and clients.
+The [current compatibility record](../releases/server-1.6.0.md)
 separates local upgrade qualification from the dated stress, native and online
 results in each walkthrough. The root web stack's `MUNARIUM_IMAGE` override
 does not change these independently pinned Compose files.
@@ -25,5 +26,5 @@ does not change these independently pinned Compose files.
 - [Engineering change review](engineering-change-review/README.md): Rust CI executable with trusted component scopes, cited advisory findings, deterministic exit codes and transcript recovery. Source: [src/engineering-change-review](../../src/engineering-change-review).
 - [Inventory replenishment briefing](inventory-replenishment/README.md): Python CLI combining governed Matrix rows, completeness and freshness checks, sealed citations and supporting procedures. Source: [src/inventory-replenishment](../../src/inventory-replenishment).
 - [Support search with Munarium Lens](lens-semantic-search/README.md). Python, C# and Rust CLIs compare hash, semantic and reranked evidence, then verify rollback. Source in [src/lens-semantic-search](../../src/lens-semantic-search).
-- [Time-slice evidence](time-slice-evidence/README.md). .NET, Python and Rust walkthroughs use Server, Matrix and Lens 1.5.3 to capture dated PostgreSQL and DynamoDB evidence and make it searchable. The .NET walkthrough also exercises folder sync. Source in [src/time-slice-evidence](../../src/time-slice-evidence).
+- [Time-slice evidence](time-slice-evidence/README.md). .NET, Python and Rust walkthroughs use Server, Matrix and Lens 1.6.0 to capture dated PostgreSQL and DynamoDB evidence and make it searchable. The .NET walkthrough also exercises folder sync. Source in [src/time-slice-evidence](../../src/time-slice-evidence).
 - [Demo plan](plan.md): portfolio, recorded status and implementation guidance.

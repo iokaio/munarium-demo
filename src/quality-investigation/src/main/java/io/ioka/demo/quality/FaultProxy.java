@@ -15,7 +15,7 @@ public final class FaultProxy {
             try {
                 String path=exchange.getRequestURI().getPath();
                 if(path.startsWith("/control/")) {mode.set(path.substring(9));byte[] bytes="{}".getBytes(StandardCharsets.UTF_8);exchange.sendResponseHeaders(200,bytes.length);exchange.getResponseBody().write(bytes);return;}
-                var builder=HttpRequest.newBuilder(URI.create("http://server:8080"+exchange.getRequestURI()));
+                var builder=HttpRequest.newBuilder(URI.create("https://server:8080"+exchange.getRequestURI()));
                 for(var header:exchange.getRequestHeaders().entrySet()) if(!Set.of("host","content-length","connection","upgrade","http2-settings").contains(header.getKey().toLowerCase(Locale.ROOT))) for(var value:header.getValue()) builder.header(header.getKey(),value);
                 var response=http.send(builder.method(exchange.getRequestMethod(),HttpRequest.BodyPublishers.ofByteArray(exchange.getRequestBody().readAllBytes())).build(),HttpResponse.BodyHandlers.ofByteArray());
                 boolean drop=exchange.getRequestMethod().equals("POST") && ((mode.get().equals("drop-claim") && path.endsWith("/claims")) || (mode.get().equals("drop-turn") && path.contains("/turns")));

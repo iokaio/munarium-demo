@@ -28,6 +28,7 @@ case "$action" in test|cloud|desktop|publish|stop) ;; *) echo 'Unknown action' >
 compose config --quiet
 if [ "$action" = stop ]; then compose stop; exit; fi
 sh ../../tools/demo_preflight.sh employee-policy-assistant "${DEMO_PROFILE:-default}"
+compose up -d tls-bridge
 compose build tests
 if [ "$action" = publish ]; then
   runtime=${2:-linux-x64}
@@ -54,7 +55,8 @@ if [ "$action" = desktop ]; then provider=$desktop_provider; fi
 compose run --rm --no-deps bootstrap bootstrap "$provider" --approve
 if [ "$action" = desktop ]; then
   compose run --rm --no-deps --entrypoint sh bootstrap -c 'mkdir -p /work/desktop/credentials && cp /credentials/*.json /work/desktop/credentials/'
-  echo 'Desktop Server: http://127.0.0.1:18082; tutorial grants: artifacts/employee-policy-assistant/desktop/credentials'
+  compose cp tls-distribute:/tls/trust/ca.crt ../../artifacts/employee-policy-assistant/desktop/credentials/ca.crt
+  echo 'Desktop Server: https://127.0.0.1:18082; tutorial grants: artifacts/employee-policy-assistant/desktop/credentials'
   exit
 fi
 compose run --rm --no-deps -e "POLICY_REPORT_DIR=/work/$action/$run" tests test

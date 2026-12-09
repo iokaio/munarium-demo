@@ -7,13 +7,11 @@ use std::{
     time::{Duration, Instant},
 };
 async fn control(path: &str) -> Result<Value> {
-    Ok(
-        reqwest::get(format!("http://provider-fixture:11434/{path}"))
-            .await?
-            .error_for_status()?
-            .json()
-            .await?,
-    )
+    Ok(reqwest::get(format!("https://tls-bridge:11434/{path}"))
+        .await?
+        .error_for_status()?
+        .json()
+        .await?)
 }
 async fn calls() -> Result<u64> {
     Ok(control("calls").await?["calls"].as_u64().unwrap())
@@ -272,8 +270,7 @@ pub async fn run(kind: &str, dir: &str) -> Result<()> {
                 let path = format!("{dir}/lost-stream");
                 find(&g, &assets[0], &path).await?;
                 control("drop").await?;
-                let result =
-                    explain(&g, &assets[0], &path, Some("http://provider-fixture:11435")).await;
+                let result = explain(&g, &assets[0], &path, Some("https://tls-bridge:21435")).await;
                 ensure!(result.is_err(), "Fault proxy did not lose terminal event");
                 let before = calls().await?;
                 let recovered = explain(&g, &assets[0], &path, None).await?;

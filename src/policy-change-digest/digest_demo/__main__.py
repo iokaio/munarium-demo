@@ -14,7 +14,7 @@ CLOUD_CASES = {"openai": (1, 3, 5), "anthropic": (2, 4, 6), "openrouter": (7, 8)
 
 
 # These upstream cases need kernel chronology, the optional Office extra,
-# or a locally built Server binary with its own platform deployment.
+# a locally built Server binary, or the separate operator fixture.
 SDK_SKIP_PREFIXES = (
     "test_gates_chronology_certain_only[",
     "test_office_round_trip_passive_and_byte_identical",
@@ -24,6 +24,7 @@ SDK_SKIP_PREFIXES = (
     "test_action_records_require_governed_roles_and_current_principals[",
     "test_platform_records_require_current_principals_and_keep_reserved_custody[",
     "test_platform_authority_over_real_mtls_and_both_transports[",
+    "test_operator_conformance[",
 )
 
 
@@ -37,7 +38,7 @@ def check_report(path, sdk=False):
         or any(not sdk or not c.get("name", "").startswith(SDK_SKIP_PREFIXES) for c in skipped)
     ):
         raise RuntimeError("Missing, failed or unexpectedly skipped tests")
-    if sdk and (len(cases), len(skipped)) != (331, 15):
+    if sdk and (len(cases), len(skipped)) != (354, 19):
         raise RuntimeError("Unexpected pinned SDK test count")
     save(
         path.with_suffix(".json"),

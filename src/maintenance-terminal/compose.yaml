@@ -1,13 +1,27 @@
 # SPDX-License-Identifier: Apache-2.0
+x-trust: &trust
+  type: volume
+  source: demo-tls
+  target: /trust
+  read_only: true
+  volume: {subpath: trust}
+
 x-runner: &runner
-  image: munarium-maintenance-runner:local
+  image: ${COMPOSE_PROJECT_NAME}-maintenance-runner
   build: .
   environment: &runtime
-    MUNARIUM_REST_URL: http://server:8080
+    MUNARIUM_REST_URL: https://server:8080
+    MUNARIUM_CA_BUNDLE_FILE: /trust/ca.crt
+    SSL_CERT_FILE: /trust/ca.crt
+    MUNARIUM_TEST_CA_BUNDLE_FILE: /trust/ca.crt
   volumes:
+    - *trust
     - inputs:/inputs:ro
     - credentials:/credentials:ro
     - ../../artifacts/maintenance-terminal:/work
+include:
+  - ../../tools/demo-tls/compose.yaml
+
 services:
   postgres:
     image: pgvector/pgvector:pg16@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b
@@ -19,10 +33,15 @@ services:
       timeout: 2s
       retries: 30
   server:
-    image: iokaio/munarium:1.5.3@sha256:35a04f7f35f78ff7748fa13a04b6fe1821d56911f7fef92d307b15f592f97beb
+    image: iokaio/munarium:1.6.0@sha256:bf502a33eef289dc4bb8e53ceee0d748f25891d13c868a3afd60ad87f1565e36
     depends_on:
+      tls-bridge: {condition: service_started}
+      tls-distribute: {condition: service_completed_successfully}
       postgres: {condition: service_healthy}
     environment:
+      MUNARIUM_TLS_CERT_FILE: /tls/server.crt
+      MUNARIUM_TLS_KEY_FILE: /tls/server.key
+      MUNARIUM_CA_BUNDLE_FILE: /tls/ca.crt
       MUNARIUM_STORE: postgres
       MUNARIUM_SOURCE_STORE: pg
       MUNARIUM_RETRIEVAL_MODE: postgres
@@ -30,10 +49,18 @@ services:
       MUNARIUM_AUTH_MODE: static
       MUNARIUM_STATIC_TOKENS: maintenance-rw:maintenance:rw,maintenance-mgmt:maintenance:mgmt
       MUNARIUM_TOKEN_SECRET: maintenance-local-only-signing-secret-at-least-32-bytes
+    volumes:
+      - type: volume
+        source: demo-tls
+        target: /tls
+        read_only: true
+        volume: {subpath: server}
   provider-fixture:
     <<: *runner
-    environment: {}
-    volumes: []
+    environment:
+      SSL_CERT_FILE: /trust/ca.crt
+    volumes:
+      - *trust
     command: [provider]
   generator:
     <<: *runner
@@ -48,6 +75,7 @@ services:
       MUNARIUM_TOKEN: maintenance-rw
       MUNARIUM_MGMT_TOKEN: maintenance-mgmt
     volumes:
+      - *trust
       - inputs:/inputs:ro
       - credentials:/credentials
       - ../../artifacts/maintenance-terminal:/work
@@ -61,10 +89,11 @@ services:
     <<: *runner
     environment:
       <<: *runtime
-      MUNARIUM_GRPC_URL: http://server:50051
+      MUNARIUM_GRPC_URL: https://server:50051
       MUNARIUM_TOKEN: maintenance-rw
       MUNARIUM_MGMT_TOKEN: maintenance-mgmt
     volumes:
+      - *trust
       - inputs:/inputs:ro
       - oracle:/oracle:ro
       - credentials:/credentials:ro
@@ -75,7 +104,8 @@ services:
     <<: *runner
     environment: {}
     network_mode: none
-    volumes: [../../artifacts/maintenance-terminal:/work]
+    volumes:
+      - ../../artifacts/maintenance-terminal:/work
     entrypoint: [sh, /app/coordinator.sh]
     command: [unit]
 volumes:

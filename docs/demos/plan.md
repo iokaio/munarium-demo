@@ -19,10 +19,11 @@ Every proposal must generate its own synthetic testing documents and data and ru
 Updated on 2026-09-10 against the local `munarium-demo` checkout and `munarium` commit `bb6e92a72a3944cff4d4bf0c1b470afcf3f4dfb3`, which includes the merged Server 1.1.1 client alignment from PR #23.
 
 This plan's SDK capability statements and qualification targets describe that
-historical pinned checkout. All thirteen applications now pin Server 1.5.3
-and the 1.5.3 release source for the official Server clients. Inventory also
-pins Matrix 1.5.3 and its Python client source. See the
-[1.5.3 compatibility record](../releases/server-1.5.3.md) for image identities
+historical pinned checkout. All thirteen applications now pin Server and its
+clients to 1.6.0. The Java applications resolve their client from Maven Central.
+Inventory also
+pins Matrix 1.6.0 and its Python client source. See the
+[1.6.0 compatibility record](../releases/server-1.6.0.md) for image identities
 and local validation.
 
 The demo's [architecture](../architecture.md), [configuration](../configuration.md), [runbook guide](../guides/runbooks.md), [customization guide](../guides/customize-demo.md), and [development guide](../guides/development.md) establish useful integration lessons. Code reviewed includes [MunariumClient.cs](../../src/Demo.Web/Services/MunariumClient.cs), [TokenCache.cs](../../src/Demo.Web/Services/TokenCache.cs), [ConversationCondenser.cs](../../src/Demo.Web/Services/ConversationCondenser.cs), [Program.cs](../../src/Demo.Web/Program.cs), and the generic corpus loader control flow. The important lessons to carry forward are:
@@ -33,13 +34,13 @@ The demo's [architecture](../architecture.md), [configuration](../configuration.
 - Keep identity and credentials explicit. The demo's capability cache includes the uid and clearance; a desktop application needs that same separation.
 - A stored session transcript does not automatically make prior answers context for the next question. Applications must deliberately construct follow-up context and must not promote generated text into authoritative evidence.
 
-The existing web app uses a custom HTTP wrapper. New examples should use the official source clients to teach their typed models, errors, and lifecycle. The language inventory below comes from `munarium/clients/README.md`, the four language READMEs, package manifests, and `clients/compatibility.json`.
+The existing web app uses a custom HTTP wrapper. New examples should use the official clients to teach their typed models, errors, and lifecycle. The language inventory below comes from `munarium/clients/README.md`, the four language READMEs, package manifests, and `clients/compatibility.json`.
 
-| Application language | Server client | Natural demo form | Source dependency approach |
+| Application language | Server client | Natural demo form | Dependency approach |
 |---|---|---|---|
 | Python 3.11+ | `munarium-client`, import `munarium_client` | Batch programs, scheduled analysis, evaluation tools; sync and async | Install `clients/python` from a complete checkout |
 | C# / .NET 10 | `Ioka.Munarium.Client` | Native desktop tools and .NET workers; async | Project-reference `clients/dotnet/src/Ioka.Munarium.Client` |
-| Java 21+ | `io.ioka.munarium:munarium-client` | Queue consumers, enterprise batch processing; sync and virtual-thread async | Gradle composite build including `clients/java` |
+| Java 21+ | `io.ioka.munarium:munarium-client` | Queue consumers, enterprise batch processing; sync and virtual-thread async | Maven Central for the current demos |
 | Rust | `munarium-client` | Terminal applications, small agents, CI executables; Tokio async | Path dependency on `clients/rust/munarium-client`; wire-crate requirements are 1.1.1; use the checkout's toolchain |
 
 All four have REST and gRPC transports, with documented gaps. Start with REST for a complete tutorial; add gRPC only where the demonstrated methods support it. Streaming turns, evidence reads, reports, bulk-upload sessions, authoring, and index builds require REST. A gRPC variant should expose unsupported operations clearly rather than silently changing transport.

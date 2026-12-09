@@ -27,6 +27,7 @@ if [ "$action" = stop ]; then compose stop; exit; fi
 sh ../../tools/demo_preflight.sh invoice-exception "${DEMO_PROFILE:-default}"
 test_run="$(date -u +%Y%m%dT%H%M%SZ)-$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
 test_report="/work/test/$test_run"
+compose up -d tls-bridge
 compose build tests
 compose run --rm --no-deps tests unit --work "$test_report"
 compose up -d server provider-fixture sdk-fixture semantic-fixture

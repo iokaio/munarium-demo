@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Run the pinned SDK's nine controlled routing checks against Server 1.5.2.
+"""Run the pinned SDK's nine controlled routing checks against Server 1.6.0.
 
 The upstream test_server_111 module deliberately requires its historical release.
 Reuse its tests and transport fixture unchanged; only the local setup targets the
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import importlib.util
+import os
 from collections.abc import Iterator
 from uuid import uuid4
 
@@ -32,9 +33,9 @@ test_stream_exposes_actual_models = _sdk.test_stream_exposes_actual_models
 
 @pytest.fixture(scope="module")
 def routing() -> Iterator[dict[str, str]]:
-    with MunariumClient.rest(ClientOptions(REST, token=TOKEN, uid="qualification")) as ops:
+    with MunariumClient.rest(ClientOptions(REST, token=TOKEN, uid="qualification", ca_bundle_file=os.environ["MUNARIUM_TEST_CA_BUNDLE_FILE"])) as ops:
         version = ops.server_version()
-        assert (version.name, version.version) == ("munarium-server", "1.5.3")
+        assert (version.name, version.version) == ("munarium-server", "1.6.0")
         prefix = "client152-" + uuid4().hex[:12]
         names = {
             key: prefix + "-" + key for key in ("baseline", "selected", "shape", "docs", "runbook")

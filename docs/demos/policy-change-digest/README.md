@@ -4,7 +4,7 @@
 
 When purchasing, travel or equipment procedures change, process owners must find downstream checklists that may still describe the old rule. A company might build a scheduled digest to bring the exact policy change and supporting checklist passages into an existing review workflow. Plausible benefits include quicker identification of stale instructions and a clearer revision trail; the synthetic workload does not measure savings or productivity. Policy owners decide whether a candidate impact requires action, and existing document-management systems remain responsible for approving and publishing changes.
 
-Current runtime: Server **1.5.3**, official Server client source packages **1.5.3**. See the [1.5.3 compatibility record](../../releases/server-1.5.3.md) for current checks. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
+Current runtime: Server **1.6.0**, official Server client source packages **1.6.0**. See the [1.6.0 compatibility record](../../releases/server-1.6.0.md) for the published pins. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
 
 ## Application
 
@@ -16,7 +16,7 @@ The PNG is a Pillow rendering of actual captured Markdown output. Source, native
 
 ## Run locally
 
-Use local Docker with Linux containers and Compose. The build uses a digest-pinned Python 3.12 image, locked pip dependencies, the complete official Munarium checkout at `3518883efcede1edb07bdf4dbf94db9618cfad03`, Server 1.5.3 and pgvector. No host Python environment is required. The image includes a separate system Python/Pillow installation solely to render the output artifact.
+Use local Docker with Linux containers and Compose. The build uses a digest-pinned Python 3.12 image, locked pip dependencies, the complete official Munarium checkout at `958c8df42f5b599f53d9d729ab720c43bbe0c209`, Server 1.6.0 and pgvector. No host Python environment is required. The image includes a separate system Python/Pillow installation solely to render the output artifact.
 
 | Action | PowerShell from repository root | POSIX from repository root |
 |---|---|---|
