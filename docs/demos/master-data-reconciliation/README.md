@@ -4,7 +4,7 @@
 
 Companies often receive different supplier details from purchasing, finance and regional directories. A steward must determine whether two rows describe the same supplier, explain the discrepancy, and preserve the reason for any correction. A similar CLI could prepare a consistent review packet and retain both conflicting submissions and approved changes. Plausible benefits include less repeated investigation and clearer accountability for directory maintenance; this synthetic demo measures neither productivity nor financial outcomes. People remain responsible for source truth and approvals, and existing ERP or master-data systems remain responsible for operational updates.
 
-Current runtime: Server **1.6.0**, official Server client source packages **1.6.0**. See the [1.6.0 compatibility record](../../releases/server-1.6.0.md) for the published pins. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
+Current runtime: Server **1.6.0**, the published Java client **1.6.0**. See the [1.6.0 compatibility record](../../releases/server-1.6.0.md) for the published pins. Dated runs, screenshots, stress measurements and online results below retain their original Server 1.1.1 baseline.
 
 ## Application
 
@@ -16,7 +16,12 @@ The image is a Java2D rendering of actual captured CLI status, not an operating-
 
 ## Run locally
 
-Use local Docker with Linux containers and Compose. Dependencies are downloaded during the first build: the pinned Java 21 image, complete official Munarium checkout `958c8df42f5b599f53d9d729ab720c43bbe0c209`, Gradle distribution and locked application dependencies. Server 1.6.0 and pgvector are pinned by digest. Subsequent test commands use Gradle offline mode. No host JDK or database installation is required.
+Use Git and local Docker with Compose and Linux containers. Gradle resolves
+`io.ioka.munarium:munarium-client:1.6.0` from Maven Central using the committed
+lockfile. The runner uses Java 21 and the release checkout from iokaio/munarium
+at `958c8df42f5b599f53d9d729ab720c43bbe0c209` for the Gradle wrapper and the
+separate upstream SDK unit and conformance checks. Server and PostgreSQL/pgvector
+are pinned by digest. Subsequent test runs use Gradle offline mode.
 
 | Action | PowerShell from repository root | POSIX from repository root |
 |---|---|---|

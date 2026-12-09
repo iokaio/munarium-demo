@@ -2,8 +2,9 @@
 
 Each demo has its own code, Docker setup, and tests under `src/<demo-name>/`. Each `docs/demos/<demo-name>/` folder contains a `README.md` walkthrough and validation notes. Every walkthrough begins with a business case explaining why a company might build a similar solution.
 
-The thirteen original stacks pin Server **1.6.0** and official client
-source packages **1.6.0** from `958c8df42f5b599f53d9d729ab720c43bbe0c209`.
+The thirteen original stacks pin Server and the official clients to **1.6.0**.
+The three Java applications use Maven Central. The other ten build their
+clients from `958c8df42f5b599f53d9d729ab720c43bbe0c209`.
 Inventory also pins Matrix **1.6.0**. The Lens search and time-slice evidence
 demos use separate 1.6.0 pins for their services and clients.
 The [current compatibility record](../releases/server-1.6.0.md)

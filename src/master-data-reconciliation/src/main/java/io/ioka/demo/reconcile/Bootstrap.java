@@ -8,7 +8,7 @@ import java.util.*;
 
 public final class Bootstrap {
     private Bootstrap() {}
-    public static final String REVISION = "958c8df42f5b599f53d9d729ab720c43bbe0c209";
+    public static final String REVISION = "io.ioka.munarium:munarium-client:1.6.0";
     public record Grant(String token, String uid, String namespace, String provider, String model, String config, Map<String,String> runbooks) {}
     public static String endpoint() { return FilesUtil.env("MUNARIUM_REST_URL", "https://server:8080"); }
     public static MunariumClient client(String token, String uid) {

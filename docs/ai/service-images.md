@@ -212,10 +212,10 @@ See the [Lens search walkthrough](../demos/lens-semantic-search/README.md) and
 | Python | PyPI `munarium-client==1.6.0` | PyPI `munarium-matrix==1.6.0` |
 | C# | NuGet `Ioka.Munarium.Client` 1.6.0 | NuGet `Ioka.Munarium.Matrix.Client` 1.6.0 |
 | Rust | crates.io `munarium-client` 1.6.0, `rest` feature | Git dependency on the public Matrix client release commit |
-| Java | Built from the public Server 1.6.0 release source | Not used by a demo |
+| Java | Maven Central `io.ioka.munarium:munarium-client:1.6.0` | Maven Central `io.ioka.munarium:munarium-matrix-client:1.6.0` (available for other applications) |
 
-The two newer demos install these published packages. The thirteen original
-demos build the Server clients from the public release commit
+The three Java demos and the two newer demos use published Server packages.
+The other ten demos build the Server clients from the public release commit
 `958c8df42f5b599f53d9d729ab720c43bbe0c209`. Read the demo's lockfile for the
 exact pin before adding a dependency.
 

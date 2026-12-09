@@ -12,9 +12,11 @@ operator pages are in the Matrix group of Server's console. [Local quickstart](.
 | `iokaio/munarium-lens` | `1.6.0-cuda` | `sha256:8776a2b0cc6099ec470937032026ac047864266dfef4e98f182a79987d3f72c5` |
 
 The demo stacks with Lens use the CPU image. The published Server Python,
-.NET and Rust clients are version 1.6.0. The original demos pin the
-`clients-v1.6.0` source revision, including the three Java demos. Inventory
-pins the Matrix Python source from `matrix-clients-v1.6.0`. Time-slice
+.NET, Rust and Java clients are version 1.6.0. The three Java demos resolve
+`io.ioka.munarium:munarium-client:1.6.0` from Maven Central. Maven Central also
+publishes `io.ioka.munarium:munarium-matrix-client:1.6.0` for Java applications
+that use Matrix. Inventory pins the Matrix Python source from
+`matrix-clients-v1.6.0`. Time-slice
 evidence uses the published Matrix Python and .NET packages and the Matrix Rust
 source from the same revision.
 

@@ -29,8 +29,9 @@ Every demo is self-contained.
 | Walkthrough and recorded validation | `docs/demos/<demo-name>/README.md` |
 | Run reports | `artifacts/<demo-name>/` (ignored) |
 
-The thirteen original demos build the official clients from the public Server
-1.6.0 release commit, pinned in each demo's build. Their wrappers take the
+The thirteen original demos pin the official Server clients to 1.6.0.
+The Java demos resolve the published client from Maven Central. The other ten
+build the official clients from the pinned release source. Their wrappers take the
 actions `test`, `cloud` and `stop`. `test` runs the keyless workflow against a
 real Server and a controlled provider fixture. `cloud` calls real providers
 and needs authorization and keys. The employee policy assistant adds

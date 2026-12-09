@@ -6,7 +6,7 @@ The root web stack and additional demos use the
 | Stack | Default |
 |---|---|
 | Root web Compose and restore drill | Server 1.6.0. The web app uses the published Server .NET client 1.6.0. |
-| Thirteen original additional demos | Server 1.6.0 and clients built from the pinned Server release commit |
+| Thirteen original additional demos | Server 1.6.0, the Maven Central Server client for Java, and pinned release-source clients for the other languages |
 | Inventory replenishment | Server 1.6.0, Matrix 1.6.0 and the pinned Matrix Python client source |
 | Lens semantic search | Server and CPU Lens 1.6.0 with published Python, .NET and Rust Server clients |
 | Time-slice evidence | Server, Matrix and CPU Lens 1.6.0 with published .NET and Python clients, the published Rust Server client and the pinned Matrix Rust source |

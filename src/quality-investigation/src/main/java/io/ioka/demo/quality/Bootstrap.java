@@ -11,7 +11,7 @@ import java.util.*;
 @SuppressWarnings("try")
 public final class Bootstrap {
     private Bootstrap() {}
-    public static final String REVISION="958c8df42f5b599f53d9d729ab720c43bbe0c209";
+    public static final String REVISION="io.ioka.munarium:munarium-client:1.6.0";
     public record Grant(String token,String uid,String namespace,String provider,String model,String config,Map<String,String> runbooks) {}
     public static String endpoint() {return FilesUtil.env("MUNARIUM_REST_URL","https://server:8080");}
     public static MunariumClient client(String token,String uid,String endpoint) {return MunariumClient.rest(MunariumClientOptions.of(endpoint).withToken(token).withUid(uid).withReadRetries(0).withCaBundleFile(java.nio.file.Path.of("/trust/ca.crt")));}
@@ -25,7 +25,7 @@ public final class Bootstrap {
         Fixtures.require(approve,"Explicit --approve required for isolated verified index cutovers");Fixtures.assignments(provider);Fixtures.verify(Path.of("/inputs"));
         var manifest=FilesUtil.read(Path.of("/inputs/manifest.json"));int count=manifest.path("record_count").asInt();Fixtures.require(provider.equals("fixture")||manifest.path("profile").asText().equals("default"),"Online qualification requires the default profile");ready();
         String model=provider.equals("fixture")?"quality-fixture":Objects.requireNonNull(System.getenv(provider.toUpperCase(Locale.ROOT)+"_MODEL"));
-        String template=Files.readString(Path.of("/app/runbooks/investigation.yaml"));String namespace="quality-"+FilesUtil.hash(Files.readString(Path.of("/inputs/manifest.json"))+template+provider+model).substring(0,12),config=namespace+"-model";
+        String template=Files.readString(Path.of("/app/runbooks/investigation.yaml"));String namespace="quality-"+FilesUtil.hash(Files.readString(Path.of("/inputs/manifest.json"))+template+REVISION+provider+model).substring(0,12),config=namespace+"-model";
         var registry=Files.exists(Path.of("/credentials/registry.json"))?registry():Json.MAPPER.createObjectNode();
         var refs=new TreeMap<String,String>();
         try(var api=ops(false)) {

@@ -35,9 +35,9 @@ Server 1.2 can apply collection vocabulary while retaining runbook model policy.
 See [the 1.4.0 web integration guide](releases/server-1.4.0.md).
 
 The thirteen additional applications have separate Compose files and SDK builds:
-they pin Server 1.6.0 and the official clients from the public release source.
-The inventory example also uses the Matrix 1.6.0 image and its official Python
-client. See the [compatibility record](releases/server-1.5.3.md).
+they pin Server and the official clients to 1.6.0. The Java applications use
+Maven Central. The inventory example also uses the Matrix 1.6.0 image and its
+official Python client. [Compatibility record](releases/server-1.6.0.md)
 
 The web app stores visitor emails, code hashes, blocking and allowance records in SQLite. Turn counters and some revocation state remain in memory. Operate a single web replica. Matrix is an optional integration, and is not needed for any bundled corpus.
 

@@ -21,8 +21,9 @@ and recorded validation.
 The web starts with **Claude / Fast**, using Haiku 5.5. See the
 [1.4.0 web upgrade guide](docs/releases/server-1.4.0.md) for provider settings,
 streaming behavior and migrations. The web app uses runbook sessions. The
-thirteen original additional apps use Server 1.6.0 and official 1.6.0 client
-source. Inventory also uses Matrix 1.6.0. The Lens search and time-slice
+thirteen original additional apps use Server 1.6.0 and pin official 1.6.0
+clients. The Java demos resolve their client from Maven Central. Inventory
+also uses Matrix 1.6.0. The Lens search and time-slice
 evidence demos have their own 1.6.0 service and client pins.
 See the [release compatibility](docs/releases/README.md)
 and the historical [1.3.0 upgrade and database restoration guide](docs/releases/server-1.3.0.md).

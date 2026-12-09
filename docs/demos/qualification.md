@@ -6,8 +6,8 @@ The September 11 measurements below describe the original Server 1.1.1 and SDK
 baseline. The [1.3.0 upgrade guide](../releases/server-1.3.0.md) and
 [1.5.2 compatibility record](../releases/server-1.5.2.md) report later controlled runs.
 
-The thirteen original stacks use Server and official SDK source packages 1.6.0.
-Inventory also uses Matrix 1.6.0. The [Lens semantic search demo](lens-semantic-search/README.md)
+The thirteen original stacks use Server and official SDKs at 1.6.0. The
+Java applications use Maven Central. Inventory also uses Matrix 1.6.0. The [Lens semantic search demo](lens-semantic-search/README.md)
 uses Server and CPU Lens 1.6.0 with published Python, .NET and Rust clients.
 Its default fixture checks extraction, semantic coverage, shadow receipts,
 serving and reranking, cross-client rank tables and rollback.
