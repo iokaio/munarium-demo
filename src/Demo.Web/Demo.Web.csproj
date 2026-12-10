@@ -14,7 +14,7 @@
     <!-- The demo's only local persistence: the visitor registry / allow-deny
          store (DemoStore.cs). -->
     <PackageReference Include="Ioka.Munarium.Client" Version="[1.6.0]" />
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <!-- Explicit bump past the GHSA-2m69-gcr7-jv3q advisory in the transitive
          SQLitePCLRaw 2.1.x that Microsoft.Data.Sqlite still pins. -->
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
