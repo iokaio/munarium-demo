@@ -1,5 +1,10 @@
 # Munarium Demo
 
+> [!IMPORTANT]
+> **Demo development has moved to [iokaio/munarium](https://github.com/iokaio/munarium).**
+> Find the current applications, datasets and documentation in [`demo/`](https://github.com/iokaio/munarium/tree/main/demo).
+> Open new [issues](https://github.com/iokaio/munarium/issues) and [pull requests](https://github.com/iokaio/munarium/pulls) there.
+
 Six working retrieval applications built with [Munarium](https://github.com/iokaio/munarium): an American Revolution archive, support knowledge base, acquisition data room, financial advisory workspace, patent collection, and threat intelligence library. Search sources, ask grounded questions, inspect citations, and compare the access granted to different personas.
 
 The application is an ASP.NET Core 10 Razor Pages backend for the browser. It keeps Server credentials on the server and issues scoped capabilities for each corpus. The repository includes all six datasets, runbooks, shapes, provider definitions, and loading tools.
@@ -90,6 +95,6 @@ share your experiences with the demos, and connect with the community.
 - [Quickstart](docs/guides/quickstart.md) and [configuration](docs/configuration.md)
 - [Documentation for coding agents](docs/ai/README.md) and [llms.txt](llms.txt): how the web app and demos work, and how to use the Server, Matrix and Lens images in new code
 - [Data and provenance](data/README.md), [data rights](data/RIGHTS.md), and [runbooks](docs/guides/runbooks.md)
-- [Development](docs/guides/development.md), [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [support](SUPPORT.md)
+- [Development](https://github.com/iokaio/munarium/blob/main/demo/docs/guides/development.md), [contributing](https://github.com/iokaio/munarium/blob/main/demo/CONTRIBUTING.md), [security reporting](SECURITY.md), and [support](SUPPORT.md)
 
 Application code is licensed under [Apache 2.0](LICENSE). Preserve [NOTICE](NOTICE), [third-party notices](THIRD_PARTY_NOTICES.md), and the original rights in bundled data. [Trademarks](TRADEMARK.md) are separate from the software license.
